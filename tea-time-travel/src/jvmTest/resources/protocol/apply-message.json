@@ -1,0 +1,12 @@
+{
+  "id": "00000000-0000-0000-0000-000000000001",
+  "component": "test",
+  "message": {
+    "message": {
+      "amount": 3,
+      "@type": "io.github.xlopec.tea.time.travel.component.Add"
+    },
+    "@type": "io.github.xlopec.tea.time.travel.protocol.ApplyMessage"
+  },
+  "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyClient"
+}

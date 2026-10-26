@@ -1,0 +1,143 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2022. Maksym Oliinyk.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package io.github.xlopec.tea.time.travel.component
+
+import com.google.gson.JsonElement
+import com.google.gson.JsonParser
+import io.github.xlopec.tea.core.Env
+import io.github.xlopec.tea.core.Initial
+import io.github.xlopec.tea.core.command
+import io.github.xlopec.tea.core.invoke
+import io.github.xlopec.tea.time.travel.gson.GsonApplyMessage
+import io.github.xlopec.tea.time.travel.gson.GsonApplyState
+import io.github.xlopec.tea.time.travel.misc.TestComponentId
+import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
+import io.github.xlopec.tea.time.travel.misc.TestDebugSession
+import io.github.xlopec.tea.time.travel.misc.TestSerializer
+import io.github.xlopec.tea.time.travel.misc.TestSettings
+import io.github.xlopec.tea.time.travel.protocol.NotifyClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The plugin decodes exactly this format, see the same fixtures in the plugin's tests
+class ProtocolContractTest {
+
+    @Test
+    fun `client encodes attached and snapshot packets in the agreed wire format`() = runTest {
+        val session = TestDebugSession<ContractMessage, ContractState>()
+        val component = Component(
+            TestDebugEnv(
+                env = Env<ContractMessage, ContractState, ContractCommand>(
+                    initializer = { Initial(ContractState(), setOf(ContractCommand("init"))) },
+                    resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
+                    updater = { m, s ->
+                        val amount = (m as? Add)?.amount ?: -s.counter
+                        s.copy(counter = s.counter + amount, last = m) command ContractCommand("update")
+                    },
+                    scope = backgroundScope,
+                ),
+                settings = TestSettings(sessionFactory = { _, block -> session.apply { block() } }),
+            ),
+        )
+
+        component(Add(2)).take(2).collect()
+
+        assertEquals(2, session.packets.size)
+        assertEquals(fixture("attached.json"), session.packets[0].toWireJson())
+        assertEquals(fixture("snapshot.json"), session.packets[1].toWireJson())
+    }
+
+    @Test
+    fun `client decodes apply message packet in the agreed wire format`() {
+        val packet = decodeNotifyClient("apply-message.json")
+
+        assertEquals(TestComponentId, packet.component)
+        assertEquals(
+            Add(amount = 3),
+            TestSerializer.fromJsonTree((packet.message as GsonApplyMessage).message, ContractMessage::class),
+        )
+    }
+
+    @Test
+    fun `client decodes apply state packet in the agreed wire format`() {
+        val packet = decodeNotifyClient("apply-state.json")
+
+        assertEquals(TestComponentId, packet.component)
+        assertEquals(
+            ContractState(counter = 5, last = Reset),
+            TestSerializer.fromJsonTree((packet.message as GsonApplyState).state, ContractState::class),
+        )
+    }
+}
+
+internal data class ContractState(
+    val counter: Int = 0,
+    val tags: List<String> = listOf("a", "b"),
+    val scores: Map<String, Int> = mapOf("x" to 1),
+    val nested: Nested = Nested("n"),
+    val nothing: String? = null,
+    val mode: Mode = Mode.On,
+    val last: ContractMessage = Reset,
+)
+
+internal data class Nested(
+    val value: String,
+)
+
+internal enum class Mode { On }
+
+internal sealed interface ContractMessage
+
+internal data object Reset : ContractMessage
+
+internal data class Add(
+    val amount: Int,
+) : ContractMessage
+
+internal data class ContractCommand(
+    val name: String,
+)
+
+// message ids are random, so they aren't part of the contract
+private fun Any.toWireJson(): JsonElement =
+    JsonParser.parseString(TestSerializer.toJson(this)).asJsonObject.apply { remove("messageId") }
+
+private fun fixture(
+    name: String,
+): JsonElement = JsonParser.parseString(fixtureText(name))
+
+private fun fixtureText(
+    name: String,
+): String = requireNotNull(ProtocolContractTest::class.java.getResource("/protocol/$name")) { "no fixture $name" }.readText()
+
+@Suppress("UNCHECKED_CAST")
+private fun decodeNotifyClient(
+    name: String,
+) = TestSerializer.fromJson(fixtureText(name), NotifyClient::class) as NotifyClient<JsonElement>
