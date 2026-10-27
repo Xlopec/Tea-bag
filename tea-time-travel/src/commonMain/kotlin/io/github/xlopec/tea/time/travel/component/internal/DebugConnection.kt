@@ -44,13 +44,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
 // or to send ends the session, then it reconnects according to the retry policy and resends the snapshot that failed.
+// It gives up when the debugger stays unreachable for the policy's timeout, however long connection attempts take.
 // The current session, if any, is published to sessions.
-// ponytail: the retry timeout counts time spent in backoff, not in connection attempts
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<ServerMessage<J>>,
@@ -58,11 +57,23 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
 ): Job = launch {
     val policy = env.settings.retryPolicy
     var backoff = policy.initialDelay
-    var failingFor = Duration.ZERO
+    var lastFailure: Throwable? = null
+    // runs while the debugger is unreachable
+    var giveUp: Job? = null
     // a packet is built once per message, so a resent message stays the same
     var unsent: NotifyServer<J>? = null
 
     while (true) {
+        if (giveUp == null) {
+            giveUp = launch {
+                delay(policy.timeout)
+                throw IllegalStateException(
+                    "Can't reach the time travel debugger at ${env.settings.url} for ${policy.timeout}",
+                    lastFailure,
+                )
+            }
+        }
+
         try {
             env.settings.sessionFactory(env.settings) {
                 sessions.value = this
@@ -71,29 +82,25 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                     unsent = packet
                     invoke(packet)
                     unsent = null
-                    backoff = policy.initialDelay
-                    failingFor = Duration.ZERO
                 }
 
                 unsent?.let { packet -> deliver(packet) }
+                // connected and nothing that failed is pending
+                giveUp?.cancel()
+                giveUp = null
+                backoff = policy.initialDelay
+
                 for (message in outbox) deliver(NotifyServer(Uuid.random(), env.settings.id, message))
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
             currentCoroutineContext().ensureActive()
-
-            if (failingFor >= policy.timeout) {
-                throw IllegalStateException(
-                    "Can't reach the time travel debugger at ${env.settings.url} for ${policy.timeout}",
-                    expectedFailure,
-                )
-            }
+            lastFailure = expectedFailure
         } finally {
             sessions.value = null
         }
 
         delay(backoff)
-        failingFor += backoff
         backoff = (backoff * 2).coerceAtMost(policy.maxDelay)
     }
 }

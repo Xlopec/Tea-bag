@@ -45,6 +45,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -65,6 +66,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
 
 // The debugger is a side channel, problems with it must never affect the app
 class DebugSessionFailuresTest {
@@ -90,7 +92,8 @@ class DebugSessionFailuresTest {
         )
 
         component(emptyFlow()).test {
-            delay(1.minutes)
+            // within the retry policy's timeout
+            delay(30.seconds)
             expectNoEvents()
             assertFalse(initialized)
 
@@ -127,7 +130,8 @@ class DebugSessionFailuresTest {
             delay(1.seconds)
 
             messages.send('b')
-            delay(1.minutes)
+            // within the retry policy's timeout
+            delay(30.seconds)
             expectNoEvents()
 
             debuggerBack.complete(Unit)
@@ -186,6 +190,51 @@ class DebugSessionFailuresTest {
             assertContains(failure.message.orEmpty(), "http://localhost")
         } finally {
             // otherwise retrying forever keeps the test scheduler busy
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `component fails when connecting to debugger hangs`() = runTest {
+        val scope = FailureRecordingScope(this)
+        val component = Component(FakeDebugEnv(TestEnv(scope)) { _, _ -> awaitCancellation() })
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            // the default retry policy gives up after a minute
+            delay(61.seconds)
+
+            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
+            assertContains(failure.message.orEmpty(), "http://localhost")
+        } finally {
+            // otherwise retrying forever keeps the test scheduler busy
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `component keeps running when debugger reconnects and nothing is pending`() = runTest {
+        val scope = FailureRecordingScope(this)
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv(scope)) { _, block ->
+                // the first connection drops once the component attached
+                if (++attempts == 1) {
+                    withTimeoutOrNull(1.seconds) { RecordingDebugSession<Char, String>().block() }
+                } else {
+                    RecordingDebugSession<Char, String>().block()
+                }
+            },
+        )
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            delay(2.minutes)
+
+            assertEquals(emptyList(), scope.failures)
+            assertEquals(2, attempts)
+        } finally {
+            // otherwise the session keeps the test scheduler busy
             scope.cancel()
         }
     }
