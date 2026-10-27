@@ -36,10 +36,9 @@ import io.github.xlopec.tea.core.ShareStateWhileSubscribed
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.Updater
 import io.github.xlopec.tea.core.attachMessageCollector
-import io.github.xlopec.tea.core.computeSnapshots
 import io.github.xlopec.tea.core.initial
+import io.github.xlopec.tea.core.nextSnapshot
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
-import io.github.xlopec.tea.time.travel.component.internal.mergeWith
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.session.DebugSession
@@ -59,6 +58,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -135,25 +135,39 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // and it pauses while the debugger is away
         sessions.awaitSession()
 
-        env.computeSnapshots(
-            mergeInitialSnapshots(sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }),
-            input.receiveAsFlow()
-                .onEach { sessions.awaitSession() }
-                .mergeWith(sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }),
-        ).onEach(outbox::send)
-            .collect(::send)
+        // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
+        var current: Snapshot<M, S, C> = env.initial().first()
+
+        outbox.send(current)
+        send(current)
+
+        merge(
+            input.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
+            sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
+            sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
+        ).collect { event ->
+            current = when (event) {
+                is MessageEvent -> env.nextSnapshot(current, event.message)
+                is StateEvent -> Initial(event.state, setOf())
+            }
+
+            outbox.send(current)
+            send(current)
+        }
     }
 
 private const val OutboxCapacity = 64
 
+private sealed interface Event<out M, out S>
+
+private data class MessageEvent<out M>(
+    val message: M,
+) : Event<M, Nothing>
+
+private data class StateEvent<out S>(
+    val state: S,
+) : Event<Nothing, S>
+
 private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
     first { session -> session != null }
 }
-
-private fun <M, S, C, J> DebugEnv<M, S, C, J>.mergeInitialSnapshots(
-    debugStates: Flow<S>,
-) = env.initial().mergeWith(debugStates.toInitialSnapshots())
-
-private fun <S> Flow<S>.toInitialSnapshots(): Flow<Initial<S, Nothing>> =
-    // TODO what if we want to start from Regular snapshot?
-    map { s -> Initial(s, setOf()) }
