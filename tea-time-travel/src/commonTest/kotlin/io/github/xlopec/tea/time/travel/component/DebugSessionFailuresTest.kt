@@ -39,6 +39,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +52,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -59,15 +61,35 @@ import kotlin.time.Duration.Companion.minutes
 class DebugSessionFailuresTest {
 
     @Test
-    fun `component works without debugger when it can't connect`() = runTest {
+    fun `component waits for debugger before initializing`() = runTest {
+        var initialized = false
+        val debuggerStarted = CompletableDeferred<Unit>()
+        val env = Env<Char, String, Char>(
+            initializer = {
+                initialized = true
+                Initial("", emptySet())
+            },
+            resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
+            updater = { m, _ -> m.toString().noCommand() },
+            scope = backgroundScope,
+        )
         val component = Component(
-            FakeDebugEnv(TestEnv()) { _, _ -> throw IllegalStateException("Debug server isn't running") },
+            FakeDebugEnv(env) { _, block ->
+                debuggerStarted.await()
+                RecordingDebugSession<Char, String>().block()
+            },
         )
 
-        component('a', 'b').take(3).test {
-            assertExpectedSnapshots()
+        component(emptyFlow()).test {
+            delay(1.minutes)
+            expectNoEvents()
+            assertFalse(initialized)
+
+            debuggerStarted.complete(Unit)
+
+            assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
+            assertTrue(initialized)
         }
-        assertTrue(backgroundScope.isActive)
     }
 
     @Test

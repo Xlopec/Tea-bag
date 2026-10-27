@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -129,6 +130,8 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions)
+        // a debuggable component is in sync with the debugger from the very beginning, initializer included
+        sessions.first { session -> session != null }
 
         env.computeSnapshots(
             mergeInitialSnapshots(sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }),
