@@ -79,6 +79,49 @@ class DebugRestartTest {
     }
 
     @Test
+    fun `restarting with commands runs the effects of that snapshot again`() = runTest {
+        val messages = Channel<Char>()
+        val restarts = MutableSharedFlow<RestartFrom>()
+        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val effectGate = CompletableDeferred<Unit>()
+        var effectRuns = 0
+        val component = Component(
+            FakeDebugEnv(
+                CharEnv(
+                    onCommand = { c ->
+                        if (c == 'x') {
+                            effectRuns++
+                            effectGate.await()
+                            'y'
+                        } else {
+                            null
+                        }
+                    },
+                ),
+                session,
+            ),
+        )
+
+        component(messages.receiveAsFlow()).test {
+            awaitItem()
+            messages.send('x')
+            awaitItem()
+            delay(1.seconds)
+            val snapshotX = session.packets[1].payload.snapshotId
+
+            restarts.emit(RestartFrom(snapshotX, rerunCommands = true))
+
+            assertEquals(Initial(currentState = "x", commands = setOf('x')), awaitItem())
+            effectGate.complete(Unit)
+            // only the effect run again by the new resolver answers, the first run was cancelled
+            assertEquals(Regular(currentState = "xy", commands = setOf('y'), previousState = "x", message = 'y'), awaitItem())
+            delay(1.seconds)
+            expectNoEvents()
+            assertEquals(2, effectRuns)
+        }
+    }
+
+    @Test
     fun `restarting drops the snapshots after it and continues from it`() = runTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()

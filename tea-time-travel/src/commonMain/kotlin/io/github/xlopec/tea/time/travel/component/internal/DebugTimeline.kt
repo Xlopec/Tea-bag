@@ -125,7 +125,8 @@ internal class DebugTimeline<M, S, C, J>(
         request: RestartFrom,
     ) {
         val entry = history.restartFrom(request.id) ?: return
-        val snapshot = Initial(entry.value.currentState, setOf<C>())
+        // running commands again runs their effects for real, so it's only done when asked for
+        val snapshot = Initial(entry.value.currentState, if (request.rerunCommands) entry.value.commands else setOf())
 
         isPreviewing = false
         generation++
