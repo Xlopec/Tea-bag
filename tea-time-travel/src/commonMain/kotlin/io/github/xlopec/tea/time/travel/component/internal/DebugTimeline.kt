@@ -37,6 +37,9 @@ import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.channels.SendChannel
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.mapNotNull
 
 // a live snapshot belongs to the timeline effects run on, a shown one is what the app renders, they differ while
 // the debugger previews a past snapshot. Outputs of a replaced resolver generation are for nobody
@@ -45,6 +48,14 @@ internal data class Output<out M, out S, out C>(
     val shown: Snapshot<M, S, C>?,
     val generation: Int,
 )
+
+// A resolver generation can see outputs of another one: with parallel dispatchers a new resolver may subscribe before
+// the restart output is out and get the latest output of the dropped timeline replayed, while the old resolver may get
+// the restart output before it's cancelled. Running their commands would run effects twice
+internal fun <M, S, C> Flow<Output<M, S, C>>.liveFor(
+    generation: Int,
+): Flow<Snapshot<M, S, C>> =
+    filter { output -> output.generation == generation }.mapNotNull { output -> output.live }
 
 internal data class EffectMessage<out M>(
     val generation: Int,

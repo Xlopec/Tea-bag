@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.component.internal.History
 import io.github.xlopec.tea.time.travel.component.internal.Output
 import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
+import io.github.xlopec.tea.time.travel.component.internal.liveFor
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
@@ -65,7 +66,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -151,9 +151,7 @@ public fun <M, S, C, J> Component(
         resolverGeneration.collectLatest { generation ->
             val context = currentCoroutineContext()
             val sink: Sink<M> = { message -> effectInput.send(EffectMessage(generation, message)) }
-            val live = outputs.onSubscription { isReplacingResolver.value = false }
-                .filter { output -> output.generation == generation }
-                .mapNotNull { output -> output.live }
+            val live = outputs.onSubscription { isReplacingResolver.value = false }.liveFor(generation)
 
             context(sink, CoroutineScope(context + SupervisorJob(context.job))) { resolver(live) }
             awaitCancellation()
