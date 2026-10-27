@@ -35,6 +35,7 @@ import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -112,12 +113,15 @@ class DebugReplayTest {
             assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
             delay(1.seconds)
 
+            val unknown = SnapshotId(Uuid.random())
+
             replays.emit(session.packets[0].payload.snapshotId)
-            replays.emit(SnapshotId(Uuid.random()))
+            replays.emit(unknown)
             delay(1.seconds)
 
             expectNoEvents()
-            assertEquals(1, session.packets.size)
+            // the initial snapshot has nothing to replay, the unknown one isn't there
+            assertEquals(NotifySnapshotNotFound(unknown), session.packets.drop(1).single().payload)
         }
     }
 }

@@ -33,6 +33,7 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
@@ -110,7 +111,7 @@ internal class DebugTimeline<M, S, C, J>(
     suspend fun preview(
         id: SnapshotId,
     ) {
-        val entry = history[id] ?: return
+        val entry = history[id] ?: return notFound(id)
 
         previewing = id
         outbox.send(NotifyCursorMoved(id))
@@ -131,7 +132,10 @@ internal class DebugTimeline<M, S, C, J>(
     suspend fun replay(
         id: SnapshotId,
     ) {
-        val snapshot = history[id]?.value as? Regular ?: return
+        val snapshot = history[id]?.value ?: return notFound(id)
+
+        // the initial snapshot has no message to replay
+        if (snapshot !is Regular) return
 
         resume()
         record(env.nextSnapshot(current, snapshot.message))
@@ -142,7 +146,7 @@ internal class DebugTimeline<M, S, C, J>(
     suspend fun restartFrom(
         request: RestartFrom,
     ) {
-        val entry = history.restartFrom(request.id) ?: return
+        val entry = history.restartFrom(request.id) ?: return notFound(request.id)
         // running commands again runs their effects for real, so it's only done when asked for
         val snapshot = Initial(entry.value.currentState, if (request.rerunCommands) entry.value.commands else setOf())
 
@@ -152,4 +156,9 @@ internal class DebugTimeline<M, S, C, J>(
         outbox.send(NotifyRestarted(request.id))
         outputs.send(Output(live = snapshot, shown = snapshot, generation = generation))
     }
+
+    // the history is bounded, so the debugger may name a snapshot that was dropped
+    private suspend fun notFound(
+        id: SnapshotId,
+    ) = outbox.send(NotifySnapshotNotFound(id))
 }

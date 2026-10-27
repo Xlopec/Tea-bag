@@ -35,9 +35,11 @@ import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -172,5 +174,24 @@ class DebugRestartTest {
             ),
             session.packets.map { it.payload.withAnyId() },
         )
+    }
+
+    @Test
+    fun `restarting from an unknown snapshot changes nothing and tells so`() = runTest {
+        val restarts = MutableSharedFlow<RestartFrom>()
+        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val component = Component(FakeDebugEnv(CharEnv(), session))
+
+        component(Channel<Char>().receiveAsFlow()).test {
+            assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
+            delay(1.seconds)
+            val unknown = SnapshotId(Uuid.random())
+
+            restarts.emit(RestartFrom(unknown, rerunCommands = false))
+            delay(1.seconds)
+
+            expectNoEvents()
+            assertEquals(NotifySnapshotNotFound(unknown), session.packets.drop(1).single().payload)
+        }
     }
 }

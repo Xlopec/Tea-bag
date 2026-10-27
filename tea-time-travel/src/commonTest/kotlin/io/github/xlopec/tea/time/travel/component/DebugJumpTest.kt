@@ -37,6 +37,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CompletableDeferred
@@ -183,7 +184,7 @@ class DebugJumpTest {
     }
 
     @Test
-    fun `jumping to an unknown snapshot changes nothing`() = runTest {
+    fun `jumping to an unknown snapshot changes nothing and tells so`() = runTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
         val component = Component(FakeDebugEnv(CharEnv(), session))
@@ -192,11 +193,13 @@ class DebugJumpTest {
             assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
             delay(1.seconds)
 
-            jumps.emit(SnapshotId(Uuid.random()))
+            val unknown = SnapshotId(Uuid.random())
+
+            jumps.emit(unknown)
             delay(1.seconds)
 
             expectNoEvents()
-            assertEquals(1, session.packets.size)
+            assertEquals(NotifySnapshotNotFound(unknown), session.packets.drop(1).single().payload)
         }
     }
 }
