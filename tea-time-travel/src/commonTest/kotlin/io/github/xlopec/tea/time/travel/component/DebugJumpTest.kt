@@ -57,7 +57,7 @@ class DebugJumpTest {
     fun `jumping to a snapshot emits its state and nothing else`() = runTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val session = RecordingDebugSession(jumps = jumps)
         var initializations = 0
         val component = Component(FakeDebugEnv(CharEnv(onInitialize = { initializations++ }), session))
 
@@ -93,7 +93,7 @@ class DebugJumpTest {
     fun `effects keep running on the live timeline while previewing and the future stays`() = runTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val session = RecordingDebugSession(jumps = jumps)
         val effectGate = CompletableDeferred<Unit>()
         // message 'x' starts an effect that answers with 'y' once the gate opens
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
@@ -131,7 +131,7 @@ class DebugJumpTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
         val resumes = MutableSharedFlow<Unit>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps, resumes = resumes)
+        val session = RecordingDebugSession(jumps = jumps, resumes = resumes)
         val effectGate = CompletableDeferred<Unit>()
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
 
@@ -162,7 +162,7 @@ class DebugJumpTest {
     fun `app input is ignored while previewing`() = runTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val session = RecordingDebugSession(jumps = jumps)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -186,7 +186,7 @@ class DebugJumpTest {
     @Test
     fun `jumping to an unknown snapshot changes nothing and tells so`() = runTest {
         val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val session = RecordingDebugSession(jumps = jumps)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {

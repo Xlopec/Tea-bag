@@ -40,13 +40,11 @@ import kotlinx.coroutines.selects.select
  * A function that for given server settings creates a new connection
  * to a debug server.
  *
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public typealias SessionFactory<M, S, J> = suspend (
-    settings: Settings<M, S, J>,
-    session: suspend DebugSession<M, S, J>.() -> Unit,
+public typealias SessionFactory<J> = suspend (
+    settings: Settings<J>,
+    session: suspend DebugSession<J>.() -> Unit,
 ) -> Unit
 
 /**
@@ -55,13 +53,11 @@ public typealias SessionFactory<M, S, J> = suspend (
  * @receiver configured [HttpClient] instance. The **WebSockets** feature must be installed and configured for the HTTP client.
  * @param settings server settings
  * @param block lambda to interact with [session][DebugSession]
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public suspend inline fun <reified M : Any, reified S : Any, J> HttpClient.session(
-    settings: Settings<M, S, J>,
-    crossinline block: suspend DebugSession<M, S, J>.() -> Unit,
+public suspend inline fun <J> HttpClient.session(
+    settings: Settings<J>,
+    crossinline block: suspend DebugSession<J>.() -> Unit,
 ) { // todo add timeout
     ws(
         method = Get,
@@ -74,9 +70,9 @@ public suspend inline fun <reified M : Any, reified S : Any, J> HttpClient.sessi
 
 // waiting for something to send doesn't notice the debugger closed the connection, so the session ends with it
 @PublishedApi
-internal suspend fun <M, S, J> DefaultClientWebSocketSession.untilClosed(
-    session: DebugSession<M, S, J>,
-    block: suspend DebugSession<M, S, J>.() -> Unit,
+internal suspend fun <J> DefaultClientWebSocketSession.untilClosed(
+    session: DebugSession<J>,
+    block: suspend DebugSession<J>.() -> Unit,
 ): Unit = coroutineScope {
     val work = async { session.block() }
 

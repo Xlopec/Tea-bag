@@ -63,7 +63,7 @@ class ProtocolContractTest {
 
     @Test
     fun `client encodes attached and snapshot packets in the agreed wire format`() = runTest {
-        val session = TestDebugSession<ContractMessage, ContractState>()
+        val session = TestDebugSession()
         val component = Component(
             TestDebugEnv(
                 env = Env<ContractMessage, ContractState, ContractCommand>(

@@ -77,7 +77,7 @@ class DebugPacketsTest {
 
     @Test
     fun `every snapshot gets its own id`() = runTest {
-        val session = RecordingDebugSession<Char, String>()
+        val session = RecordingDebugSession()
         val component = Component(
             FakeDebugEnv(
                 env = Env<Char, String, Char>(
@@ -97,7 +97,7 @@ class DebugPacketsTest {
 
     @Test
     fun `every snapshot is reported to the debug session in order including messages from effects`() = runTest {
-        val session = RecordingDebugSession<Char, String>()
+        val session = RecordingDebugSession()
         val component = Component(
             FakeDebugEnv(
                 env = Env<Char, String, Char>(

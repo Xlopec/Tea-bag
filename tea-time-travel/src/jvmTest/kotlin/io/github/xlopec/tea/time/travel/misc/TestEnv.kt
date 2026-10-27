@@ -42,12 +42,12 @@ val TestComponentId = ComponentId("test")
 @Suppress("DEPRECATION")
 val TestSerializer = GsonSerializer()
 
-fun <M, S> TestSettings(
+fun TestSettings(
     componentId: ComponentId = TestComponentId,
     converter: JsonSerializer<JsonElement> = TestSerializer,
     url: Url = Localhost,
-    sessionFactory: SessionFactory<M, S, JsonElement> = { _, block ->
-        TestDebugSession<M, S>().apply { block() }
+    sessionFactory: SessionFactory<JsonElement> = { _, block ->
+        TestDebugSession().apply { block() }
     },
 ) = Settings(
     id = componentId,
@@ -58,7 +58,7 @@ fun <M, S> TestSettings(
 
 fun <M, S, C> TestDebugEnv(
     env: Env<M, S, C>,
-    settings: Settings<M, S, JsonElement> = TestSettings(),
+    settings: Settings<JsonElement> = TestSettings(),
 ) = DebugEnv(
     env = env,
     settings = settings,

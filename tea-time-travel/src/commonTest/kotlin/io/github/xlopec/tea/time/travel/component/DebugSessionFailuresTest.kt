@@ -93,7 +93,7 @@ class DebugSessionFailuresTest {
         val component = Component(
             FakeDebugEnv(env) { _, block ->
                 debuggerStarted.await()
-                RecordingDebugSession<Char, String>().block()
+                RecordingDebugSession().block()
             },
         )
 
@@ -114,7 +114,7 @@ class DebugSessionFailuresTest {
     fun `component pauses while debugger is disconnected`() = runTest {
         val messages = Channel<Char>()
         val debuggerBack = CompletableDeferred<Unit>()
-        val session = RecordingDebugSession<Char, String>()
+        val session = RecordingDebugSession()
         var attempts = 0
         val component = Component(
             FakeDebugEnv(TestEnv()) { _, block ->
@@ -164,7 +164,7 @@ class DebugSessionFailuresTest {
 
     @Test
     fun `component reconnects to debugger and delivers pending snapshots in order`() = runTest {
-        val session = RecordingDebugSession<Char, String>()
+        val session = RecordingDebugSession()
         var attempts = 0
         val component = Component(
             FakeDebugEnv(TestEnv()) { _, block ->
@@ -254,9 +254,9 @@ class DebugSessionFailuresTest {
             FakeDebugEnv(TestEnv(scope)) { _, block ->
                 // the first connection drops once the component attached
                 if (++attempts == 1) {
-                    withTimeoutOrNull(1.seconds) { RecordingDebugSession<Char, String>().block() }
+                    withTimeoutOrNull(1.seconds) { RecordingDebugSession().block() }
                 } else {
-                    RecordingDebugSession<Char, String>().block()
+                    RecordingDebugSession().block()
                 }
             },
         )
@@ -292,7 +292,7 @@ class DebugSessionFailuresTest {
 
     @Test
     fun `snapshots queued when the connection breaks are told once`() = runTest {
-        val second = RecordingDebugSession<Char, String>()
+        val second = RecordingDebugSession()
         var attempts = 0
         val component = Component(
             FakeDebugEnv(TestEnv()) { _, block -> if (++attempts == 1) SlowlyBreakingSession().block() else second.block() },
@@ -325,7 +325,7 @@ class DebugSessionFailuresTest {
     fun `component tells which snapshot it previews when it connects again`() = runTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val first = BreaksOnPreviewSession(jumps)
-        val second = RecordingDebugSession<Char, String>()
+        val second = RecordingDebugSession()
         var attempts = 0
         val component = Component(FakeDebugEnv(TestEnv()) { _, block -> if (++attempts == 1) first.block() else second.block() })
 
@@ -368,7 +368,7 @@ class DebugSessionFailuresTest {
     @Test
     fun `snapshot that failed to send is part of the history told after reconnect`() = runTest {
         val broken = BrokenDebugSession()
-        val session = RecordingDebugSession<Char, String>()
+        val session = RecordingDebugSession()
         var attempts = 0
         val component = Component(
             FakeDebugEnv(TestEnv()) { _, block ->
@@ -421,7 +421,7 @@ private class FailureRecordingScope(
         StandardTestDispatcher(testScope.testScheduler) + SupervisorJob() + CoroutineExceptionHandler { _, th -> failures += th }
 }
 
-private class SlowDebugSession : DebugSession<Char, String, Any?> {
+private class SlowDebugSession : DebugSession<Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
     val packets: List<NotifyServer<Any?>> = _packets
@@ -434,7 +434,7 @@ private class SlowDebugSession : DebugSession<Char, String, Any?> {
     }
 }
 
-private class BreaksAfterFirstPacketSession : DebugSession<Char, String, Any?> {
+private class BreaksAfterFirstPacketSession : DebugSession<Any?> {
 
     private var sent = 0
 
@@ -445,7 +445,7 @@ private class BreaksAfterFirstPacketSession : DebugSession<Char, String, Any?> {
     }
 }
 
-private class BrokenDebugSession : DebugSession<Char, String, Any?> {
+private class BrokenDebugSession : DebugSession<Any?> {
     private val _attempted = mutableListOf<NotifyServer<Any?>>()
     val attempted: List<NotifyServer<Any?>> = _attempted
 
@@ -460,7 +460,7 @@ private class BrokenDebugSession : DebugSession<Char, String, Any?> {
 // the connection breaks once the component tells it previews a snapshot
 private class BreaksOnPreviewSession(
     override val jumps: Flow<SnapshotId>,
-) : DebugSession<Char, String, Any?> {
+) : DebugSession<Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
     val packets: List<NotifyServer<Any?>> = _packets
@@ -474,7 +474,7 @@ private class BreaksOnPreviewSession(
 }
 
 // delivers slowly and breaks on the second packet, so later snapshots are still queued by then
-private class SlowlyBreakingSession : DebugSession<Char, String, Any?> {
+private class SlowlyBreakingSession : DebugSession<Any?> {
 
     private var sent = 0
 

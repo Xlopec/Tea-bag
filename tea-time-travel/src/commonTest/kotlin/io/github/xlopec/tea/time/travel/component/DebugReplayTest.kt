@@ -53,7 +53,7 @@ class DebugReplayTest {
     fun `replaying a snapshot applies its message to the live timeline again`() = runTest {
         val messages = Channel<Char>()
         val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(replays = replays)
+        val session = RecordingDebugSession(replays = replays)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -78,7 +78,7 @@ class DebugReplayTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
         val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps, replays = replays)
+        val session = RecordingDebugSession(jumps = jumps, replays = replays)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -106,7 +106,7 @@ class DebugReplayTest {
     @Test
     fun `replaying a snapshot without a message or an unknown one changes nothing`() = runTest {
         val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession<Char, String>(replays = replays)
+        val session = RecordingDebugSession(replays = replays)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {

@@ -107,7 +107,7 @@ public inline fun <reified M : Any, reified S : Any, reified C, J> Component(
     // todo: group to reduce number of arguments
     url: Url = Localhost,
     jsonSerializer: JsonSerializer<J>,
-    noinline sessionFactory: SessionFactory<M, S, J> = { settings, block -> HttpClient.session(settings, block) },
+    noinline sessionFactory: SessionFactory<J> = { settings, block -> HttpClient.session(settings, block) },
     noinline shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
 ): Component<M, S, C> =
     Component(
@@ -172,7 +172,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val outbox = Channel<ServerMessage<J>>(OutboxCapacity)
         // ponytail: fixed capacity, the same as the plugin keeps by default; make it a setting when someone needs more
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
-        val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
+        val sessions = MutableStateFlow<DebugSession<J>?>(null)
         val timeline = DebugTimeline(env, settings.serializer, history, outbox, channel, replaceResolver)
         // the connection asks for the whole history when it connects again
         val syncs = Channel<CompletableDeferred<ServerMessage<J>>>()
@@ -200,11 +200,11 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
 private const val OutboxCapacity = 64
 private const val HistoryCapacity = 200
 
-private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
+private suspend fun <J> StateFlow<DebugSession<J>?>.awaitSession() {
     first { session -> session != null }
 }
 
 // emits what the current session emits, nothing while there's no session
-private fun <M, S, J, T> StateFlow<DebugSession<M, S, J>?>.follow(
-    select: (DebugSession<M, S, J>) -> Flow<T>,
+private fun <J, T> StateFlow<DebugSession<J>?>.follow(
+    select: (DebugSession<J>) -> Flow<T>,
 ): Flow<T> = flatMapLatest { session -> session?.let(select) ?: emptyFlow() }

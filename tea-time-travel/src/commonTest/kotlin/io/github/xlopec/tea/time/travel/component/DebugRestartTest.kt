@@ -56,7 +56,7 @@ class DebugRestartTest {
     fun `restarting cancels the effects of the dropped timeline`() = runTest {
         val messages = Channel<Char>()
         val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val session = RecordingDebugSession(restarts = restarts)
         val effectGate = CompletableDeferred<Unit>()
         // message 'x' starts an effect that answers with 'y' once the gate opens
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
@@ -84,7 +84,7 @@ class DebugRestartTest {
     fun `restarting with commands runs the effects of that snapshot again`() = runTest {
         val messages = Channel<Char>()
         val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val session = RecordingDebugSession(restarts = restarts)
         val effectGate = CompletableDeferred<Unit>()
         var effectRuns = 0
         val component = Component(
@@ -128,7 +128,7 @@ class DebugRestartTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
         val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession<Char, String>(jumps = jumps, restarts = restarts)
+        val session = RecordingDebugSession(jumps = jumps, restarts = restarts)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -155,7 +155,7 @@ class DebugRestartTest {
     @Test
     fun `restarting doesn't initialize the component again when the resolver is its only subscriber`() = runTest {
         val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val session = RecordingDebugSession(restarts = restarts)
         var initializations = 0
 
         // nothing but the resolver subscribes to the component
@@ -179,7 +179,7 @@ class DebugRestartTest {
     @Test
     fun `restarting from an unknown snapshot changes nothing and tells so`() = runTest {
         val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession<Char, String>(restarts = restarts)
+        val session = RecordingDebugSession(restarts = restarts)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {

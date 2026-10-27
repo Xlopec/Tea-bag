@@ -28,7 +28,7 @@ import com.google.gson.JsonElement
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 
-internal class TestDebugSession<M, S> : DebugSession<M, S, JsonElement> {
+internal class TestDebugSession : DebugSession<JsonElement> {
 
     private val _packets = mutableListOf<NotifyServer<JsonElement>>()
 

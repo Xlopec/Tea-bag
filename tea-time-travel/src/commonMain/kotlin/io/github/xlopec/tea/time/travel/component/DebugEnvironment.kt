@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 public data class DebugEnv<M, S, C, J>(
     val env: Env<M, S, C>,
-    val settings: Settings<M, S, J>,
+    val settings: Settings<J>,
 )
 
 /**
@@ -60,15 +60,13 @@ public data class DebugEnv<M, S, C, J>(
  * @param serializer JSON serializer
  * @param sessionFactory a function that for given server settings creates a new [debug session][DebugSession]
  * @param retryPolicy how to reconnect when the debug server can't be reached or the connection breaks
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public data class Settings<M, S, J>(
+public data class Settings<J>(
     val id: ComponentId,
     val serializer: JsonSerializer<J>,
     val url: Url,
-    val sessionFactory: SessionFactory<M, S, J>,
+    val sessionFactory: SessionFactory<J>,
     val retryPolicy: RetryPolicy = RetryPolicy(),
 )
 

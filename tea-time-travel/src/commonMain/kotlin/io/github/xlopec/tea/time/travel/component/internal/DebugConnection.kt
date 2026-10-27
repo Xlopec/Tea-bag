@@ -56,7 +56,7 @@ import kotlin.uuid.Uuid
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<ServerMessage<J>>,
-    sessions: MutableStateFlow<DebugSession<M, S, J>?>,
+    sessions: MutableStateFlow<DebugSession<J>?>,
     sync: suspend () -> ServerMessage<J>,
 ): Job = launch {
     val policy = env.settings.retryPolicy

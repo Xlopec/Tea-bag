@@ -45,10 +45,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 
 @PublishedApi
-internal class DebugWebSocketSession<M : Any, S : Any, J>(
-    private val settings: Settings<M, S, J>,
+internal class DebugWebSocketSession<J>(
+    private val settings: Settings<J>,
     socketSession: WebSocketSession,
-) : DebugSession<M, S, J>, WebSocketSession by socketSession {
+) : DebugSession<J>, WebSocketSession by socketSession {
 
     private val requests: Flow<ClientMessage<J>> = incomingPackets(settings).map { packet -> packet.message }
 
@@ -64,8 +64,8 @@ internal class DebugWebSocketSession<M : Any, S : Any, J>(
         send(settings.serializer.toJson(packet))
 }
 
-private fun <M, S, J> WebSocketSession.incomingPackets(
-    settings: Settings<M, S, J>,
+private fun <J> WebSocketSession.incomingPackets(
+    settings: Settings<J>,
 ): Flow<NotifyClient<J>> =
     incoming.receiveAsFlow().shareIn(this, SharingStarted.Lazily)
         .filterIsInstance<Frame.Text>()

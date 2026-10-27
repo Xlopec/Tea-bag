@@ -103,12 +103,12 @@ object IdentitySerializer : JsonSerializer<Any?> {
     ): T = error("Components don't decode packets from strings, sessions do")
 }
 
-class RecordingDebugSession<M, S>(
+class RecordingDebugSession(
     override val jumps: Flow<SnapshotId> = emptyFlow(),
     override val resumes: Flow<Unit> = emptyFlow(),
     override val restarts: Flow<RestartFrom> = emptyFlow(),
     override val replays: Flow<SnapshotId> = emptyFlow(),
-) : DebugSession<M, S, Any?> {
+) : DebugSession<Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
 
@@ -123,12 +123,12 @@ class RecordingDebugSession<M, S>(
 
 fun <M, S, C> FakeDebugEnv(
     env: Env<M, S, C>,
-    session: DebugSession<M, S, Any?>,
+    session: DebugSession<Any?>,
 ) = FakeDebugEnv(env) { _, block -> session.block() }
 
 fun <M, S, C> FakeDebugEnv(
     env: Env<M, S, C>,
-    sessionFactory: SessionFactory<M, S, Any?>,
+    sessionFactory: SessionFactory<Any?>,
 ) = DebugEnv(
     env = env,
     settings = Settings(
