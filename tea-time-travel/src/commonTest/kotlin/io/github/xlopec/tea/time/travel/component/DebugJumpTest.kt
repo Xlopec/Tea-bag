@@ -25,12 +25,10 @@
 package io.github.xlopec.tea.time.travel.component
 
 import app.cash.turbine.test
-import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Regular
-import io.github.xlopec.tea.core.Sink
-import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
+import io.github.xlopec.tea.time.travel.fake.CharEnv
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
 import io.github.xlopec.tea.time.travel.fake.snapshotId
@@ -42,14 +40,10 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,7 +58,7 @@ class DebugJumpTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
         var initializations = 0
-        val component = Component(FakeDebugEnv(TestEnv(onInitialize = { initializations++ }), session))
+        val component = Component(FakeDebugEnv(CharEnv(onInitialize = { initializations++ }), session))
 
         component(messages.receiveAsFlow()).test {
             assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
@@ -101,7 +95,7 @@ class DebugJumpTest {
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
         val effectGate = CompletableDeferred<Unit>()
         // message 'x' starts an effect that answers with 'y' once the gate opens
-        val component = Component(FakeDebugEnv(TestEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
+        val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
 
         component(messages.receiveAsFlow()).test {
             awaitItem()
@@ -138,7 +132,7 @@ class DebugJumpTest {
         val resumes = MutableSharedFlow<Unit>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps, resumes = resumes)
         val effectGate = CompletableDeferred<Unit>()
-        val component = Component(FakeDebugEnv(TestEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
+        val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
 
         component(messages.receiveAsFlow()).test {
             awaitItem()
@@ -168,7 +162,7 @@ class DebugJumpTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
-        val component = Component(FakeDebugEnv(TestEnv(), session))
+        val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
             awaitItem()
@@ -192,7 +186,7 @@ class DebugJumpTest {
     fun `jumping to an unknown snapshot changes nothing`() = runTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
-        val component = Component(FakeDebugEnv(TestEnv(), session))
+        val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {
             assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
@@ -206,27 +200,3 @@ class DebugJumpTest {
         }
     }
 }
-
-// every message becomes a command, so tests can tell whether effects would run. onCommand is an effect, a non-null
-// result is sent back as a message
-private fun TestScope.TestEnv(
-    onInitialize: () -> Unit = {},
-    onCommand: suspend (Char) -> Char? = { null },
-) = Env<Char, String, Char>(
-    initializer = {
-        onInitialize()
-        Initial("", emptySet())
-    },
-    resolver = { snapshots ->
-        val sink = contextOf<Sink<Char>>()
-        val scope = contextOf<CoroutineScope>()
-
-        scope.launch {
-            snapshots.collect { snapshot ->
-                snapshot.commands.forEach { command -> scope.launch { onCommand(command)?.let { sink(it) } } }
-            }
-        }
-    },
-    updater = { m, s -> (s + m) command m },
-    scope = backgroundScope,
-)

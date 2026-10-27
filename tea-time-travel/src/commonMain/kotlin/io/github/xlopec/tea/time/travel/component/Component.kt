@@ -28,26 +28,24 @@ package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.Component
 import io.github.xlopec.tea.core.Env
-import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Initializer
 import io.github.xlopec.tea.core.Resolver
 import io.github.xlopec.tea.core.ShareOptions
 import io.github.xlopec.tea.core.ShareStateWhileSubscribed
+import io.github.xlopec.tea.core.Sink
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.Updater
 import io.github.xlopec.tea.core.attachMessageCollector
 import io.github.xlopec.tea.core.initial
-import io.github.xlopec.tea.core.nextSnapshot
+import io.github.xlopec.tea.time.travel.component.internal.DebugTimeline
+import io.github.xlopec.tea.time.travel.component.internal.EffectMessage
 import io.github.xlopec.tea.time.travel.component.internal.History
+import io.github.xlopec.tea.time.travel.component.internal.Output
 import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
-import io.github.xlopec.tea.time.travel.component.internal.toServerMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
-import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
-import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
-import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.HttpClient
 import io.github.xlopec.tea.time.travel.session.Localhost
@@ -67,6 +65,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -75,7 +74,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -134,24 +132,30 @@ public fun <M, S, C, J> Component(
 
     // the debugger treats app input and messages from effects differently, so they come through separate channels
     val appInput = Channel<M>(RENDEZVOUS)
-    val effectInput = Channel<M>(RENDEZVOUS)
-    // replacing the resolver bumps its generation, sharing keeps going until the new resolver subscribes
+    val effectInput = Channel<EffectMessage<M>>(RENDEZVOUS)
+    // restarting from a past snapshot replaces the resolver. A generation of it sees only its own outputs and its
+    // effects count only while it's the current one. Sharing keeps going until the new resolver subscribes
     val resolverGeneration = MutableStateFlow(0)
     val isReplacingResolver = MutableStateFlow(false)
     // the resolver follows the live timeline while the app follows what the debugger shows, so outputs are shared here
     // and the share options apply to what the app sees
-    val outputs = debugEnv.computeSnapshots(appInput, effectInput)
-        .shareIn(scope, WhileSubscribedOrPaused(isReplacingResolver), replay = 1)
+    val outputs = debugEnv.computeSnapshots(appInput, effectInput) { generation ->
+        isReplacingResolver.value = true
+        resolverGeneration.value = generation
+    }.shareIn(scope, WhileSubscribedOrPaused(isReplacingResolver), replay = 1)
     val shown = shareOptions(scope, outputs.mapNotNull { output -> output.shown })
-    val live = outputs.onSubscription { isReplacingResolver.value = false }.mapNotNull { output -> output.live }
 
     // every generation of the resolver gets its own scope, so replacing it cancels the effects it launched.
     // The scope is a supervisor, one failed effect doesn't take the others down
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        resolverGeneration.collectLatest {
+        resolverGeneration.collectLatest { generation ->
             val context = currentCoroutineContext()
+            val sink: Sink<M> = { message -> effectInput.send(EffectMessage(generation, message)) }
+            val live = outputs.onSubscription { isReplacingResolver.value = false }
+                .filter { output -> output.generation == generation }
+                .mapNotNull { output -> output.live }
 
-            context(effectInput::send, CoroutineScope(context + SupervisorJob(context.job))) { resolver(live) }
+            context(sink, CoroutineScope(context + SupervisorJob(context.job))) { resolver(live) }
             awaitCancellation()
         }
     }
@@ -159,16 +163,10 @@ public fun <M, S, C, J> Component(
     return { messages -> shown.attachMessageCollector(messages, appInput::send) }
 }
 
-// a live snapshot belongs to the timeline effects run on, a shown one is what the app renders, they differ while
-// the debugger previews a past snapshot
-private data class Output<out M, out S, out C>(
-    val live: Snapshot<M, S, C>?,
-    val shown: Snapshot<M, S, C>?,
-)
-
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     appInput: Channel<M>,
-    effectInput: Channel<M>,
+    effectInput: Channel<EffectMessage<M>>,
+    replaceResolver: (generation: Int) -> Unit,
 ): Flow<Output<M, S, C>> =
     channelFlow {
         // keeps messages until they're sent, the debugger must see every one of them, so a full outbox suspends updates
@@ -176,89 +174,28 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // ponytail: fixed capacity, the same as the plugin keeps by default; make it a setting when someone needs more
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
+        val timeline = DebugTimeline(env, settings.serializer, history, outbox, channel, replaceResolver)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions)
         // a debuggable component is in sync with the debugger from the very beginning, initializer included,
         // and it pauses while the debugger is away
         sessions.awaitSession()
+        timeline.record(env.initial().first())
 
-        var isPreviewing = false
-
-        suspend fun record(
-            snapshot: Snapshot<M, S, C>,
-        ) {
-            val id = SnapshotId(Uuid.random())
-
-            history.append(id, snapshot)
-            outbox.send(settings.serializer.toServerMessage(id, snapshot))
-            send(Output(live = snapshot, shown = snapshot.takeUnless { isPreviewing }))
-        }
-
-        // shows a past snapshot to the app while the live timeline goes on, its commands were executed already
-        suspend fun preview(
-            id: SnapshotId,
-        ) {
-            val entry = history[id] ?: return
-
-            isPreviewing = true
-            outbox.send(NotifyCursorMoved(id))
-            send(Output(live = null, shown = Initial(entry.value.currentState, setOf())))
-        }
-
-        suspend fun resume() {
-            val head = requireNotNull(history.cursor)
-
-            isPreviewing = false
-            outbox.send(NotifyResumed(head.id))
-            send(Output(live = null, shown = Initial(head.value.currentState, setOf())))
-        }
-
-        // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
-        record(env.initial().first())
-
-        merge(
-            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::AppMessageEvent),
-            effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
-            sessions.follow { session -> session.messages }.map(::MessageEvent),
-            sessions.follow { session -> session.states }.map(::StateEvent),
-            sessions.follow { session -> session.jumps }.map(::JumpEvent),
-            sessions.follow { session -> session.resumes }.map { ResumeEvent },
-        ).collect { event ->
-            val current = requireNotNull(history.cursor).value
-
-            when (event) {
-                // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
-                is AppMessageEvent -> if (!isPreviewing) record(env.nextSnapshot(current, event.message))
-                is MessageEvent -> record(env.nextSnapshot(current, event.message))
-                is StateEvent -> record(Initial(event.state, setOf()))
-                is JumpEvent -> preview(event.id)
-                ResumeEvent -> if (isPreviewing) resume()
-            }
-        }
+        // events are handled one by one whatever their source is, so debugger events can't race app messages
+        merge<suspend () -> Unit>(
+            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { m -> { timeline.onAppMessage(m) } },
+            effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { e -> { timeline.onEffectMessage(e) } },
+            sessions.follow { session -> session.messages }.map { m -> { timeline.onDebuggerMessage(m) } },
+            sessions.follow { session -> session.states }.map { s -> { timeline.onDebuggerState(s) } },
+            sessions.follow { session -> session.jumps }.map { id -> { timeline.preview(id) } },
+            sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
+            sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },
+        ).collect { handle -> handle() }
     }
 
 private const val OutboxCapacity = 64
 private const val HistoryCapacity = 200
-
-private sealed interface Event<out M, out S>
-
-private data class AppMessageEvent<out M>(
-    val message: M,
-) : Event<M, Nothing>
-
-private data class MessageEvent<out M>(
-    val message: M,
-) : Event<M, Nothing>
-
-private data class StateEvent<out S>(
-    val state: S,
-) : Event<Nothing, S>
-
-private data class JumpEvent(
-    val id: SnapshotId,
-) : Event<Nothing, Nothing>
-
-private data object ResumeEvent : Event<Nothing, Nothing>
 
 private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
     first { session -> session != null }

@@ -1,0 +1,136 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2022. Maksym Oliinyk.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package io.github.xlopec.tea.time.travel.component.internal
+
+import io.github.xlopec.tea.core.Env
+import io.github.xlopec.tea.core.Initial
+import io.github.xlopec.tea.core.Snapshot
+import io.github.xlopec.tea.core.nextSnapshot
+import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
+import io.github.xlopec.tea.time.travel.protocol.ServerMessage
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import kotlinx.coroutines.channels.SendChannel
+import kotlin.uuid.Uuid
+
+// a live snapshot belongs to the timeline effects run on, a shown one is what the app renders, they differ while
+// the debugger previews a past snapshot. Outputs of a replaced resolver generation are for nobody
+internal data class Output<out M, out S, out C>(
+    val live: Snapshot<M, S, C>?,
+    val shown: Snapshot<M, S, C>?,
+    val generation: Int,
+)
+
+internal data class EffectMessage<out M>(
+    val generation: Int,
+    val message: M,
+)
+
+// What a debuggable component runs and shows, it handles one event at a time
+internal class DebugTimeline<M, S, C, J>(
+    private val env: Env<M, S, C>,
+    private val serializer: JsonSerializer<J>,
+    private val history: History<Snapshot<M, S, C>>,
+    private val outbox: SendChannel<ServerMessage<J>>,
+    private val outputs: SendChannel<Output<M, S, C>>,
+    private val replaceResolver: (generation: Int) -> Unit,
+) {
+    private var isPreviewing = false
+    private var generation = 0
+
+    private val current: Snapshot<M, S, C>
+        get() = requireNotNull(history.cursor).value
+
+    suspend fun record(
+        snapshot: Snapshot<M, S, C>,
+    ) {
+        val id = SnapshotId(Uuid.random())
+
+        history.append(id, snapshot)
+        outbox.send(serializer.toServerMessage(id, snapshot))
+        outputs.send(Output(live = snapshot, shown = snapshot.takeUnless { isPreviewing }, generation = generation))
+    }
+
+    // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
+    suspend fun onAppMessage(
+        message: M,
+    ) {
+        if (!isPreviewing) record(env.nextSnapshot(current, message))
+    }
+
+    // effects of a replaced resolver belong to a dropped timeline
+    suspend fun onEffectMessage(
+        effect: EffectMessage<M>,
+    ) {
+        if (effect.generation == generation) record(env.nextSnapshot(current, effect.message))
+    }
+
+    suspend fun onDebuggerMessage(
+        message: M,
+    ) = record(env.nextSnapshot(current, message))
+
+    suspend fun onDebuggerState(
+        state: S,
+    ) = record(Initial(state, setOf()))
+
+    // shows a past snapshot to the app while the live timeline goes on, its commands were executed already
+    suspend fun preview(
+        id: SnapshotId,
+    ) {
+        val entry = history[id] ?: return
+
+        isPreviewing = true
+        outbox.send(NotifyCursorMoved(id))
+        outputs.send(Output(live = null, shown = Initial(entry.value.currentState, setOf()), generation = generation))
+    }
+
+    suspend fun resume() {
+        if (!isPreviewing) return
+
+        val head = requireNotNull(history.cursor)
+
+        isPreviewing = false
+        outbox.send(NotifyResumed(head.id))
+        outputs.send(Output(live = null, shown = Initial(head.value.currentState, setOf()), generation = generation))
+    }
+
+    // continues from a past snapshot, the new resolver generation starts from it and effects of the dropped
+    // timeline are cancelled together with the old one
+    suspend fun restartFrom(
+        request: RestartFrom,
+    ) {
+        val entry = history.restartFrom(request.id) ?: return
+        val snapshot = Initial(entry.value.currentState, setOf<C>())
+
+        isPreviewing = false
+        generation++
+        replaceResolver(generation)
+        outbox.send(NotifyRestarted(request.id))
+        outputs.send(Output(live = snapshot, shown = snapshot, generation = generation))
+    }
+}

@@ -27,6 +27,9 @@
 package io.github.xlopec.tea.time.travel.fake
 
 import io.github.xlopec.tea.core.Env
+import io.github.xlopec.tea.core.Initial
+import io.github.xlopec.tea.core.Sink
+import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.time.travel.component.DebugEnv
 import io.github.xlopec.tea.time.travel.component.Settings
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
@@ -37,15 +40,20 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.Url
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
 import kotlin.reflect.KClass
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 
 val FakeComponentId = ComponentId("fake")
 
@@ -97,6 +105,7 @@ class RecordingDebugSession<M, S>(
     override val states: Flow<S> = emptyFlow(),
     override val jumps: Flow<SnapshotId> = emptyFlow(),
     override val resumes: Flow<Unit> = emptyFlow(),
+    override val restarts: Flow<RestartFrom> = emptyFlow(),
 ) : DebugSession<M, S, Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
@@ -126,4 +135,28 @@ fun <M, S, C> FakeDebugEnv(
         url = Url("http://localhost"),
         sessionFactory = sessionFactory,
     ),
+)
+
+// every message becomes a command, so tests can tell whether effects would run. onCommand is an effect, a non-null
+// result is sent back as a message
+fun TestScope.CharEnv(
+    onInitialize: () -> Unit = {},
+    onCommand: suspend (Char) -> Char? = { null },
+) = Env<Char, String, Char>(
+    initializer = {
+        onInitialize()
+        Initial("", emptySet())
+    },
+    resolver = { snapshots ->
+        val sink = contextOf<Sink<Char>>()
+        val scope = contextOf<CoroutineScope>()
+
+        scope.launch {
+            snapshots.collect { snapshot ->
+                snapshot.commands.forEach { command -> scope.launch { onCommand(command)?.let { sink(it) } } }
+            }
+        }
+    },
+    updater = { m, s -> (s + m) command m },
+    scope = backgroundScope,
 )
