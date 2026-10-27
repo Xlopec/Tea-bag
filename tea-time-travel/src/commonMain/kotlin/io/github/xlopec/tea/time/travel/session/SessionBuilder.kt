@@ -31,6 +31,9 @@ import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.http.*
 import io.ktor.http.HttpMethod.Companion.Get
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
 
 /**
  * A function that for given server settings creates a new connection
@@ -64,8 +67,23 @@ public suspend inline fun <reified M : Any, reified S : Any, J> HttpClient.sessi
         host = settings.url.host,
         port = settings.url.port,
     ) {
-        with(DebugWebSocketSession(M::class, S::class, settings, this)) {
-            block()
+        untilClosed(DebugWebSocketSession(M::class, S::class, settings, this)) { block() }
+    }
+}
+
+// waiting for something to send doesn't notice the debugger closed the connection, so the session ends with it
+@PublishedApi
+internal suspend fun <M, S, J> DefaultClientWebSocketSession.untilClosed(
+    session: DebugSession<M, S, J>,
+    block: suspend DebugSession<M, S, J>.() -> Unit,
+): Unit = coroutineScope {
+    val work = async { session.block() }
+
+    select {
+        work.onAwait { }
+        closeReason.onAwait { reason ->
+            work.cancel()
+            error("The time travel debugger closed the connection, $reason")
         }
     }
 }
