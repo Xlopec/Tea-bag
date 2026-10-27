@@ -84,6 +84,32 @@ class HistoryTest {
     }
 
     @Test
+    fun `restarting from an entry drops the entries after it`() {
+        val history = History<String>(capacity = 10)
+
+        history.append(Id(1), "a")
+        history.append(Id(2), "b")
+        history.append(Id(3), "c")
+
+        assertEquals(Entry(Id(2), "b"), history.restartFrom(Id(2)))
+        assertEquals(listOf(Entry(Id(1), "a"), Entry(Id(2), "b")), history.entries)
+        assertEquals(Entry(Id(2), "b"), history.cursor)
+        assertFalse(history.isRewound)
+    }
+
+    @Test
+    fun `restarting from an unknown entry changes nothing`() {
+        val history = History<String>(capacity = 10)
+
+        history.append(Id(1), "a")
+        history.append(Id(2), "b")
+
+        assertNull(history.restartFrom(Id(42)))
+        assertEquals(listOf(Entry(Id(1), "a"), Entry(Id(2), "b")), history.entries)
+        assertEquals(Entry(Id(2), "b"), history.cursor)
+    }
+
+    @Test
     fun `appending while rewound drops the entries after the cursor`() {
         val history = History<String>(capacity = 10)
 

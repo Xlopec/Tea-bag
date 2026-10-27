@@ -62,6 +62,15 @@ internal class History<T>(
         id: SnapshotId,
     ): Entry<T>? = _entries.firstOrNull { entry -> entry.id == id }
 
+    fun restartFrom(
+        id: SnapshotId,
+    ): Entry<T>? {
+        val entry = jumpTo(id) ?: return null
+
+        while (_entries.lastIndex > cursorIndex) _entries.removeLast()
+        return entry
+    }
+
     fun jumpTo(
         id: SnapshotId,
     ): Entry<T>? {
