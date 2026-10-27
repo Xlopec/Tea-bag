@@ -29,8 +29,10 @@ import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
 import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.ktor.websocket.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,6 +61,8 @@ internal class DebugWebSocketSession<M : Any, S : Any, J>(
     override val states: Flow<S> = requests.mapNotNull { request ->
         if (request is ApplyState) settings.serializer.fromJsonTree(request.state, sClass) else null
     }
+
+    override val jumps: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? JumpTo)?.id }
 
     override suspend fun invoke(packet: NotifyServer<J>) =
         send(settings.serializer.toJson(packet))

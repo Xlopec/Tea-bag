@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.toServerMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
@@ -152,6 +153,16 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             send(snapshot)
         }
 
+        // shows a past snapshot without recording a new one, its commands were executed already
+        suspend fun jumpTo(
+            id: SnapshotId,
+        ) {
+            val entry = history.jumpTo(id) ?: return
+
+            outbox.send(NotifyCursorMoved(id))
+            send(Initial(entry.value.currentState, setOf()))
+        }
+
         // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
         record(env.initial().first())
 
@@ -159,15 +170,15 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             input.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
+            sessions.flatMapLatest { session -> session?.jumps ?: emptyFlow() }.map(::JumpEvent),
         ).collect { event ->
             val current = requireNotNull(history.cursor).value
 
-            record(
-                when (event) {
-                    is MessageEvent -> env.nextSnapshot(current, event.message)
-                    is StateEvent -> Initial(event.state, setOf())
-                },
-            )
+            when (event) {
+                is MessageEvent -> record(env.nextSnapshot(current, event.message))
+                is StateEvent -> record(Initial(event.state, setOf()))
+                is JumpEvent -> jumpTo(event.id)
+            }
         }
     }
 
@@ -183,6 +194,10 @@ private data class MessageEvent<out M>(
 private data class StateEvent<out S>(
     val state: S,
 ) : Event<Nothing, S>
+
+private data class JumpEvent(
+    val id: SnapshotId,
+) : Event<Nothing, Nothing>
 
 private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
     first { session -> session != null }

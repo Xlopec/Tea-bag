@@ -24,8 +24,11 @@
 
 package io.github.xlopec.tea.time.travel.session
 
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * A debug session with the ability to observe messages and states from
@@ -47,6 +50,12 @@ public interface DebugSession<M, S, J> {
      * debuggable component
      */
     public val states: Flow<S>
+
+    /**
+     * Snapshots the debug server asks to jump to, see [JumpTo]
+     */
+    public val jumps: Flow<SnapshotId>
+        get() = emptyFlow()
 
     /**
      * Sends [packet] to debug server.
