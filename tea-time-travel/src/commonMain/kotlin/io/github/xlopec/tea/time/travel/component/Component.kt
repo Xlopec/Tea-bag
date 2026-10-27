@@ -53,6 +53,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
@@ -130,17 +131,24 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions)
-        // a debuggable component is in sync with the debugger from the very beginning, initializer included
-        sessions.first { session -> session != null }
+        // a debuggable component is in sync with the debugger from the very beginning, initializer included,
+        // and it pauses while the debugger is away
+        sessions.awaitSession()
 
         env.computeSnapshots(
             mergeInitialSnapshots(sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }),
-            input.receiveAsFlow().mergeWith(sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }),
+            input.receiveAsFlow()
+                .onEach { sessions.awaitSession() }
+                .mergeWith(sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }),
         ).onEach(outbox::send)
             .collect(::send)
     }
 
 private const val OutboxCapacity = 64
+
+private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
+    first { session -> session != null }
+}
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.mergeInitialSnapshots(
     debugStates: Flow<S>,

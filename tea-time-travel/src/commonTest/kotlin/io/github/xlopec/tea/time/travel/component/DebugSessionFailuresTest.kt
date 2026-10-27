@@ -24,13 +24,11 @@
 
 package io.github.xlopec.tea.time.travel.component
 
-import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Initializer
 import io.github.xlopec.tea.core.Regular
-import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.core.noCommand
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
@@ -41,12 +39,12 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -56,6 +54,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 // The debugger is a side channel, problems with it must never affect the app
 class DebugSessionFailuresTest {
@@ -93,13 +92,46 @@ class DebugSessionFailuresTest {
     }
 
     @Test
-    fun `component keeps working when debugger connection breaks`() = runTest {
-        val component = Component(FakeDebugEnv(TestEnv(), BrokenDebugSession()))
+    fun `component pauses while debugger is disconnected`() = runTest {
+        val messages = Channel<Char>()
+        val debuggerBack = CompletableDeferred<Unit>()
+        val session = RecordingDebugSession<Char, String>()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                when (++attempts) {
+                    1 -> BreaksAfterFirstPacketSession().block()
+                    else -> {
+                        debuggerBack.await()
+                        session.block()
+                    }
+                }
+            },
+        )
 
-        component('a', 'b').take(3).test {
-            assertExpectedSnapshots()
+        component(messages.receiveAsFlow()).test {
+            assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
+            messages.send('a')
+            assertEquals(Regular(currentState = "a", commands = emptySet(), previousState = "", message = 'a'), awaitItem())
+            // sending 'a' breaks the connection
+            delay(1.seconds)
+
+            messages.send('b')
+            delay(1.minutes)
+            expectNoEvents()
+
+            debuggerBack.complete(Unit)
+
+            assertEquals(Regular(currentState = "b", commands = emptySet(), previousState = "a", message = 'b'), awaitItem())
+            delay(1.seconds)
+            assertEquals(
+                listOf(
+                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    NotifyComponentSnapshot(message = 'b', oldState = "a", newState = "b", commands = emptySet()),
+                ),
+                session.packets.map { it.payload },
+            )
         }
-        assertTrue(backgroundScope.isActive)
     }
 
     @Test
@@ -180,13 +212,6 @@ private fun TestScope.TestEnv() = Env<Char, String, Char>(
     scope = backgroundScope,
 )
 
-private suspend fun ReceiveTurbine<Snapshot<Char, String, Char>>.assertExpectedSnapshots() {
-    assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
-    assertEquals(Regular(currentState = "a", commands = emptySet(), previousState = "", message = 'a'), awaitItem())
-    assertEquals(Regular(currentState = "b", commands = emptySet(), previousState = "a", message = 'b'), awaitItem())
-    awaitComplete()
-}
-
 private class SlowDebugSession : DebugSession<Char, String, Any?> {
     override val messages: Flow<Char> = emptyFlow()
     override val states: Flow<String> = emptyFlow()
@@ -199,6 +224,19 @@ private class SlowDebugSession : DebugSession<Char, String, Any?> {
     ) {
         delay(10.milliseconds)
         _packets += packet
+    }
+}
+
+private class BreaksAfterFirstPacketSession : DebugSession<Char, String, Any?> {
+    override val messages: Flow<Char> = emptyFlow()
+    override val states: Flow<String> = emptyFlow()
+
+    private var sent = 0
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ) {
+        check(++sent == 1) { "Connection closed" }
     }
 }
 
