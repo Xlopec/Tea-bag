@@ -88,7 +88,9 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                     // The component records nothing until the session is published, queued messages are part of it
                     val history = sync()
 
-                    while (outbox.tryReceive().isSuccess) Unit
+                    do {
+                        val queued = outbox.tryReceive()
+                    } while (queued.isSuccess)
                     deliver(history)
                 }
 
