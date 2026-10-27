@@ -24,6 +24,7 @@
 
 plugins {
     id("published-multiplatform-library-convention")
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 kotlin {
@@ -47,6 +48,7 @@ kotlin {
 
                 implementation(libs.ktor.client.websockets)
                 implementation(libs.ktor.client.core)
+                api(libs.serialization.core)
                 implementation(libs.serialization.json)
             }
         }
