@@ -90,12 +90,6 @@ object IdentitySerializer : JsonSerializer<Any?> {
         any: T,
     ): Any? = any
 
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : Any> fromJsonTree(
-        json: Any?,
-        cl: KClass<T>,
-    ): T = json as T
-
     override fun <T> toJson(
         any: T,
     ): String = error("Components don't encode packets to strings, sessions do")

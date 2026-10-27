@@ -51,11 +51,6 @@ private class GsonSerializer(
         any: T,
     ): JsonElement = gson.toJsonTree(any)
 
-    override fun <T : Any> fromJsonTree(
-        json: JsonElement,
-        cl: KClass<T>,
-    ): T = gson.fromJson(json, cl.java)
-
     override fun <T> toJson(
         any: T,
     ): String = gson.toJson(any)

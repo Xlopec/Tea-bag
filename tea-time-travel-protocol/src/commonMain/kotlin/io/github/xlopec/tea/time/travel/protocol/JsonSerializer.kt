@@ -47,19 +47,6 @@ public interface JsonSerializer<J> {
     ): J
 
     /**
-     * Converts a JSON tree to an object instance.
-     *
-     * @param T object type
-     * @param json JSON tree
-     * @param cl object class
-     * @return parsed object instance
-     */
-    public fun <T : Any> fromJsonTree(
-        json: J,
-        cl: KClass<T>,
-    ): T
-
-    /**
      * Converts an object instance to a JSON string.
      *
      * @param T object type
@@ -71,7 +58,8 @@ public interface JsonSerializer<J> {
     ): String
 
     /**
-     * Converts a JSON string to an object instance.
+     * Converts a JSON string to an object instance. A debuggable component only decodes the packets of the debug
+     * server with it, never its own messages or states.
      *
      * @param T object type
      * @param json JSON string
