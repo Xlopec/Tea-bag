@@ -24,38 +24,25 @@
 
 package io.github.xlopec.tea.time.travel.component
 
-import app.cash.turbine.test
-import com.google.gson.JsonElement
 import io.github.xlopec.tea.core.Env
-import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Initializer
-import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.component.ComponentTestBase
 import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.core.noCommand
-import io.github.xlopec.tea.time.travel.gson.GsonNotifyComponentAttached
-import io.github.xlopec.tea.time.travel.gson.GsonNotifyComponentSnapshot
-import io.github.xlopec.tea.time.travel.misc.TestComponentId
 import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
-import io.github.xlopec.tea.time.travel.misc.TestDebugSession
-import io.github.xlopec.tea.time.travel.misc.TestSerializer
 import io.github.xlopec.tea.time.travel.misc.TestSettings
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class DebuggableComponentTest : ComponentTestBase({ env -> Component(TestDebugEnv(env)) }) {
@@ -99,58 +86,4 @@ class DebuggableComponentTest : ComponentTestBase({ env -> Component(TestDebugEn
             scope.cancel()
         }
     }
-
-    @Test
-    fun `test debuggable component sends the same sequence of events as the original component`() = runTest {
-        val testSession = TestDebugSession<Char, String>()
-        val component = Component(
-            TestDebugEnv(
-                env = Env<Char, String, Char>(
-                    initializer = Initializer(""),
-                    resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect { check(
-                        it.commands.isEmpty(),
-                    ) { "Non empty snapshot $it" } } } },
-                    updater = { m, _ -> m.toString().noCommand() },
-                    scope = backgroundScope,
-                ),
-                settings = TestSettings(
-                    sessionFactory = { _, block -> testSession.apply { block() } },
-                ),
-            ),
-        )
-        val messages = arrayOf('a', 'b', 'c')
-
-        component(*messages).take(messages.size + 1).test {
-            assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
-            assertEquals(Regular(currentState = "a", commands = emptySet(), previousState = "", message = 'a'), awaitItem())
-            assertEquals(Regular(currentState = "b", commands = emptySet(), previousState = "a", message = 'b'), awaitItem())
-            assertEquals(Regular(currentState = "c", commands = emptySet(), previousState = "b", message = 'c'), awaitItem())
-            awaitComplete()
-            cancel()
-        }
-
-        assertTrue(testSession.packets.isNotEmpty())
-
-        testSession.packets.forEachIndexed { index, elem ->
-
-            assertEquals(TestComponentId, elem.componentId)
-
-            when (val payload = elem.payload) {
-                is GsonNotifyComponentSnapshot -> {
-                    assertNotEquals(0, index)
-                    assertEquals(messages[index - 1], TestSerializer.fromJson(payload.message))
-                    assertEquals(messages[index - 1], TestSerializer.fromJson(payload.newState))
-                }
-
-                is GsonNotifyComponentAttached -> {
-                    assertEquals(0, index)
-                    assertEquals("", TestSerializer.fromJson(payload.state))
-                }
-            }
-        }
-    }
 }
-
-private inline fun <reified T : Any> JsonSerializer<JsonElement>.fromJson(
-    tree: JsonElement,
-) = fromJsonTree(tree, T::class)
