@@ -29,7 +29,6 @@ import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.nextSnapshot
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
@@ -67,7 +66,7 @@ internal data class EffectMessage<out M>(
 // What a debuggable component runs and shows, it handles one event at a time
 internal class DebugTimeline<M, S, C, J>(
     private val env: Env<M, S, C>,
-    private val serializer: JsonSerializer<J>,
+    private val values: ValueCodec<M, S, C, J>,
     private val history: History<Snapshot<M, S, C>>,
     private val outbox: SendChannel<ServerMessage<J>>,
     private val outputs: SendChannel<Output<M, S, C>>,
@@ -86,13 +85,13 @@ internal class DebugTimeline<M, S, C, J>(
         val id = SnapshotId(Uuid.random())
 
         history.append(id, snapshot)
-        outbox.send(serializer.toServerMessage(id, snapshot))
+        outbox.send(values.toServerMessage(id, snapshot))
         outputs.send(Output(live = snapshot, shown = snapshot.takeUnless { previewing != null }, generation = generation))
     }
 
     // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
     // the whole history and what the app shows, for a debugger that connects again
-    fun sync(): ServerMessage<J> = serializer.toSyncedMessage(history.entries, previewing)
+    fun sync(): ServerMessage<J> = values.toSyncedMessage(history.entries, previewing)
 
     suspend fun onAppMessage(
         message: M,

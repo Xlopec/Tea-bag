@@ -28,7 +28,6 @@ import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.time.travel.component.DebugEnv
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
@@ -125,7 +124,7 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     }
 }
 
-internal fun <M, S, C, J> JsonSerializer<J>.toSyncedMessage(
+internal fun <M, S, C, J> ValueCodec<M, S, C, J>.toSyncedMessage(
     history: List<History.Entry<Snapshot<M, S, C>>>,
     previewing: SnapshotId?,
 ): ServerMessage<J> = NotifyComponentSynced(
@@ -133,33 +132,33 @@ internal fun <M, S, C, J> JsonSerializer<J>.toSyncedMessage(
     history.map { (id, snapshot) ->
         SyncedSnapshot(
             id,
-            (snapshot as? Regular)?.let { regular -> toJsonTree(regular.message) },
-            toJsonTree(snapshot.currentState),
-            toCommandsSet(snapshot.commands),
+            (snapshot as? Regular)?.let { regular -> message(regular.message) },
+            state(snapshot.currentState),
+            commands(snapshot.commands),
         )
     },
     previewing,
 )
 
-internal fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
+internal fun <M, S, C, J> ValueCodec<M, S, C, J>.toServerMessage(
     id: SnapshotId,
     snapshot: Snapshot<M, S, C>,
 ): ServerMessage<J> = when (snapshot) {
     is Initial -> NotifyComponentAttached(
         id,
         ProtocolVersion,
-        toJsonTree(snapshot.currentState),
-        toCommandsSet(snapshot.commands),
+        state(snapshot.currentState),
+        commands(snapshot.commands),
     )
     is Regular -> NotifyComponentSnapshot(
         id,
-        toJsonTree(snapshot.message),
-        toJsonTree(snapshot.previousState),
-        toJsonTree(snapshot.currentState),
-        toCommandsSet(snapshot.commands),
+        message(snapshot.message),
+        state(snapshot.previousState),
+        state(snapshot.currentState),
+        commands(snapshot.commands),
     )
 }
 
-private fun <C, J> JsonSerializer<J>.toCommandsSet(
-    s: Set<C>,
-): Set<J> = s.mapTo(HashSet(s.size), ::toJsonTree)
+private fun <C, J> ValueCodec<*, *, C, J>.commands(
+    commands: Set<C>,
+): Set<J> = commands.mapTo(HashSet(commands.size), ::command)

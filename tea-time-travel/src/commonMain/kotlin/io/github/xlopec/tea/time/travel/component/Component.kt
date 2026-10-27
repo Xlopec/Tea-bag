@@ -42,6 +42,7 @@ import io.github.xlopec.tea.time.travel.component.internal.EffectMessage
 import io.github.xlopec.tea.time.travel.component.internal.History
 import io.github.xlopec.tea.time.travel.component.internal.Output
 import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
+import io.github.xlopec.tea.time.travel.component.internal.asValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.liveFor
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
@@ -173,7 +174,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // ponytail: fixed capacity, the same as the plugin keeps by default; make it a setting when someone needs more
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<J>?>(null)
-        val timeline = DebugTimeline(env, settings.serializer, history, outbox, channel, replaceResolver)
+        val timeline = DebugTimeline(env, settings.serializer.asValueCodec(), history, outbox, channel, replaceResolver)
         // the connection asks for the whole history when it connects again
         val syncs = Channel<CompletableDeferred<ServerMessage<J>>>()
 
