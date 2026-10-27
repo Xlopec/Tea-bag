@@ -41,6 +41,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
@@ -67,6 +68,7 @@ fun ServerMessage<Any?>.withAnyId(): ServerMessage<Any?> = when (this) {
     is NotifyCursorMoved -> copy(id = AnySnapshotId)
     is NotifyResumed -> copy(id = AnySnapshotId)
     is NotifyRestarted -> copy(id = AnySnapshotId)
+    is NotifySnapshotNotFound -> copy(id = AnySnapshotId)
     is NotifyComponentSynced -> copy(
         snapshots = snapshots.map { snapshot -> snapshot.copy(id = AnySnapshotId) },
         previewing = previewing?.let { AnySnapshotId },
@@ -80,6 +82,7 @@ val ServerMessage<*>.snapshotId: SnapshotId
         is NotifyCursorMoved -> id
         is NotifyResumed -> id
         is NotifyRestarted -> id
+        is NotifySnapshotNotFound -> id
         is NotifyComponentSynced -> error("$this describes many snapshots")
     }
 

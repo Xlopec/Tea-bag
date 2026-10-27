@@ -42,6 +42,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
@@ -123,6 +124,13 @@ class ProtocolContractTest {
 
         assertEquals(fixture("resumed.json"), JsonParser.parseString(TestSerializer.toJson(resumed)).asJsonObject.apply { remove("messageId") })
         assertEquals(fixture("restarted.json"), JsonParser.parseString(TestSerializer.toJson(restarted)).asJsonObject.apply { remove("messageId") })
+    }
+
+    @Test
+    fun `snapshot not found packet has the agreed wire format`() {
+        val packet = NotifyServer(Uuid.random(), TestComponentId, NotifySnapshotNotFound(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000f"))))
+
+        assertEquals(fixture("snapshot-not-found.json"), JsonParser.parseString(TestSerializer.toJson(packet)).asJsonObject.apply { remove("messageId") })
     }
 
     @Test

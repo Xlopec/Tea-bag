@@ -42,6 +42,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
@@ -97,6 +98,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             is NotifyResumed -> JsonObject { addProperty("id", src.id.value.toString()) }
             is NotifyRestarted -> JsonObject { addProperty("id", src.id.value.toString()) }
             is NotifyComponentSynced -> src.toJsonElement()
+            is NotifySnapshotNotFound -> JsonObject { addProperty("id", src.id.value.toString()) }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -117,6 +119,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             NotifyResumed::class.java.name -> NotifyResumed(json.asSnapshotId())
             NotifyRestarted::class.java.name -> NotifyRestarted(json.asSnapshotId())
             NotifyComponentSynced::class.java.name -> json.asNotifyComponentSynced()
+            NotifySnapshotNotFound::class.java.name -> NotifySnapshotNotFound(json.asSnapshotId())
 
             else -> error("unknown server message type, json\n\n$json\n")
         }

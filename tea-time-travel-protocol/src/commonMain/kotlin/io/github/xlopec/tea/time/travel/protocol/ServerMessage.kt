@@ -93,6 +93,16 @@ public data class NotifyRestarted(
 ) : ServerMessage<Nothing>
 
 /**
+ * Notifies that a component doesn't have the snapshot [id] a request named, e.g. it dropped the snapshot to keep its
+ * history bounded
+ *
+ * @param id identifier of the snapshot the request named
+ */
+public data class NotifySnapshotNotFound(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
  * Tells the debug server the whole history of a component that connected again, the server replaces what it knows
  * about the component with it
  *
