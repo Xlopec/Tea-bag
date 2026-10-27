@@ -189,6 +189,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             sessions.follow { session -> session.jumps }.map { id -> { timeline.preview(id) } },
             sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
             sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },
+            sessions.follow { session -> session.replays }.map { id -> { timeline.replay(id) } },
         ).collect { handle -> handle() }
     }
 

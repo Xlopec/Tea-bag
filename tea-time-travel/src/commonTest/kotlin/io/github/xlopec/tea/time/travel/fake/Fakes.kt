@@ -106,6 +106,7 @@ class RecordingDebugSession<M, S>(
     override val jumps: Flow<SnapshotId> = emptyFlow(),
     override val resumes: Flow<Unit> = emptyFlow(),
     override val restarts: Flow<RestartFrom> = emptyFlow(),
+    override val replays: Flow<SnapshotId> = emptyFlow(),
 ) : DebugSession<M, S, Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()

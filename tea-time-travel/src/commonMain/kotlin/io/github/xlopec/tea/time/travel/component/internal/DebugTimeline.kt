@@ -26,6 +26,7 @@ package io.github.xlopec.tea.time.travel.component.internal
 
 import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.core.Initial
+import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.nextSnapshot
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
@@ -128,6 +129,16 @@ internal class DebugTimeline<M, S, C, J>(
         isPreviewing = false
         outbox.send(NotifyResumed(head.id))
         outputs.send(Output(live = null, shown = Initial(head.value.currentState, setOf()), generation = generation))
+    }
+
+    // applies a past message to the live timeline as if the app sent it, so the app shows the live timeline again
+    suspend fun replay(
+        id: SnapshotId,
+    ) {
+        val snapshot = history[id]?.value as? Regular ?: return
+
+        resume()
+        record(env.nextSnapshot(current, snapshot.message))
     }
 
     // continues from a past snapshot, the new resolver generation starts from it and effects of the dropped
