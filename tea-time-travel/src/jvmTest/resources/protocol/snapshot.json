@@ -1,6 +1,7 @@
 {
   "componentId": "test",
   "payload": {
+    "id": "00000000-0000-0000-0000-00000000000b",
     "message": {
       "amount": 2,
       "@type": "io.github.xlopec.tea.time.travel.component.Add"

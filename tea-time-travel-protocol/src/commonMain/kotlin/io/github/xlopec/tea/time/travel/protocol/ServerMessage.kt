@@ -34,6 +34,7 @@ public sealed interface ServerMessage<out J>
 /**
  * Represents message that informs server about state changes
  *
+ * @param id identifier of the snapshot this message describes
  * @param message message that was applied to debug component
  * @param oldState old component's state
  * @param newState new component's state
@@ -41,6 +42,7 @@ public sealed interface ServerMessage<out J>
  * @param J implementation specific json type
  */
 public data class NotifyComponentSnapshot<out J>(
+    val id: SnapshotId,
     val message: J,
     val oldState: J,
     val newState: J,
@@ -50,11 +52,13 @@ public data class NotifyComponentSnapshot<out J>(
 /**
  * Notifies that new component attached to debug server
  *
+ * @param id identifier of the initial snapshot
  * @param state current component's state
  * @param commands commands that were used to initialize component
  * @param J implementation specific json type
  */
 public data class NotifyComponentAttached<out J>(
+    val id: SnapshotId,
     val state: J,
     val commands: Set<J>,
 ) : ServerMessage<J>

@@ -39,6 +39,7 @@ import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import java.lang.reflect.Type
 import kotlin.uuid.Uuid
 
@@ -108,6 +109,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
 
     private fun GsonNotifyComponentSnapshot.toJsonElement() =
         JsonObject {
+            addProperty("id", id.value.toString())
             add("message", message)
             add("oldState", oldState)
             add("newState", newState)
@@ -116,6 +118,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
 
     private fun JsonElement.asNotifyComponentSnapshot() =
         NotifyComponentSnapshot(
+            asSnapshotId(),
             asJsonObject["message"],
             asJsonObject["oldState"],
             asJsonObject["newState"],
@@ -123,12 +126,15 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
         )
 
     private fun GsonNotifyComponentAttached.toJsonElement(): JsonObject = JsonObject {
+        addProperty("id", id.value.toString())
         add("state", state)
         add("commands", commands.toJsonArray())
     }
 
     private fun JsonElement.asNotifyComponentAttached() =
-        NotifyComponentAttached(asJsonObject["state"], asJsonObject["commands"].asJsonArray.toJsonElementSet())
+        NotifyComponentAttached(asSnapshotId(), asJsonObject["state"], asJsonObject["commands"].asJsonArray.toJsonElementSet())
+
+    private fun JsonElement.asSnapshotId() = SnapshotId(Uuid.parse(asJsonObject["id"].asString))
 }
 
 internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,

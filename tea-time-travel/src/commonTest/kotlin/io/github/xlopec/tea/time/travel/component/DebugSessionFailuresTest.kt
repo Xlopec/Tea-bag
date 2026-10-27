@@ -31,8 +31,10 @@ import io.github.xlopec.tea.core.Initializer
 import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.core.noCommand
+import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
+import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
@@ -132,10 +134,10 @@ class DebugSessionFailuresTest {
             delay(1.seconds)
             assertEquals(
                 listOf(
-                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
-                    NotifyComponentSnapshot(message = 'b', oldState = "a", newState = "b", commands = emptySet()),
+                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "b", commands = emptySet()),
                 ),
-                session.packets.map { it.payload },
+                session.packets.map { it.payload.withAnyId() },
             )
         }
     }
@@ -159,11 +161,11 @@ class DebugSessionFailuresTest {
             assertEquals(3, attempts)
             assertEquals(
                 listOf(
-                    NotifyComponentAttached(state = "", commands = emptySet()),
-                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
-                    NotifyComponentSnapshot(message = 'b', oldState = "a", newState = "b", commands = emptySet()),
+                    NotifyComponentAttached(id = AnySnapshotId, state = "", commands = emptySet()),
+                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "b", commands = emptySet()),
                 ),
-                session.packets.map { it.payload },
+                session.packets.map { it.payload.withAnyId() },
             )
             cancelAndIgnoreRemainingEvents()
         }
@@ -235,10 +237,10 @@ class DebugSessionFailuresTest {
 
             assertEquals(
                 listOf(
-                    NotifyComponentAttached(state = "", commands = emptySet()),
-                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    NotifyComponentAttached(id = AnySnapshotId, state = "", commands = emptySet()),
+                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
                 ),
-                session.packets.map { it.payload },
+                session.packets.map { it.payload.withAnyId() },
             )
             cancelAndIgnoreRemainingEvents()
         }

@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
@@ -74,6 +75,7 @@ internal class DefaultGsonSerializersTest {
     fun `test NotifyComponentAttached gets serialized correctly`() {
 
         val message = NotifyComponentAttached(
+            SnapshotId(Uuid.random()),
             gsonSerializer.toJsonTree(testUser),
             setOf(JsonNull.INSTANCE, JsonPrimitive(true), gsonSerializer.toJsonTree(testUser)),
         )
@@ -88,6 +90,7 @@ internal class DefaultGsonSerializersTest {
     fun `test NotifyComponentSnapshot gets serialized correctly`() {
 
         val message = NotifyComponentSnapshot(
+            SnapshotId(Uuid.random()),
             gsonSerializer.toJsonTree("Message"),
             gsonSerializer.toJsonTree(testUser),
             gsonSerializer.toJsonTree(
@@ -213,7 +216,7 @@ internal class DefaultGsonSerializersTest {
         val message = NotifyServer(
             Uuid.random(),
             ComponentId("some"),
-            NotifyComponentAttached(toJsonTree(testUser), setOf()),
+            NotifyComponentAttached(SnapshotId(Uuid.random()), toJsonTree(testUser), setOf()),
         )
         val json = toJson(message)
         val fromJson = fromJson(json, NotifyServer::class.java)

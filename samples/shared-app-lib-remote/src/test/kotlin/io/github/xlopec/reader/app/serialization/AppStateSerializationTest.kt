@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.gson.Gson
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
@@ -107,6 +108,7 @@ internal class AppStateSerializationTest {
     fun `test NotifyComponentAttached is serialized correctly`() = with(gsonSerializer) {
 
         val message = NotifyComponentAttached(
+            id = SnapshotId(Uuid.random()),
             state = toJsonTree(testState),
             commands = setOf(),
         )
@@ -121,6 +123,7 @@ internal class AppStateSerializationTest {
     fun `test NotifyComponentSnapshot is serialized correctly`() = with(gsonSerializer) {
 
         val message = NotifyComponentSnapshot(
+            id = SnapshotId(Uuid.random()),
             message = toJsonTree("Message"),
             oldState = toJsonTree(testState),
             newState = toJsonTree(loadingScreenState),

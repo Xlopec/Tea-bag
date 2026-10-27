@@ -33,9 +33,12 @@ import io.github.xlopec.tea.core.Sink
 import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.core.noCommand
+import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
 import io.github.xlopec.tea.time.travel.fake.FakeComponentId
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
+import io.github.xlopec.tea.time.travel.fake.snapshotId
+import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +75,26 @@ class DebugPacketsTest {
     }
 
     @Test
+    fun `every snapshot gets its own id`() = runTest {
+        val session = RecordingDebugSession<Char, String>()
+        val component = Component(
+            FakeDebugEnv(
+                env = Env<Char, String, Char>(
+                    initializer = Initializer(""),
+                    resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
+                    updater = { m, _ -> m.toString().noCommand() },
+                    scope = backgroundScope,
+                ),
+                session = session,
+            ),
+        )
+
+        component('a', 'b').take(3).collect()
+
+        assertEquals(3, session.packets.map { it.payload.snapshotId }.distinct().size)
+    }
+
+    @Test
     fun `every snapshot is reported to the debug session in order including messages from effects`() = runTest {
         val session = RecordingDebugSession<Char, String>()
         val component = Component(
@@ -95,11 +118,11 @@ class DebugPacketsTest {
         assertTrue(session.packets.all { it.componentId == FakeComponentId })
         assertEquals(
             listOf(
-                NotifyComponentAttached(state = "", commands = emptySet()),
-                NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = setOf('b')),
-                NotifyComponentSnapshot(message = 'b', oldState = "a", newState = "ab", commands = emptySet()),
+                NotifyComponentAttached(id = AnySnapshotId, state = "", commands = emptySet()),
+                NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = setOf('b')),
+                NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "ab", commands = emptySet()),
             ),
-            session.packets.map { it.payload },
+            session.packets.map { it.payload.withAnyId() },
         )
     }
 }

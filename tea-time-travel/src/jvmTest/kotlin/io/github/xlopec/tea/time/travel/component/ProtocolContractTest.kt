@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.uuid.Uuid
 
 // The plugin decodes exactly this format, see the same fixtures in the plugin's tests
 class ProtocolContractTest {
@@ -70,8 +71,8 @@ class ProtocolContractTest {
         component(Add(2)).take(2).collect()
 
         assertEquals(2, session.packets.size)
-        assertEquals(fixture("attached.json"), session.packets[0].toWireJson())
-        assertEquals(fixture("snapshot.json"), session.packets[1].toWireJson())
+        assertEquals(encodedFixture("attached.json"), session.packets[0].toWireJson())
+        assertEquals(encodedFixture("snapshot.json"), session.packets[1].toWireJson())
     }
 
     @Test
@@ -125,9 +126,16 @@ internal data class ContractCommand(
     val name: String,
 )
 
-// message ids are random, so they aren't part of the contract
+// message and snapshot ids are random, so only their format is part of the contract
 private fun Any.toWireJson(): JsonElement =
-    JsonParser.parseString(TestSerializer.toJson(this)).asJsonObject.apply { remove("messageId") }
+    JsonParser.parseString(TestSerializer.toJson(this)).asJsonObject.apply {
+        remove("messageId")
+        Uuid.parse(getAsJsonObject("payload").remove("id").asString)
+    }
+
+private fun encodedFixture(
+    name: String,
+): JsonElement = fixture(name).asJsonObject.apply { getAsJsonObject("payload").remove("id") }
 
 private fun fixture(
     name: String,
