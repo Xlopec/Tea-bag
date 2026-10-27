@@ -44,7 +44,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.teaCore)
-                implementation(projects.teaTimeTravelProtocol)
+                api(projects.teaTimeTravelProtocol)
 
                 implementation(libs.ktor.client.websockets)
                 implementation(libs.ktor.client.core)
