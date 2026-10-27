@@ -26,6 +26,7 @@ package io.github.xlopec.tea.time.travel.session
 
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -55,6 +56,12 @@ public interface DebugSession<M, S, J> {
      * Snapshots the debug server asks to jump to, see [JumpTo]
      */
     public val jumps: Flow<SnapshotId>
+        get() = emptyFlow()
+
+    /**
+     * Requests of the debug server to stop previewing and show the live timeline again, see [Resume]
+     */
+    public val resumes: Flow<Unit>
         get() = emptyFlow()
 
     /**

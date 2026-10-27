@@ -38,6 +38,7 @@ import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CompletableDeferred
@@ -127,6 +128,38 @@ class DebugJumpTest {
             // previewing drops nothing
             jumps.emit(snapshotX)
             assertEquals(Initial(currentState = "ax", commands = emptySet()), awaitItem())
+        }
+    }
+
+    @Test
+    fun `resuming shows the live timeline again`() = runTest {
+        val messages = Channel<Char>()
+        val jumps = MutableSharedFlow<SnapshotId>()
+        val resumes = MutableSharedFlow<Unit>()
+        val session = RecordingDebugSession<Char, String>(jumps = jumps, resumes = resumes)
+        val effectGate = CompletableDeferred<Unit>()
+        val component = Component(FakeDebugEnv(TestEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
+
+        component(messages.receiveAsFlow()).test {
+            awaitItem()
+            messages.send('x')
+            awaitItem()
+            delay(1.seconds)
+            jumps.emit(session.packets[0].payload.snapshotId)
+            awaitItem()
+            effectGate.complete(Unit)
+            delay(1.seconds)
+            val head = session.packets.last().payload.snapshotId
+
+            resumes.emit(Unit)
+
+            // the effect's result landed on the live timeline while previewing
+            assertEquals(Initial(currentState = "xy", commands = emptySet()), awaitItem())
+            delay(1.seconds)
+            assertEquals(NotifyResumed(head), session.packets.last().payload)
+            // app input counts again
+            messages.send('c')
+            assertEquals(Regular(currentState = "xyc", commands = setOf('c'), previousState = "xy", message = 'c'), awaitItem())
         }
     }
 

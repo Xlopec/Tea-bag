@@ -44,6 +44,7 @@ import io.github.xlopec.tea.time.travel.component.internal.toServerMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
@@ -182,15 +183,24 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             send(Output(live = null, shown = Initial(entry.value.currentState, setOf())))
         }
 
+        suspend fun resume() {
+            val head = requireNotNull(history.cursor)
+
+            isPreviewing = false
+            outbox.send(NotifyResumed(head.id))
+            send(Output(live = null, shown = Initial(head.value.currentState, setOf())))
+        }
+
         // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
         record(env.initial().first())
 
         merge(
             appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::AppMessageEvent),
             effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
-            sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
-            sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
-            sessions.flatMapLatest { session -> session?.jumps ?: emptyFlow() }.map(::JumpEvent),
+            sessions.follow { session -> session.messages }.map(::MessageEvent),
+            sessions.follow { session -> session.states }.map(::StateEvent),
+            sessions.follow { session -> session.jumps }.map(::JumpEvent),
+            sessions.follow { session -> session.resumes }.map { ResumeEvent },
         ).collect { event ->
             val current = requireNotNull(history.cursor).value
 
@@ -200,6 +210,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
                 is MessageEvent -> record(env.nextSnapshot(current, event.message))
                 is StateEvent -> record(Initial(event.state, setOf()))
                 is JumpEvent -> preview(event.id)
+                ResumeEvent -> if (isPreviewing) resume()
             }
         }
     }
@@ -225,6 +236,13 @@ private data class JumpEvent(
     val id: SnapshotId,
 ) : Event<Nothing, Nothing>
 
+private data object ResumeEvent : Event<Nothing, Nothing>
+
 private suspend fun <M, S, J> StateFlow<DebugSession<M, S, J>?>.awaitSession() {
     first { session -> session != null }
 }
+
+// emits what the current session emits, nothing while there's no session
+private fun <M, S, J, T> StateFlow<DebugSession<M, S, J>?>.follow(
+    select: (DebugSession<M, S, J>) -> Flow<T>,
+): Flow<T> = flatMapLatest { session -> session?.let(select) ?: emptyFlow() }
