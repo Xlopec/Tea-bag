@@ -58,6 +58,10 @@ internal class History<T>(
         cursorIndex = _entries.lastIndex
     }
 
+    operator fun get(
+        id: SnapshotId,
+    ): Entry<T>? = _entries.firstOrNull { entry -> entry.id == id }
+
     fun jumpTo(
         id: SnapshotId,
     ): Entry<T>? {

@@ -57,16 +57,19 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.shareIn
 
 /**
  * Creates a new debuggable [component][Component].
@@ -123,17 +126,27 @@ public fun <M, S, C, J> Component(
     // the debugger treats app input and messages from effects differently, so they come through separate channels
     val appInput = Channel<M>(RENDEZVOUS)
     val effectInput = Channel<M>(RENDEZVOUS)
-    val upstream = shareOptions(scope, debugEnv.computeSnapshots(appInput, effectInput))
+    // the resolver follows the live timeline while the app follows what the debugger shows, so outputs are shared here
+    // and the share options apply to what the app sees
+    val outputs = debugEnv.computeSnapshots(appInput, effectInput).shareIn(scope, SharingStarted.WhileSubscribed(), replay = 1)
+    val shown = shareOptions(scope, outputs.mapNotNull { output -> output.shown })
 
-    context(effectInput::send, scope) { resolver(upstream) }
+    context(effectInput::send, scope) { resolver(outputs.mapNotNull { output -> output.live }) }
 
-    return { messages -> upstream.attachMessageCollector(messages, appInput::send) }
+    return { messages -> shown.attachMessageCollector(messages, appInput::send) }
 }
+
+// a live snapshot belongs to the timeline effects run on, a shown one is what the app renders, they differ while
+// the debugger previews a past snapshot
+private data class Output<out M, out S, out C>(
+    val live: Snapshot<M, S, C>?,
+    val shown: Snapshot<M, S, C>?,
+)
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     appInput: Channel<M>,
     effectInput: Channel<M>,
-): Flow<Snapshot<M, S, C>> =
+): Flow<Output<M, S, C>> =
     channelFlow {
         // keeps messages until they're sent, the debugger must see every one of them, so a full outbox suspends updates
         val outbox = Channel<ServerMessage<J>>(OutboxCapacity)
@@ -146,6 +159,8 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // and it pauses while the debugger is away
         sessions.awaitSession()
 
+        var isPreviewing = false
+
         suspend fun record(
             snapshot: Snapshot<M, S, C>,
         ) {
@@ -153,24 +168,25 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
 
             history.append(id, snapshot)
             outbox.send(settings.serializer.toServerMessage(id, snapshot))
-            send(snapshot)
+            send(Output(live = snapshot, shown = snapshot.takeUnless { isPreviewing }))
         }
 
-        // shows a past snapshot without recording a new one, its commands were executed already
-        suspend fun jumpTo(
+        // shows a past snapshot to the app while the live timeline goes on, its commands were executed already
+        suspend fun preview(
             id: SnapshotId,
         ) {
-            val entry = history.jumpTo(id) ?: return
+            val entry = history[id] ?: return
 
+            isPreviewing = true
             outbox.send(NotifyCursorMoved(id))
-            send(Initial(entry.value.currentState, setOf()))
+            send(Output(live = null, shown = Initial(entry.value.currentState, setOf())))
         }
 
         // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
         record(env.initial().first())
 
         merge(
-            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
+            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::AppMessageEvent),
             effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
@@ -179,9 +195,11 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             val current = requireNotNull(history.cursor).value
 
             when (event) {
+                // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
+                is AppMessageEvent -> if (!isPreviewing) record(env.nextSnapshot(current, event.message))
                 is MessageEvent -> record(env.nextSnapshot(current, event.message))
                 is StateEvent -> record(Initial(event.state, setOf()))
-                is JumpEvent -> jumpTo(event.id)
+                is JumpEvent -> preview(event.id)
             }
         }
     }
@@ -190,6 +208,10 @@ private const val OutboxCapacity = 64
 private const val HistoryCapacity = 200
 
 private sealed interface Event<out M, out S>
+
+private data class AppMessageEvent<out M>(
+    val message: M,
+) : Event<M, Nothing>
 
 private data class MessageEvent<out M>(
     val message: M,

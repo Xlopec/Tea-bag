@@ -28,6 +28,7 @@ import app.cash.turbine.test
 import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.Regular
+import io.github.xlopec.tea.core.Sink
 import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
@@ -39,6 +40,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -61,7 +63,7 @@ class DebugJumpTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
         var initializations = 0
-        val component = Component(FakeDebugEnv(TestEnv { initializations++ }, session))
+        val component = Component(FakeDebugEnv(TestEnv(onInitialize = { initializations++ }), session))
 
         component(messages.receiveAsFlow()).test {
             assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
@@ -92,7 +94,44 @@ class DebugJumpTest {
     }
 
     @Test
-    fun `message after jumping applies to the past snapshot and drops the future`() = runTest {
+    fun `effects keep running on the live timeline while previewing and the future stays`() = runTest {
+        val messages = Channel<Char>()
+        val jumps = MutableSharedFlow<SnapshotId>()
+        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val effectGate = CompletableDeferred<Unit>()
+        // message 'x' starts an effect that answers with 'y' once the gate opens
+        val component = Component(FakeDebugEnv(TestEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
+
+        component(messages.receiveAsFlow()).test {
+            awaitItem()
+            messages.send('a')
+            awaitItem()
+            messages.send('x')
+            awaitItem()
+            delay(1.seconds)
+            val snapshotA = session.packets[1].payload.snapshotId
+            val snapshotX = session.packets[2].payload.snapshotId
+
+            jumps.emit(snapshotA)
+            assertEquals(Initial(currentState = "a", commands = emptySet()), awaitItem())
+
+            effectGate.complete(Unit)
+            delay(1.seconds)
+
+            // the effect's result is live, the debugger records it, the app keeps showing the preview
+            expectNoEvents()
+            assertEquals(
+                NotifyComponentSnapshot(id = AnySnapshotId, message = 'y', oldState = "ax", newState = "axy", commands = setOf('y')),
+                session.packets.last().payload.withAnyId(),
+            )
+            // previewing drops nothing
+            jumps.emit(snapshotX)
+            assertEquals(Initial(currentState = "ax", commands = emptySet()), awaitItem())
+        }
+    }
+
+    @Test
+    fun `app input is ignored while previewing`() = runTest {
         val messages = Channel<Char>()
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
@@ -102,25 +141,17 @@ class DebugJumpTest {
             awaitItem()
             messages.send('a')
             awaitItem()
+            delay(1.seconds)
+            jumps.emit(session.packets[0].payload.snapshotId)
+            awaitItem()
+            delay(1.seconds)
+            val packets = session.packets.size
+
             messages.send('b')
-            awaitItem()
             delay(1.seconds)
-            val snapshotA = session.packets[1].payload.snapshotId
-            val snapshotB = session.packets[2].payload.snapshotId
-            jumps.emit(snapshotA)
-            awaitItem()
 
-            messages.send('c')
-
-            assertEquals(Regular(currentState = "ac", commands = setOf('c'), previousState = "a", message = 'c'), awaitItem())
-            // 'b' was in the dropped future
-            jumps.emit(snapshotB)
-            delay(1.seconds)
             expectNoEvents()
-            assertEquals(
-                NotifyComponentSnapshot(id = AnySnapshotId, message = 'c', oldState = "a", newState = "ac", commands = setOf('c')),
-                session.packets.last().payload.withAnyId(),
-            )
+            assertEquals(packets, session.packets.size)
         }
     }
 
@@ -143,15 +174,26 @@ class DebugJumpTest {
     }
 }
 
-// every message becomes a command, so tests can tell whether effects would run
+// every message becomes a command, so tests can tell whether effects would run. onCommand is an effect, a non-null
+// result is sent back as a message
 private fun TestScope.TestEnv(
     onInitialize: () -> Unit = {},
+    onCommand: suspend (Char) -> Char? = { null },
 ) = Env<Char, String, Char>(
     initializer = {
         onInitialize()
         Initial("", emptySet())
     },
-    resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
+    resolver = { snapshots ->
+        val sink = contextOf<Sink<Char>>()
+        val scope = contextOf<CoroutineScope>()
+
+        scope.launch {
+            snapshots.collect { snapshot ->
+                snapshot.commands.forEach { command -> scope.launch { onCommand(command)?.let { sink(it) } } }
+            }
+        }
+    },
     updater = { m, s -> (s + m) command m },
     scope = backgroundScope,
 )
