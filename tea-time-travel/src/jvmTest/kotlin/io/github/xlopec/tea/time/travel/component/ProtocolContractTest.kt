@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
@@ -105,6 +106,14 @@ class ProtocolContractTest {
         assertEquals(
             RestartFrom(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a")), rerunCommands = true),
             decodeNotifyClient("restart-from.json").message,
+        )
+    }
+
+    @Test
+    fun `client decodes replay message packet in the agreed wire format`() {
+        assertEquals(
+            ReplayMessage(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000b"))),
+            decodeNotifyClient("replay-message.json").message,
         )
     }
 

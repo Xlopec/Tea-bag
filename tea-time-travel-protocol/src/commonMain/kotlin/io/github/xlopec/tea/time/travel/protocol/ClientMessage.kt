@@ -80,3 +80,13 @@ public data class RestartFrom(
     val id: SnapshotId,
     val rerunCommands: Boolean,
 ) : ClientMessage<Nothing>
+
+/**
+ * Tells a client to apply the message of the snapshot [id] to its live timeline again, as if the app sent it. A client
+ * previewing a past snapshot resumes first
+ *
+ * @param id identifier of the snapshot whose message to apply
+ */
+public data class ReplayMessage(
+    val id: SnapshotId,
+) : ClientMessage<Nothing>

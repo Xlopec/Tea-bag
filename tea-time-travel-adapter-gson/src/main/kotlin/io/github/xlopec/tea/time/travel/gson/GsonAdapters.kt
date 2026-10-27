@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
@@ -171,6 +172,7 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
                 addProperty("id", src.id.value.toString())
                 addProperty("rerunCommands", src.rerunCommands)
             }
+            is ReplayMessage -> JsonObject { addProperty("id", src.id.value.toString()) }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -190,6 +192,7 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
             JumpTo::class.java.name -> JumpTo(json.asSnapshotId())
             Resume::class.java.name -> Resume
             RestartFrom::class.java.name -> RestartFrom(json.asSnapshotId(), json.asJsonObject["rerunCommands"].asBoolean)
+            ReplayMessage::class.java.name -> ReplayMessage(json.asSnapshotId())
             else -> error("unknown server message type, json\n\n$json\n")
         }
     }
