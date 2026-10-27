@@ -40,6 +40,7 @@ import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
@@ -47,6 +48,7 @@ import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import java.lang.reflect.Type
 import kotlin.uuid.Uuid
 
@@ -96,6 +98,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             is NotifyCursorMoved -> JsonObject { addProperty("id", src.id.value.toString()) }
             is NotifyResumed -> JsonObject { addProperty("id", src.id.value.toString()) }
             is NotifyRestarted -> JsonObject { addProperty("id", src.id.value.toString()) }
+            is NotifyComponentSynced -> src.toJsonElement()
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -115,6 +118,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             NotifyCursorMoved::class.java.name -> NotifyCursorMoved(json.asSnapshotId())
             NotifyResumed::class.java.name -> NotifyResumed(json.asSnapshotId())
             NotifyRestarted::class.java.name -> NotifyRestarted(json.asSnapshotId())
+            NotifyComponentSynced::class.java.name -> json.asNotifyComponentSynced()
 
             else -> error("unknown server message type, json\n\n$json\n")
         }
@@ -136,6 +140,40 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             asJsonObject["oldState"],
             asJsonObject["newState"],
             asJsonObject["commands"].asJsonArray.toJsonElementSet(),
+        )
+
+    private fun NotifyComponentSynced<JsonElement>.toJsonElement(): JsonObject = JsonObject {
+        addProperty("protocolVersion", protocolVersion)
+        add(
+            "snapshots",
+            JsonArray(snapshots.size).apply {
+                snapshots.forEach { snapshot ->
+                    add(
+                        JsonObject {
+                            addProperty("id", snapshot.id.value.toString())
+                            snapshot.message?.let { message -> add("message", message) }
+                            add("state", snapshot.state)
+                            add("commands", snapshot.commands.toJsonArray())
+                        },
+                    )
+                }
+            },
+        )
+        previewing?.let { id -> addProperty("previewing", id.value.toString()) }
+    }
+
+    private fun JsonElement.asNotifyComponentSynced() =
+        NotifyComponentSynced(
+            asJsonObject["protocolVersion"].asInt,
+            asJsonObject["snapshots"].asJsonArray.map { snapshot ->
+                SyncedSnapshot(
+                    snapshot.asSnapshotId(),
+                    snapshot.asJsonObject["message"]?.takeUnless(JsonElement::isJsonNull),
+                    snapshot.asJsonObject["state"],
+                    snapshot.asJsonObject["commands"].asJsonArray.toJsonElementSet(),
+                )
+            },
+            asJsonObject["previewing"]?.takeUnless(JsonElement::isJsonNull)?.let { id -> SnapshotId(Uuid.parse(id.asString)) },
         )
 
     private fun GsonNotifyComponentAttached.toJsonElement(): JsonObject = JsonObject {

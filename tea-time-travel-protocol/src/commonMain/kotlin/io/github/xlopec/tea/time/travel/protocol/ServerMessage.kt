@@ -91,3 +91,34 @@ public data class NotifyResumed(
 public data class NotifyRestarted(
     val id: SnapshotId,
 ) : ServerMessage<Nothing>
+
+/**
+ * Tells the debug server the whole history of a component that connected again, the server replaces what it knows
+ * about the component with it
+ *
+ * @param protocolVersion [version][ProtocolVersion] of the protocol the component talks
+ * @param snapshots snapshots of the component's history, oldest first
+ * @param previewing identifier of the snapshot the component previews, null while it shows its live timeline
+ * @param J implementation specific json type
+ */
+public data class NotifyComponentSynced<out J>(
+    val protocolVersion: Int,
+    val snapshots: List<SyncedSnapshot<J>>,
+    val previewing: SnapshotId?,
+) : ServerMessage<J>
+
+/**
+ * A snapshot of a component's history, see [NotifyComponentSynced]
+ *
+ * @param id identifier of the snapshot
+ * @param message message that produced the snapshot, null for the initial snapshot
+ * @param state component's state after the snapshot
+ * @param commands commands of the snapshot
+ * @param J implementation specific json type
+ */
+public data class SyncedSnapshot<out J>(
+    val id: SnapshotId,
+    val message: J?,
+    val state: J,
+    val commands: Set<J>,
+)

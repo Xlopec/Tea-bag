@@ -39,14 +39,17 @@ import io.github.xlopec.tea.time.travel.misc.TestSerializer
 import io.github.xlopec.tea.time.travel.misc.TestSettings
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.take
@@ -82,6 +85,30 @@ class ProtocolContractTest {
         assertEquals(2, session.packets.size)
         assertEquals(encodedFixture("attached.json"), session.packets[0].toWireJson())
         assertEquals(encodedFixture("snapshot.json"), session.packets[1].toWireJson())
+    }
+
+    @Test
+    fun `synced packet has the agreed wire format`() {
+        val first = SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a"))
+        val packet = NotifyServer(
+            Uuid.random(),
+            TestComponentId,
+            NotifyComponentSynced(
+                ProtocolVersion,
+                listOf(
+                    SyncedSnapshot(first, null, TestSerializer.toJsonTree(ContractState()), setOf(TestSerializer.toJsonTree(ContractCommand("init")))),
+                    SyncedSnapshot(
+                        SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000b")),
+                        TestSerializer.toJsonTree(Add(2)),
+                        TestSerializer.toJsonTree(ContractState(counter = 2, last = Add(2))),
+                        setOf(TestSerializer.toJsonTree(ContractCommand("update"))),
+                    ),
+                ),
+                previewing = first,
+            ),
+        )
+
+        assertEquals(fixture("synced.json"), JsonParser.parseString(TestSerializer.toJson(packet)).asJsonObject.apply { remove("messageId") })
     }
 
     @Test
