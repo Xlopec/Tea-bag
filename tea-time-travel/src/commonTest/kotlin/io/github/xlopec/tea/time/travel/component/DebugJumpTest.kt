@@ -92,6 +92,39 @@ class DebugJumpTest {
     }
 
     @Test
+    fun `message after jumping applies to the past snapshot and drops the future`() = runTest {
+        val messages = Channel<Char>()
+        val jumps = MutableSharedFlow<SnapshotId>()
+        val session = RecordingDebugSession<Char, String>(jumps = jumps)
+        val component = Component(FakeDebugEnv(TestEnv(), session))
+
+        component(messages.receiveAsFlow()).test {
+            awaitItem()
+            messages.send('a')
+            awaitItem()
+            messages.send('b')
+            awaitItem()
+            delay(1.seconds)
+            val snapshotA = session.packets[1].payload.snapshotId
+            val snapshotB = session.packets[2].payload.snapshotId
+            jumps.emit(snapshotA)
+            awaitItem()
+
+            messages.send('c')
+
+            assertEquals(Regular(currentState = "ac", commands = setOf('c'), previousState = "a", message = 'c'), awaitItem())
+            // 'b' was in the dropped future
+            jumps.emit(snapshotB)
+            delay(1.seconds)
+            expectNoEvents()
+            assertEquals(
+                NotifyComponentSnapshot(id = AnySnapshotId, message = 'c', oldState = "a", newState = "ac", commands = setOf('c')),
+                session.packets.last().payload.withAnyId(),
+            )
+        }
+    }
+
+    @Test
     fun `jumping to an unknown snapshot changes nothing`() = runTest {
         val jumps = MutableSharedFlow<SnapshotId>()
         val session = RecordingDebugSession<Char, String>(jumps = jumps)
