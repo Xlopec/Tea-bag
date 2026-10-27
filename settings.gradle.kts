@@ -44,6 +44,7 @@ include(
     ":tea-time-travel",
     ":tea-time-travel-protocol",
     ":tea-time-travel-adapter-gson",
+    ":tea-time-travel-encoders-processor",
     ":tea-navigation",
     ":samples:app",
     ":samples:shared-app-lib",
