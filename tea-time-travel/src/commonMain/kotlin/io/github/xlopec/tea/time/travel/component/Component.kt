@@ -98,17 +98,17 @@ import kotlinx.coroutines.launch
  * @param shareOptions sharing options, see [shareIn][kotlinx.coroutines.flow.shareIn] for more info
  * @return new debuggable component
  */
-public inline fun <reified M : Any, reified S : Any, reified C, J> Component(
+public fun <M, S, C, J> Component(
     id: ComponentId,
-    noinline initializer: Initializer<S, C>,
-    noinline resolver: Resolver<M, S, C>,
-    noinline updater: Updater<M, S, C>,
+    initializer: Initializer<S, C>,
+    resolver: Resolver<M, S, C>,
+    updater: Updater<M, S, C>,
     scope: CoroutineScope,
     // todo: group to reduce number of arguments
     url: Url = Localhost,
     jsonSerializer: JsonSerializer<J>,
-    noinline sessionFactory: SessionFactory<J> = { settings, block -> HttpClient.session(settings, block) },
-    noinline shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
+    sessionFactory: SessionFactory<J> = { settings, block -> HttpClient.session(settings, block) },
+    shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
 ): Component<M, S, C> =
     Component(
         DebugEnv(

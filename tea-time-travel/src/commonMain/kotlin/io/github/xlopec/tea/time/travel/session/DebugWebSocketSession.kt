@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 
-@PublishedApi
 internal class DebugWebSocketSession<J>(
     private val settings: Settings<J>,
     socketSession: WebSocketSession,

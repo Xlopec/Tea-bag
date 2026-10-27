@@ -55,9 +55,9 @@ public typealias SessionFactory<J> = suspend (
  * @param block lambda to interact with [session][DebugSession]
  * @param J JSON tree type
  */
-public suspend inline fun <J> HttpClient.session(
+public suspend fun <J> HttpClient.session(
     settings: Settings<J>,
-    crossinline block: suspend DebugSession<J>.() -> Unit,
+    block: suspend DebugSession<J>.() -> Unit,
 ) { // todo add timeout
     ws(
         method = Get,
@@ -69,7 +69,6 @@ public suspend inline fun <J> HttpClient.session(
 }
 
 // waiting for something to send doesn't notice the debugger closed the connection, so the session ends with it
-@PublishedApi
 internal suspend fun <J> DefaultClientWebSocketSession.untilClosed(
     session: DebugSession<J>,
     block: suspend DebugSession<J>.() -> Unit,
@@ -98,8 +97,6 @@ internal class IncompatibleDebuggerException(
     message: String,
 ) : IllegalStateException(message)
 
-@PublishedApi
 internal val HttpClient: HttpClient by lazy { HttpClient { install(WebSockets) } }
 
-@PublishedApi
 internal val Localhost: Url by lazy { Url("http://localhost:8080") }
