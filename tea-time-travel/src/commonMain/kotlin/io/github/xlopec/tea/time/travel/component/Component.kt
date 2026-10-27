@@ -49,7 +49,6 @@ import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
 import io.ktor.http.*
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.flow.Flow
@@ -125,9 +124,8 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     input: Channel<M>,
 ): Flow<Snapshot<M, S, C>> =
     channelFlow {
-        // keeps snapshots until they're sent, so a slow or absent debugger never holds component updates.
-        // ponytail: drops the oldest snapshots when the debugger can't keep up, the plugin then misses them
-        val outbox = Channel<Snapshot<M, S, C>>(OutboxCapacity, BufferOverflow.DROP_OLDEST)
+        // keeps snapshots until they're sent, the debugger must see every one of them, so a full outbox suspends updates
+        val outbox = Channel<Snapshot<M, S, C>>(OutboxCapacity)
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions)
@@ -135,7 +133,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         env.computeSnapshots(
             mergeInitialSnapshots(sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }),
             input.receiveAsFlow().mergeWith(sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }),
-        ).onEach { snapshot -> outbox.trySend(snapshot) }
+        ).onEach(outbox::send)
             .collect(::send)
     }
 

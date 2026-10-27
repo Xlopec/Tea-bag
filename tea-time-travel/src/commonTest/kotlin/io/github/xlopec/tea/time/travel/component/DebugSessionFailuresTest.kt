@@ -40,7 +40,6 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -53,6 +52,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 // The debugger is a side channel, problems with it must never affect the app
@@ -110,11 +110,43 @@ class DebugSessionFailuresTest {
     }
 
     @Test
-    fun `slow debugger doesn't hold component updates`() = runTest {
-        val component = Component(FakeDebugEnv(TestEnv(), StuckDebugSession()))
+    fun `slow debugger receives every snapshot in order`() = runTest {
+        val session = SlowDebugSession()
+        val messages = List(100) { i -> Char('a'.code + i) }
+        val component = Component(FakeDebugEnv(TestEnv(), session))
 
-        component('a', 'b').take(3).test {
-            assertExpectedSnapshots()
+        component(messages).test {
+            repeat(messages.size + 1) { awaitItem() }
+            delay(1.minutes)
+
+            assertEquals(listOf(null) + messages, session.packets.map { (it.payload as? NotifyComponentSnapshot)?.message })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `snapshot that failed to send is delivered after reconnect`() = runTest {
+        val session = RecordingDebugSession<Char, String>()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                // the first connection breaks on its first packet
+                if (++attempts == 1) BrokenDebugSession().block() else session.block()
+            },
+        )
+
+        component('a').test {
+            repeat(2) { awaitItem() }
+            delay(1.minutes)
+
+            assertEquals(
+                listOf(
+                    NotifyComponentAttached(state = "", commands = emptySet()),
+                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                ),
+                session.packets.map { it.payload },
+            )
+            cancelAndIgnoreRemainingEvents()
         }
     }
 }
@@ -133,13 +165,19 @@ private suspend fun ReceiveTurbine<Snapshot<Char, String, Char>>.assertExpectedS
     awaitComplete()
 }
 
-private class StuckDebugSession : DebugSession<Char, String, Any?> {
+private class SlowDebugSession : DebugSession<Char, String, Any?> {
     override val messages: Flow<Char> = emptyFlow()
     override val states: Flow<String> = emptyFlow()
 
+    private val _packets = mutableListOf<NotifyServer<Any?>>()
+    val packets: List<NotifyServer<Any?>> = _packets
+
     override suspend fun invoke(
         packet: NotifyServer<Any?>,
-    ): Unit = awaitCancellation()
+    ) {
+        delay(10.milliseconds)
+        _packets += packet
+    }
 }
 
 private class BrokenDebugSession : DebugSession<Char, String, Any?> {

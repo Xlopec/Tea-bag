@@ -49,21 +49,29 @@ private val InitialBackoff = 500.milliseconds
 private val MaxBackoff = 30.seconds
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
-// or to send ends the session, then it reconnects with backoff. The current session, if any, is published to sessions.
-// ponytail: a snapshot whose send failed is lost
+// or to send ends the session, then it reconnects with backoff and resends the snapshot that failed.
+// The current session, if any, is published to sessions
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<Snapshot<M, S, C>>,
     sessions: MutableStateFlow<DebugSession<M, S, J>?>,
 ): Job = launch {
     var backoff = InitialBackoff
+    var unsent: Snapshot<M, S, C>? = null
 
     while (true) {
         try {
             env.settings.sessionFactory(env.settings) {
                 sessions.value = this
                 backoff = InitialBackoff
-                for (snapshot in outbox) notifyServer(env, snapshot)
+                unsent?.let { snapshot -> notifyServer(env, snapshot) }
+                unsent = null
+
+                for (snapshot in outbox) {
+                    unsent = snapshot
+                    notifyServer(env, snapshot)
+                    unsent = null
+                }
             }
         } catch (ignored: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
