@@ -25,6 +25,28 @@
 package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.component.ComponentTestBase
-import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
+import io.github.xlopec.tea.time.travel.misc.TestComponentId
+import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.session.DebugSession
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonElement
 
-class DebuggableComponentTest : ComponentTestBase({ env -> Component(TestDebugEnv(env)) })
+// a debuggable component built the way apps build it must behave like a regular one
+class DebuggableComponentTest : ComponentTestBase({ env ->
+    Component(
+        id = TestComponentId,
+        initializer = env.initializer,
+        resolver = env.resolver,
+        updater = env.updater,
+        scope = env.scope,
+        serializers = Serializers(Char.serializer(), String.serializer(), Char.serializer()),
+        sessionFactory = { _, block -> AcceptingDebugSession.block() },
+        shareOptions = env.shareOptions,
+    )
+})
+
+private object AcceptingDebugSession : DebugSession<JsonElement> {
+    override suspend fun invoke(
+        packet: NotifyServer<JsonElement>,
+    ) = Unit
+}
