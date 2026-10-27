@@ -33,6 +33,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
+import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
@@ -52,13 +53,13 @@ import kotlin.uuid.Uuid
 // ponytail: the retry timeout counts time spent in backoff, not in connection attempts
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
-    outbox: ReceiveChannel<Snapshot<M, S, C>>,
+    outbox: ReceiveChannel<ServerMessage<J>>,
     sessions: MutableStateFlow<DebugSession<M, S, J>?>,
 ): Job = launch {
     val policy = env.settings.retryPolicy
     var backoff = policy.initialDelay
     var failingFor = Duration.ZERO
-    // a packet is built once per snapshot, so a resent snapshot keeps its id
+    // a packet is built once per message, so a resent message stays the same
     var unsent: NotifyServer<J>? = null
 
     while (true) {
@@ -75,7 +76,7 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                 }
 
                 unsent?.let { packet -> deliver(packet) }
-                for (snapshot in outbox) deliver(env.toPacket(snapshot))
+                for (message in outbox) deliver(NotifyServer(Uuid.random(), env.settings.id, message))
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
@@ -97,23 +98,18 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     }
 }
 
-private fun <M, S, C, J> DebugEnv<M, S, C, J>.toPacket(
+internal fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
+    id: SnapshotId,
     snapshot: Snapshot<M, S, C>,
-) = with(settings) {
-    NotifyServer(Uuid.random(), id, serializer.toServerMessage(snapshot))
-}
-
-private fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
-    snapshot: Snapshot<M, S, C>,
-) = when (snapshot) {
+): ServerMessage<J> = when (snapshot) {
     is Initial -> NotifyComponentAttached(
-        SnapshotId(Uuid.random()),
+        id,
         ProtocolVersion,
         toJsonTree(snapshot.currentState),
         toCommandsSet(snapshot.commands),
     )
     is Regular -> NotifyComponentSnapshot(
-        SnapshotId(Uuid.random()),
+        id,
         toJsonTree(snapshot.message),
         toJsonTree(snapshot.previousState),
         toJsonTree(snapshot.currentState),

@@ -38,9 +38,13 @@ import io.github.xlopec.tea.core.Updater
 import io.github.xlopec.tea.core.attachMessageCollector
 import io.github.xlopec.tea.core.initial
 import io.github.xlopec.tea.core.nextSnapshot
+import io.github.xlopec.tea.time.travel.component.internal.History
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
+import io.github.xlopec.tea.time.travel.component.internal.toServerMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
+import io.github.xlopec.tea.time.travel.protocol.ServerMessage
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.HttpClient
 import io.github.xlopec.tea.time.travel.session.Localhost
@@ -61,6 +65,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlin.uuid.Uuid
 
 /**
  * Creates a new debuggable [component][Component].
@@ -126,8 +131,10 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     input: Channel<M>,
 ): Flow<Snapshot<M, S, C>> =
     channelFlow {
-        // keeps snapshots until they're sent, the debugger must see every one of them, so a full outbox suspends updates
-        val outbox = Channel<Snapshot<M, S, C>>(OutboxCapacity)
+        // keeps messages until they're sent, the debugger must see every one of them, so a full outbox suspends updates
+        val outbox = Channel<ServerMessage<J>>(OutboxCapacity)
+        // ponytail: fixed capacity, the same as the plugin keeps by default; make it a setting when someone needs more
+        val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions)
@@ -135,28 +142,37 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // and it pauses while the debugger is away
         sessions.awaitSession()
 
-        // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
-        var current: Snapshot<M, S, C> = env.initial().first()
+        suspend fun record(
+            snapshot: Snapshot<M, S, C>,
+        ) {
+            val id = SnapshotId(Uuid.random())
 
-        outbox.send(current)
-        send(current)
+            history.append(id, snapshot)
+            outbox.send(settings.serializer.toServerMessage(id, snapshot))
+            send(snapshot)
+        }
+
+        // snapshots are computed one by one whatever their source is, so debugger events can't race app messages
+        record(env.initial().first())
 
         merge(
             input.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
         ).collect { event ->
-            current = when (event) {
-                is MessageEvent -> env.nextSnapshot(current, event.message)
-                is StateEvent -> Initial(event.state, setOf())
-            }
+            val current = requireNotNull(history.cursor).value
 
-            outbox.send(current)
-            send(current)
+            record(
+                when (event) {
+                    is MessageEvent -> env.nextSnapshot(current, event.message)
+                    is StateEvent -> Initial(event.state, setOf())
+                },
+            )
         }
     }
 
 private const val OutboxCapacity = 64
+private const val HistoryCapacity = 200
 
 private sealed interface Event<out M, out S>
 
