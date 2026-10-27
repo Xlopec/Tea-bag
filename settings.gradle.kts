@@ -51,6 +51,8 @@ include(
     ":samples:shared-app-lib-remote",
     ":samples:counter",
     ":samples:compose-effects",
+    ":samples:encoders-spike:feature",
+    ":samples:encoders-spike:app",
 )
 
 dependencyResolutionManagement {
