@@ -32,6 +32,7 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.ktor.websocket.*
@@ -66,6 +67,8 @@ internal class DebugWebSocketSession<M : Any, S : Any, J>(
     override val jumps: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? JumpTo)?.id }
 
     override val resumes: Flow<Unit> = requests.mapNotNull { request -> if (request == Resume) Unit else null }
+
+    override val restarts: Flow<RestartFrom> = requests.mapNotNull { request -> request as? RestartFrom }
 
     override suspend fun invoke(packet: NotifyServer<J>) =
         send(settings.serializer.toJson(packet))
