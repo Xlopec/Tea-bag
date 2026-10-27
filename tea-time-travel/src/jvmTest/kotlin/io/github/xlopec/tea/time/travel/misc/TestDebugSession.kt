@@ -27,13 +27,8 @@ package io.github.xlopec.tea.time.travel.misc
 import com.google.gson.JsonElement
 import io.github.xlopec.tea.time.travel.gson.GsonNotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
-internal class TestDebugSession<M, S>(
-    override val messages: Flow<M> = emptyFlow(),
-    override val states: Flow<S> = emptyFlow(),
-) : DebugSession<M, S, JsonElement> {
+internal class TestDebugSession<M, S> : DebugSession<M, S, JsonElement> {
 
     private val _packets = mutableListOf<GsonNotifyServer>()
 

@@ -189,8 +189,6 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         merge<suspend () -> Unit>(
             appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { m -> { timeline.onAppMessage(m) } },
             effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { e -> { timeline.onEffectMessage(e) } },
-            sessions.follow { session -> session.messages }.map { m -> { timeline.onDebuggerMessage(m) } },
-            sessions.follow { session -> session.states }.map { s -> { timeline.onDebuggerState(s) } },
             sessions.follow { session -> session.jumps }.map { id -> { timeline.preview(id) } },
             sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
             sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },

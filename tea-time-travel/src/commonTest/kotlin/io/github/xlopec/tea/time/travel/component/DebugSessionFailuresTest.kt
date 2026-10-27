@@ -401,8 +401,6 @@ private class FailureRecordingScope(
 }
 
 private class SlowDebugSession : DebugSession<Char, String, Any?> {
-    override val messages: Flow<Char> = emptyFlow()
-    override val states: Flow<String> = emptyFlow()
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
     val packets: List<NotifyServer<Any?>> = _packets
@@ -416,8 +414,6 @@ private class SlowDebugSession : DebugSession<Char, String, Any?> {
 }
 
 private class BreaksAfterFirstPacketSession : DebugSession<Char, String, Any?> {
-    override val messages: Flow<Char> = emptyFlow()
-    override val states: Flow<String> = emptyFlow()
 
     private var sent = 0
 
@@ -429,9 +425,6 @@ private class BreaksAfterFirstPacketSession : DebugSession<Char, String, Any?> {
 }
 
 private class BrokenDebugSession : DebugSession<Char, String, Any?> {
-    override val messages: Flow<Char> = emptyFlow()
-    override val states: Flow<String> = emptyFlow()
-
     private val _attempted = mutableListOf<NotifyServer<Any?>>()
     val attempted: List<NotifyServer<Any?>> = _attempted
 
@@ -447,8 +440,6 @@ private class BrokenDebugSession : DebugSession<Char, String, Any?> {
 private class BreaksOnPreviewSession(
     override val jumps: Flow<SnapshotId>,
 ) : DebugSession<Char, String, Any?> {
-    override val messages: Flow<Char> = emptyFlow()
-    override val states: Flow<String> = emptyFlow()
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
     val packets: List<NotifyServer<Any?>> = _packets
@@ -463,8 +454,6 @@ private class BreaksOnPreviewSession(
 
 // delivers slowly and breaks on the second packet, so later snapshots are still queued by then
 private class SlowlyBreakingSession : DebugSession<Char, String, Any?> {
-    override val messages: Flow<Char> = emptyFlow()
-    override val states: Flow<String> = emptyFlow()
 
     private var sent = 0
 

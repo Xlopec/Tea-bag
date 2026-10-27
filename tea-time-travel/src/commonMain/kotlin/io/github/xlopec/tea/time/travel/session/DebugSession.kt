@@ -34,25 +34,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 /**
- * A debug session with the ability to observe messages and states from
- * the debug server and the ability to send notifications.
+ * A debug session with the ability to observe requests of the debug server and the ability to send notifications.
  *
  * @param M message type
  * @param S state type
  * @param J JSON tree type
  */
 public interface DebugSession<M, S, J> {
-
-    /**
-     * Messages to be consumed by debuggable component
-     */
-    public val messages: Flow<M>
-
-    /**
-     * States that must replace any current state of
-     * debuggable component
-     */
-    public val states: Flow<S>
 
     /**
      * Snapshots the debug server asks to jump to, see [JumpTo]

@@ -67,7 +67,7 @@ public suspend inline fun <reified M : Any, reified S : Any, J> HttpClient.sessi
         host = settings.url.host,
         port = settings.url.port,
     ) {
-        untilClosed(DebugWebSocketSession(M::class, S::class, settings, this)) { block() }
+        untilClosed(DebugWebSocketSession(settings, this)) { block() }
     }
 }
 

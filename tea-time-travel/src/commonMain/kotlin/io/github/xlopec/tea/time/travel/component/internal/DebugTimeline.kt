@@ -106,14 +106,6 @@ internal class DebugTimeline<M, S, C, J>(
         if (effect.generation == generation) record(env.nextSnapshot(current, effect.message))
     }
 
-    suspend fun onDebuggerMessage(
-        message: M,
-    ) = record(env.nextSnapshot(current, message))
-
-    suspend fun onDebuggerState(
-        state: S,
-    ) = record(Initial(state, setOf()))
-
     // shows a past snapshot to the app while the live timeline goes on, its commands were executed already
     suspend fun preview(
         id: SnapshotId,

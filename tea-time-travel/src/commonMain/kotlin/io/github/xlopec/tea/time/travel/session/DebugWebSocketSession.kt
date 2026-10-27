@@ -25,8 +25,6 @@
 package io.github.xlopec.tea.time.travel.session
 
 import io.github.xlopec.tea.time.travel.component.Settings
-import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
-import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
@@ -45,25 +43,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
-import kotlin.reflect.KClass
 
 @PublishedApi
 internal class DebugWebSocketSession<M : Any, S : Any, J>(
-    private val mClass: KClass<M>,
-    private val sClass: KClass<S>,
     private val settings: Settings<M, S, J>,
     socketSession: WebSocketSession,
 ) : DebugSession<M, S, J>, WebSocketSession by socketSession {
 
     private val requests: Flow<ClientMessage<J>> = incomingPackets(settings).map { packet -> packet.message }
-
-    override val messages: Flow<M> = requests.mapNotNull { request ->
-        if (request is ApplyMessage) settings.serializer.fromJsonTree(request.message, mClass) else null
-    }
-
-    override val states: Flow<S> = requests.mapNotNull { request ->
-        if (request is ApplyState) settings.serializer.fromJsonTree(request.state, sClass) else null
-    }
 
     override val jumps: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? JumpTo)?.id }
 
