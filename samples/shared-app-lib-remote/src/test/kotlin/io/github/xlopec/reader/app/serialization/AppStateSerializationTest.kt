@@ -42,6 +42,7 @@ import io.github.xlopec.tea.navigation.stackOf
 import io.github.xlopec.tea.time.travel.gson.Gson
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.collections.immutable.PersistentList
@@ -109,6 +110,7 @@ internal class AppStateSerializationTest {
 
         val message = NotifyComponentAttached(
             id = SnapshotId(Uuid.random()),
+            protocolVersion = ProtocolVersion,
             state = toJsonTree(testState),
             commands = setOf(),
         )

@@ -53,12 +53,14 @@ public data class NotifyComponentSnapshot<out J>(
  * Notifies that new component attached to debug server
  *
  * @param id identifier of the initial snapshot
+ * @param protocolVersion [version][ProtocolVersion] of the protocol the component talks
  * @param state current component's state
  * @param commands commands that were used to initialize component
  * @param J implementation specific json type
  */
 public data class NotifyComponentAttached<out J>(
     val id: SnapshotId,
+    val protocolVersion: Int,
     val state: J,
     val commands: Set<J>,
 ) : ServerMessage<J>

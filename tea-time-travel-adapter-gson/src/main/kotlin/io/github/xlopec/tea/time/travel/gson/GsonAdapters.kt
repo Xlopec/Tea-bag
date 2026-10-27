@@ -127,12 +127,18 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
 
     private fun GsonNotifyComponentAttached.toJsonElement(): JsonObject = JsonObject {
         addProperty("id", id.value.toString())
+        addProperty("protocolVersion", protocolVersion)
         add("state", state)
         add("commands", commands.toJsonArray())
     }
 
     private fun JsonElement.asNotifyComponentAttached() =
-        NotifyComponentAttached(asSnapshotId(), asJsonObject["state"], asJsonObject["commands"].asJsonArray.toJsonElementSet())
+        NotifyComponentAttached(
+            asSnapshotId(),
+            asJsonObject["protocolVersion"].asInt,
+            asJsonObject["state"],
+            asJsonObject["commands"].asJsonArray.toJsonElementSet(),
+        )
 
     private fun JsonElement.asSnapshotId() = SnapshotId(Uuid.parse(asJsonObject["id"].asString))
 }

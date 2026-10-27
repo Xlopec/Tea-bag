@@ -2,6 +2,7 @@
   "componentId": "test",
   "payload": {
     "id": "00000000-0000-0000-0000-00000000000a",
+    "protocolVersion": 2,
     "state": {
       "counter": 0,
       "tags": [

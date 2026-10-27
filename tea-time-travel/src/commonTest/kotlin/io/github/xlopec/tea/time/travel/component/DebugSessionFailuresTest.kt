@@ -39,6 +39,7 @@ import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -162,7 +163,7 @@ class DebugSessionFailuresTest {
             assertEquals(3, attempts)
             assertEquals(
                 listOf(
-                    NotifyComponentAttached(id = AnySnapshotId, state = "", commands = emptySet()),
+                    NotifyComponentAttached(id = AnySnapshotId, protocolVersion = ProtocolVersion, state = "", commands = emptySet()),
                     NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
                     NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "b", commands = emptySet()),
                 ),
@@ -239,7 +240,7 @@ class DebugSessionFailuresTest {
 
             assertEquals(
                 listOf(
-                    NotifyComponentAttached(id = AnySnapshotId, state = "", commands = emptySet()),
+                    NotifyComponentAttached(id = AnySnapshotId, protocolVersion = ProtocolVersion, state = "", commands = emptySet()),
                     NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
                 ),
                 session.packets.map { it.payload.withAnyId() },

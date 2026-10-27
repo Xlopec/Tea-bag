@@ -32,6 +32,7 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
@@ -105,7 +106,12 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.toPacket(
 private fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
     snapshot: Snapshot<M, S, C>,
 ) = when (snapshot) {
-    is Initial -> NotifyComponentAttached(SnapshotId(Uuid.random()), toJsonTree(snapshot.currentState), toCommandsSet(snapshot.commands))
+    is Initial -> NotifyComponentAttached(
+        SnapshotId(Uuid.random()),
+        ProtocolVersion,
+        toJsonTree(snapshot.currentState),
+        toCommandsSet(snapshot.commands),
+    )
     is Regular -> NotifyComponentSnapshot(
         SnapshotId(Uuid.random()),
         toJsonTree(snapshot.message),
