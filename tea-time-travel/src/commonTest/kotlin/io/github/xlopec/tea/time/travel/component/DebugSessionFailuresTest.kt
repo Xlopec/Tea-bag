@@ -37,6 +37,7 @@ import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
@@ -73,6 +74,15 @@ class DebugSessionFailuresTest {
         }
         assertTrue(backgroundScope.isActive)
     }
+
+    @Test
+    fun `slow debugger doesn't hold component updates`() = runTest {
+        val component = Component(FakeDebugEnv(TestEnv(), StuckDebugSession()))
+
+        component('a', 'b').take(3).test {
+            assertExpectedSnapshots()
+        }
+    }
 }
 
 private fun TestScope.TestEnv() = Env<Char, String, Char>(
@@ -87,6 +97,15 @@ private suspend fun ReceiveTurbine<Snapshot<Char, String, Char>>.assertExpectedS
     assertEquals(Regular(currentState = "a", commands = emptySet(), previousState = "", message = 'a'), awaitItem())
     assertEquals(Regular(currentState = "b", commands = emptySet(), previousState = "a", message = 'b'), awaitItem())
     awaitComplete()
+}
+
+private class StuckDebugSession : DebugSession<Char, String, Any?> {
+    override val messages: Flow<Char> = emptyFlow()
+    override val states: Flow<String> = emptyFlow()
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ): Unit = awaitCancellation()
 }
 
 private class BrokenDebugSession : DebugSession<Char, String, Any?> {

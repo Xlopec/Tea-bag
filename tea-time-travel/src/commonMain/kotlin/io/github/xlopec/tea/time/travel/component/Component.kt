@@ -54,6 +54,7 @@ import io.ktor.http.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.flow.Flow
@@ -132,13 +133,22 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
 ): Flow<Snapshot<M, S, C>> =
     channelFlow {
         val session = connect(settings)
+        // a slow debugger must not hold component updates.
+        // ponytail: drops the oldest snapshots when the debugger can't keep up, the plugin then misses them
+        val outbox = Channel<Snapshot<M, S, C>>(OutboxCapacity, BufferOverflow.DROP_OLDEST)
+
+        if (session != null) {
+            launch { for (snapshot in outbox) session.notifyServerOrIgnore(this@computeSnapshots, snapshot) }
+        }
 
         env.computeSnapshots(
             mergeInitialSnapshots(session?.states ?: emptyFlow()),
             input.receiveAsFlow().mergeWith(session?.messages ?: emptyFlow()),
-        ).onEach { snapshot -> session?.notifyServerOrIgnore(this@computeSnapshots, snapshot) }
+        ).onEach { snapshot -> if (session != null) outbox.trySend(snapshot) }
             .collect(::send)
     }
+
+private const val OutboxCapacity = 64
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.mergeInitialSnapshots(
     debugStates: Flow<S>,
