@@ -38,7 +38,10 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -46,11 +49,14 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -164,6 +170,40 @@ class DebugSessionFailuresTest {
     }
 
     @Test
+    fun `component fails when debugger stays unreachable`() = runTest {
+        val scope = FailureRecordingScope(this)
+        val component = Component(FakeDebugEnv(TestEnv(scope)) { _, _ -> error("Debug server isn't running") })
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            delay(2.minutes)
+
+            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
+            assertContains(failure.message.orEmpty(), "http://localhost")
+        } finally {
+            // otherwise retrying forever keeps the test scheduler busy
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `component fails when debugger connection keeps breaking`() = runTest {
+        val scope = FailureRecordingScope(this)
+        val component = Component(FakeDebugEnv(TestEnv(scope), BrokenDebugSession()))
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            delay(2.minutes)
+
+            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
+            assertContains(failure.message.orEmpty(), "http://localhost")
+        } finally {
+            // otherwise retrying forever keeps the test scheduler busy
+            scope.cancel()
+        }
+    }
+
+    @Test
     fun `slow debugger receives every snapshot in order`() = runTest {
         val session = SlowDebugSession()
         val messages = List(100) { i -> Char('a'.code + i) }
@@ -205,12 +245,24 @@ class DebugSessionFailuresTest {
     }
 }
 
-private fun TestScope.TestEnv() = Env<Char, String, Char>(
+private fun TestScope.TestEnv(
+    scope: CoroutineScope = backgroundScope,
+) = Env<Char, String, Char>(
     initializer = Initializer(""),
     resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
     updater = { m, _ -> m.toString().noCommand() },
-    scope = backgroundScope,
+    scope = scope,
 )
+
+// a root scope on the test scheduler that records failures instead of failing the test
+private class FailureRecordingScope(
+    testScope: TestScope,
+) : CoroutineScope {
+    val failures = mutableListOf<Throwable>()
+
+    override val coroutineContext =
+        StandardTestDispatcher(testScope.testScheduler) + SupervisorJob() + CoroutineExceptionHandler { _, th -> failures += th }
+}
 
 private class SlowDebugSession : DebugSession<Char, String, Any?> {
     override val messages: Flow<Char> = emptyFlow()

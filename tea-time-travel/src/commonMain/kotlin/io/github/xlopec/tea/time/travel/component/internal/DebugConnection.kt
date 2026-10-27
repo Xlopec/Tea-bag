@@ -41,47 +41,56 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
-private val InitialBackoff = 500.milliseconds
-private val MaxBackoff = 30.seconds
-
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
-// or to send ends the session, then it reconnects with backoff and resends the snapshot that failed.
-// The current session, if any, is published to sessions
+// or to send ends the session, then it reconnects according to the retry policy and resends the snapshot that failed.
+// The current session, if any, is published to sessions.
+// ponytail: the retry timeout counts time spent in backoff, not in connection attempts
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<Snapshot<M, S, C>>,
     sessions: MutableStateFlow<DebugSession<M, S, J>?>,
 ): Job = launch {
-    var backoff = InitialBackoff
+    val policy = env.settings.retryPolicy
+    var backoff = policy.initialDelay
+    var failingFor = Duration.ZERO
     var unsent: Snapshot<M, S, C>? = null
 
     while (true) {
         try {
             env.settings.sessionFactory(env.settings) {
                 sessions.value = this
-                backoff = InitialBackoff
-                unsent?.let { snapshot -> notifyServer(env, snapshot) }
-                unsent = null
 
-                for (snapshot in outbox) {
+                suspend fun deliver(snapshot: Snapshot<M, S, C>) {
                     unsent = snapshot
                     notifyServer(env, snapshot)
                     unsent = null
+                    backoff = policy.initialDelay
+                    failingFor = Duration.ZERO
                 }
+
+                unsent?.let { snapshot -> deliver(snapshot) }
+                for (snapshot in outbox) deliver(snapshot)
             }
-        } catch (ignored: Throwable) {
+        } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
             currentCoroutineContext().ensureActive()
+
+            if (failingFor >= policy.timeout) {
+                throw IllegalStateException(
+                    "Can't reach the time travel debugger at ${env.settings.url} for ${policy.timeout}",
+                    expectedFailure,
+                )
+            }
         } finally {
             sessions.value = null
         }
 
         delay(backoff)
-        backoff = (backoff * 2).coerceAtMost(MaxBackoff)
+        failingFor += backoff
+        backoff = (backoff * 2).coerceAtMost(policy.maxDelay)
     }
 }
 

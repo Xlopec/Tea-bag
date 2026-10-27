@@ -32,6 +32,9 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.*
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The same as [environment][Env] but with extra settings.
@@ -56,6 +59,7 @@ public data class DebugEnv<M, S, C, J>(
  * @param url debug server URL
  * @param serializer JSON serializer
  * @param sessionFactory a function that for given server settings creates a new [debug session][DebugSession]
+ * @param retryPolicy how to reconnect when the debug server can't be reached or the connection breaks
  * @param M message type
  * @param S state type
  * @param J JSON tree type
@@ -65,4 +69,20 @@ public data class Settings<M, S, J>(
     val serializer: JsonSerializer<J>,
     val url: Url,
     val sessionFactory: SessionFactory<M, S, J>,
+    val retryPolicy: RetryPolicy = RetryPolicy(),
+)
+
+/**
+ * Tells how a debuggable component reconnects to the debug server. The component waits for the server while
+ * reconnecting, so the delay between attempts doubles after each failure, and when no packet could be delivered
+ * for [timeout] the component fails with an [IllegalStateException].
+ *
+ * @param initialDelay delay before the first reconnection attempt
+ * @param maxDelay upper bound of the delay between attempts
+ * @param timeout how long to keep trying without delivering a packet, [Duration.INFINITE] to never give up
+ */
+public data class RetryPolicy(
+    val initialDelay: Duration = 500.milliseconds,
+    val maxDelay: Duration = 5.seconds,
+    val timeout: Duration = 60.seconds,
 )
