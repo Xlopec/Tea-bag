@@ -72,7 +72,8 @@ internal class DebugTimeline<M, S, C, J>(
     private val outputs: SendChannel<Output<M, S, C>>,
     private val replaceResolver: (generation: Int) -> Unit,
 ) {
-    private var isPreviewing = false
+    // the snapshot the app shows instead of its live timeline
+    private var previewing: SnapshotId? = null
     private var generation = 0
 
     private val current: Snapshot<M, S, C>
@@ -85,14 +86,17 @@ internal class DebugTimeline<M, S, C, J>(
 
         history.append(id, snapshot)
         outbox.send(serializer.toServerMessage(id, snapshot))
-        outputs.send(Output(live = snapshot, shown = snapshot.takeUnless { isPreviewing }, generation = generation))
+        outputs.send(Output(live = snapshot, shown = snapshot.takeUnless { previewing != null }, generation = generation))
     }
 
     // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
+    // the whole history and what the app shows, for a debugger that connects again
+    fun sync(): ServerMessage<J> = serializer.toSyncedMessage(history.entries, previewing)
+
     suspend fun onAppMessage(
         message: M,
     ) {
-        if (!isPreviewing) record(env.nextSnapshot(current, message))
+        if (previewing == null) record(env.nextSnapshot(current, message))
     }
 
     // effects of a replaced resolver belong to a dropped timeline
@@ -116,17 +120,17 @@ internal class DebugTimeline<M, S, C, J>(
     ) {
         val entry = history[id] ?: return
 
-        isPreviewing = true
+        previewing = id
         outbox.send(NotifyCursorMoved(id))
         outputs.send(Output(live = null, shown = Initial(entry.value.currentState, setOf()), generation = generation))
     }
 
     suspend fun resume() {
-        if (!isPreviewing) return
+        if (previewing == null) return
 
         val head = requireNotNull(history.cursor)
 
-        isPreviewing = false
+        previewing = null
         outbox.send(NotifyResumed(head.id))
         outputs.send(Output(live = null, shown = Initial(head.value.currentState, setOf()), generation = generation))
     }
@@ -150,7 +154,7 @@ internal class DebugTimeline<M, S, C, J>(
         // running commands again runs their effects for real, so it's only done when asked for
         val snapshot = Initial(entry.value.currentState, if (request.rerunCommands) entry.value.commands else setOf())
 
-        isPreviewing = false
+        previewing = null
         generation++
         replaceResolver(generation)
         outbox.send(NotifyRestarted(request.id))

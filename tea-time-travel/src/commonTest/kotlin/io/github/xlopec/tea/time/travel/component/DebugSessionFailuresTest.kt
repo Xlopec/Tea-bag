@@ -38,8 +38,12 @@ import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -50,6 +54,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -140,7 +145,15 @@ class DebugSessionFailuresTest {
             delay(1.seconds)
             assertEquals(
                 listOf(
-                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    // the debugger might have lost what happened before the outage
+                    NotifyComponentSynced(
+                        protocolVersion = ProtocolVersion,
+                        snapshots = listOf(
+                            SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet()),
+                            SyncedSnapshot(id = AnySnapshotId, message = 'a', state = "a", commands = emptySet()),
+                        ),
+                        previewing = null,
+                    ),
                     NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "b", commands = emptySet()),
                 ),
                 session.packets.map { it.payload.withAnyId() },
@@ -257,6 +270,66 @@ class DebugSessionFailuresTest {
     }
 
     @Test
+    fun `snapshots queued when the connection breaks are told once`() = runTest {
+        val second = RecordingDebugSession<Char, String>()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block -> if (++attempts == 1) SlowlyBreakingSession().block() else second.block() },
+        )
+
+        component('a', 'b', 'c').test {
+            repeat(4) { awaitItem() }
+            delay(1.minutes)
+
+            assertEquals(
+                listOf(
+                    NotifyComponentSynced(
+                        protocolVersion = ProtocolVersion,
+                        snapshots = listOf(
+                            SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet()),
+                            SyncedSnapshot(id = AnySnapshotId, message = 'a', state = "a", commands = emptySet()),
+                            SyncedSnapshot(id = AnySnapshotId, message = 'b', state = "b", commands = emptySet()),
+                            SyncedSnapshot(id = AnySnapshotId, message = 'c', state = "c", commands = emptySet()),
+                        ),
+                        previewing = null,
+                    ),
+                ),
+                second.packets.map { it.payload.withAnyId() },
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `component tells which snapshot it previews when it connects again`() = runTest {
+        val jumps = MutableSharedFlow<SnapshotId>()
+        val first = BreaksOnPreviewSession(jumps)
+        val second = RecordingDebugSession<Char, String>()
+        var attempts = 0
+        val component = Component(FakeDebugEnv(TestEnv()) { _, block -> if (++attempts == 1) first.block() else second.block() })
+
+        component(emptyFlow()).test {
+            awaitItem()
+            delay(1.seconds)
+            val initial = first.packets.single().payload.snapshotId
+
+            jumps.emit(initial)
+            awaitItem()
+            delay(1.minutes)
+
+            assertEquals(
+                NotifyComponentSynced(
+                    protocolVersion = ProtocolVersion,
+                    snapshots = listOf(SyncedSnapshot(id = initial, message = null, state = "", commands = emptySet())),
+                    previewing = initial,
+                ),
+                second.packets.single().payload,
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `slow debugger receives every snapshot in order`() = runTest {
         val session = SlowDebugSession()
         val messages = List(100) { i -> Char('a'.code + i) }
@@ -272,7 +345,7 @@ class DebugSessionFailuresTest {
     }
 
     @Test
-    fun `snapshot that failed to send is delivered after reconnect`() = runTest {
+    fun `snapshot that failed to send is part of the history told after reconnect`() = runTest {
         val broken = BrokenDebugSession()
         val session = RecordingDebugSession<Char, String>()
         var attempts = 0
@@ -287,15 +360,22 @@ class DebugSessionFailuresTest {
             repeat(2) { awaitItem() }
             delay(1.minutes)
 
+            val synced = assertIs<NotifyComponentSynced<Any?>>(session.packets.first().payload)
+
             assertEquals(
                 listOf(
-                    NotifyComponentAttached(id = AnySnapshotId, protocolVersion = ProtocolVersion, state = "", commands = emptySet()),
+                    NotifyComponentSynced(
+                        protocolVersion = ProtocolVersion,
+                        snapshots = listOf(SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet())),
+                        previewing = null,
+                    ),
+                    // 'a' came while the debugger was away, so it waited for the debugger
                     NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
                 ),
                 session.packets.map { it.payload.withAnyId() },
             )
             // it's the same snapshot, so the debugger must see the same id
-            assertEquals(broken.attempted.single().payload.snapshotId, session.packets.first().payload.snapshotId)
+            assertEquals(broken.attempted.single().payload.snapshotId, synced.snapshots.first().id)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -360,5 +440,38 @@ private class BrokenDebugSession : DebugSession<Char, String, Any?> {
     ) {
         _attempted += packet
         throw IllegalStateException("Connection closed")
+    }
+}
+
+// the connection breaks once the component tells it previews a snapshot
+private class BreaksOnPreviewSession(
+    override val jumps: Flow<SnapshotId>,
+) : DebugSession<Char, String, Any?> {
+    override val messages: Flow<Char> = emptyFlow()
+    override val states: Flow<String> = emptyFlow()
+
+    private val _packets = mutableListOf<NotifyServer<Any?>>()
+    val packets: List<NotifyServer<Any?>> = _packets
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ) {
+        check(packet.payload !is NotifyCursorMoved) { "Connection closed" }
+        _packets += packet
+    }
+}
+
+// delivers slowly and breaks on the second packet, so later snapshots are still queued by then
+private class SlowlyBreakingSession : DebugSession<Char, String, Any?> {
+    override val messages: Flow<Char> = emptyFlow()
+    override val states: Flow<String> = emptyFlow()
+
+    private var sent = 0
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ) {
+        delay(10.milliseconds)
+        check(++sent == 1) { "Connection closed" }
     }
 }

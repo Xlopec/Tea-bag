@@ -31,10 +31,12 @@ import io.github.xlopec.tea.time.travel.component.DebugEnv
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -47,21 +49,21 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
-// or to send ends the session, then it reconnects according to the retry policy and resends the snapshot that failed.
-// It gives up when the debugger stays unreachable for the policy's timeout, however long connection attempts take.
-// The current session, if any, is published to sessions.
+// or to send ends the session, then it reconnects according to the retry policy and tells the debugger the whole
+// history, see sync. It gives up when the debugger stays unreachable for the policy's timeout, however long connection
+// attempts take. The current session, if any, is published to sessions.
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<ServerMessage<J>>,
     sessions: MutableStateFlow<DebugSession<M, S, J>?>,
+    sync: suspend () -> ServerMessage<J>,
 ): Job = launch {
     val policy = env.settings.retryPolicy
     var backoff = policy.initialDelay
     var lastFailure: Throwable? = null
     // runs while the debugger is unreachable
     var giveUp: Job? = null
-    // a packet is built once per message, so a resent message stays the same
-    var unsent: NotifyServer<J>? = null
+    var connectedBefore = false
 
     while (true) {
         if (giveUp == null) {
@@ -76,21 +78,27 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
 
         try {
             env.settings.sessionFactory(env.settings) {
-                sessions.value = this
+                suspend fun deliver(
+                    message: ServerMessage<J>,
+                ) = invoke(NotifyServer(Uuid.random(), env.settings.id, message))
 
-                suspend fun deliver(packet: NotifyServer<J>) {
-                    unsent = packet
-                    invoke(packet)
-                    unsent = null
+                if (connectedBefore) {
+                    // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history.
+                    // The component records nothing until the session is published, queued messages are part of it
+                    val history = sync()
+
+                    while (outbox.tryReceive().isSuccess) Unit
+                    deliver(history)
                 }
 
-                unsent?.let { packet -> deliver(packet) }
-                // connected and nothing that failed is pending
+                sessions.value = this
+                connectedBefore = true
+                // connected and caught up
                 giveUp?.cancel()
                 giveUp = null
                 backoff = policy.initialDelay
 
-                for (message in outbox) deliver(NotifyServer(Uuid.random(), env.settings.id, message))
+                for (message in outbox) deliver(message)
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
@@ -104,6 +112,22 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
         backoff = (backoff * 2).coerceAtMost(policy.maxDelay)
     }
 }
+
+internal fun <M, S, C, J> JsonSerializer<J>.toSyncedMessage(
+    history: List<History.Entry<Snapshot<M, S, C>>>,
+    previewing: SnapshotId?,
+): ServerMessage<J> = NotifyComponentSynced(
+    ProtocolVersion,
+    history.map { (id, snapshot) ->
+        SyncedSnapshot(
+            id,
+            (snapshot as? Regular)?.let { regular -> toJsonTree(regular.message) },
+            toJsonTree(snapshot.currentState),
+            toCommandsSet(snapshot.commands),
+        )
+    },
+    previewing,
+)
 
 internal fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
     id: SnapshotId,

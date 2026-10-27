@@ -53,6 +53,7 @@ import io.github.xlopec.tea.time.travel.session.Localhost
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
 import io.ktor.http.*
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.SupervisorJob
@@ -173,8 +174,12 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<M, S, J>?>(null)
         val timeline = DebugTimeline(env, settings.serializer, history, outbox, channel, replaceResolver)
+        // the connection asks for the whole history when it connects again
+        val syncs = Channel<CompletableDeferred<ServerMessage<J>>>()
 
-        launchDebugConnection(this@computeSnapshots, outbox, sessions)
+        launchDebugConnection(this@computeSnapshots, outbox, sessions) {
+            CompletableDeferred<ServerMessage<J>>().also { request -> syncs.send(request) }.await()
+        }
         // a debuggable component is in sync with the debugger from the very beginning, initializer included,
         // and it pauses while the debugger is away
         sessions.awaitSession()
@@ -190,6 +195,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
             sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },
             sessions.follow { session -> session.replays }.map { id -> { timeline.replay(id) } },
+            syncs.receiveAsFlow().map { request -> { request.complete(timeline.sync()) } },
         ).collect { handle -> handle() }
     }
 
