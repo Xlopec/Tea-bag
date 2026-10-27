@@ -24,66 +24,7 @@
 
 package io.github.xlopec.tea.time.travel.component
 
-import io.github.xlopec.tea.core.Env
-import io.github.xlopec.tea.core.Initializer
 import io.github.xlopec.tea.core.component.ComponentTestBase
-import io.github.xlopec.tea.core.invoke
-import io.github.xlopec.tea.core.noCommand
 import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
-import io.github.xlopec.tea.time.travel.misc.TestSettings
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runTest
-import org.junit.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
-class DebuggableComponentTest : ComponentTestBase({ env -> Component(TestDebugEnv(env)) }) {
-
-    @Test
-    fun `test debuggable component throws expected exception when it can't connect to a server`() = runTest {
-        val exceptions = mutableListOf<Throwable>()
-        val scope = CoroutineScope(Job() + CoroutineExceptionHandler { _, th -> exceptions += th })
-        try {
-            val env = Env<Char, String, Char>(
-                initializer = Initializer(""),
-                resolver = { snapshots ->
-                    contextOf<CoroutineScope>().launch {
-                        snapshots.collect { snapshot ->
-                            check(
-                                snapshot.commands.isEmpty(),
-                            ) { "Non empty snapshot $snapshot" }
-                        }
-                    }
-                },
-                updater = { m, _ -> m.toString().noCommand() },
-                scope = scope,
-            )
-
-            runCatching {
-                val component = Component(
-                    TestDebugEnv(
-                        env = env,
-                        settings = TestSettings(sessionFactory = { _, _ -> throw ComponentException("Couldn't connect to debug server") }),
-                    ),
-                )
-                val job = env.scope.launch { component(flowOf('a')).collect() }
-
-                job.join()
-            }
-
-            assertFalse(env.scope.isActive)
-            assertTrue(exceptions.isNotEmpty())
-            assertIs<ComponentException>(exceptions.first())
-        } finally {
-            scope.cancel()
-        }
-    }
-}
+class DebuggableComponentTest : ComponentTestBase({ env -> Component(TestDebugEnv(env)) })

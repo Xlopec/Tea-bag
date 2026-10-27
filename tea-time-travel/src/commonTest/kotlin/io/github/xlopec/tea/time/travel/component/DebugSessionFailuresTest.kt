@@ -1,0 +1,99 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2022. Maksym Oliinyk.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+package io.github.xlopec.tea.time.travel.component
+
+import app.cash.turbine.ReceiveTurbine
+import app.cash.turbine.test
+import io.github.xlopec.tea.core.Env
+import io.github.xlopec.tea.core.Initial
+import io.github.xlopec.tea.core.Initializer
+import io.github.xlopec.tea.core.Regular
+import io.github.xlopec.tea.core.Snapshot
+import io.github.xlopec.tea.core.invoke
+import io.github.xlopec.tea.core.noCommand
+import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
+import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.session.DebugSession
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+// The debugger is a side channel, problems with it must never affect the app
+class DebugSessionFailuresTest {
+
+    @Test
+    fun `component works without debugger when it can't connect`() = runTest {
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, _ -> throw IllegalStateException("Debug server isn't running") },
+        )
+
+        component('a', 'b').take(3).test {
+            assertExpectedSnapshots()
+        }
+        assertTrue(backgroundScope.isActive)
+    }
+
+    @Test
+    fun `component keeps working when debugger connection breaks`() = runTest {
+        val component = Component(FakeDebugEnv(TestEnv(), BrokenDebugSession()))
+
+        component('a', 'b').take(3).test {
+            assertExpectedSnapshots()
+        }
+        assertTrue(backgroundScope.isActive)
+    }
+}
+
+private fun TestScope.TestEnv() = Env<Char, String, Char>(
+    initializer = Initializer(""),
+    resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect() } },
+    updater = { m, _ -> m.toString().noCommand() },
+    scope = backgroundScope,
+)
+
+private suspend fun ReceiveTurbine<Snapshot<Char, String, Char>>.assertExpectedSnapshots() {
+    assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
+    assertEquals(Regular(currentState = "a", commands = emptySet(), previousState = "", message = 'a'), awaitItem())
+    assertEquals(Regular(currentState = "b", commands = emptySet(), previousState = "a", message = 'b'), awaitItem())
+    awaitComplete()
+}
+
+private class BrokenDebugSession : DebugSession<Char, String, Any?> {
+    override val messages: Flow<Char> = emptyFlow()
+    override val states: Flow<String> = emptyFlow()
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ): Unit = throw IllegalStateException("Connection closed")
+}

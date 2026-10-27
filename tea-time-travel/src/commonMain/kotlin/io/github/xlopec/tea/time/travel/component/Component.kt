@@ -34,7 +34,6 @@ import io.github.xlopec.tea.core.Regular
 import io.github.xlopec.tea.core.Resolver
 import io.github.xlopec.tea.core.ShareOptions
 import io.github.xlopec.tea.core.ShareStateWhileSubscribed
-import io.github.xlopec.tea.core.Sink
 import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.Updater
 import io.github.xlopec.tea.core.attachMessageCollector
@@ -52,14 +51,20 @@ import io.github.xlopec.tea.time.travel.session.Localhost
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
 import io.ktor.http.*
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 /**
@@ -125,24 +130,59 @@ public fun <M, S, C, J> Component(
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     input: Channel<M>,
 ): Flow<Snapshot<M, S, C>> =
-    debugSession { sink ->
-        env.computeSnapshots(mergeInitialSnapshots(states), input.receiveAsFlow().mergeWith(messages))
-            .onEach { snapshot -> notifyServer(this@computeSnapshots, snapshot) }
-            .collect(sink::invoke)
+    channelFlow {
+        val session = connect(settings)
+
+        env.computeSnapshots(
+            mergeInitialSnapshots(session?.states ?: emptyFlow()),
+            input.receiveAsFlow().mergeWith(session?.messages ?: emptyFlow()),
+        ).onEach { snapshot -> session?.notifyServerOrIgnore(this@computeSnapshots, snapshot) }
+            .collect(::send)
     }
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.mergeInitialSnapshots(
     debugStates: Flow<S>,
 ) = env.initial().mergeWith(debugStates.toInitialSnapshots())
 
-private fun <M, S, C, J> DebugEnv<M, S, C, J>.debugSession(
-    block: suspend DebugSession<M, S, J>.(input: Sink<Snapshot<M, S, C>>) -> Unit,
-): Flow<Snapshot<M, S, C>> =
-    channelFlow { settings.sessionFactory(settings) { block(channel::send) } }
+// Connects before the first snapshot is computed, so the debug server doesn't miss it. The session lives as long as
+// the receiver scope. Without a session the component works as a regular one.
+// ponytail: no reconnection yet, a component that lost or never got its session stays without debugger
+private suspend fun <M, S, J> CoroutineScope.connect(
+    settings: Settings<M, S, J>,
+): DebugSession<M, S, J>? {
+    val session = CompletableDeferred<DebugSession<M, S, J>?>()
+
+    launch {
+        try {
+            settings.sessionFactory(settings) {
+                session.complete(this)
+                awaitCancellation()
+            }
+        } catch (ignored: Throwable) {
+            currentCoroutineContext().ensureActive()
+        } finally {
+            session.complete(null)
+        }
+    }
+
+    return session.await()
+}
 
 private fun <S> Flow<S>.toInitialSnapshots(): Flow<Initial<S, Nothing>> =
     // TODO what if we want to start from Regular snapshot?
     map { s -> Initial(s, setOf()) }
+
+private suspend fun <M, S, C, J> DebugSession<M, S, J>.notifyServerOrIgnore(
+    env: DebugEnv<M, S, C, J>,
+    snapshot: Snapshot<M, S, C>,
+) {
+    try {
+        notifyServer(env, snapshot)
+    } catch (ignored: Throwable) {
+        // a broken connection may surface as a cancellation, only our own cancellation must propagate
+        currentCoroutineContext().ensureActive()
+    }
+}
 
 /**
  * Notifies server about state changes

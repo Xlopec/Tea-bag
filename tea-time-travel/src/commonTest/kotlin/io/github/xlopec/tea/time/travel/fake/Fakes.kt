@@ -33,6 +33,7 @@ import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
+import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -81,13 +82,18 @@ class RecordingDebugSession<M, S>(
 
 fun <M, S, C> FakeDebugEnv(
     env: Env<M, S, C>,
-    session: RecordingDebugSession<M, S>,
+    session: DebugSession<M, S, Any?>,
+) = FakeDebugEnv(env) { _, block -> session.block() }
+
+fun <M, S, C> FakeDebugEnv(
+    env: Env<M, S, C>,
+    sessionFactory: SessionFactory<M, S, Any?>,
 ) = DebugEnv(
     env = env,
-    settings = Settings<M, S, Any?>(
+    settings = Settings(
         id = FakeComponentId,
         serializer = IdentitySerializer,
         url = Url("http://localhost"),
-        sessionFactory = { _, block -> session.block() },
+        sessionFactory = sessionFactory,
     ),
 )
