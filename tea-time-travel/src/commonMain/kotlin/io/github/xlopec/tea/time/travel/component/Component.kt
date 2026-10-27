@@ -120,16 +120,19 @@ public fun <M, S, C, J> Component(
     debugEnv: DebugEnv<M, S, C, J>,
 ): Component<M, S, C> = with(debugEnv.env) {
 
-    val input = Channel<M>(RENDEZVOUS)
-    val upstream = shareOptions(scope, debugEnv.computeSnapshots(input))
+    // the debugger treats app input and messages from effects differently, so they come through separate channels
+    val appInput = Channel<M>(RENDEZVOUS)
+    val effectInput = Channel<M>(RENDEZVOUS)
+    val upstream = shareOptions(scope, debugEnv.computeSnapshots(appInput, effectInput))
 
-    context(input::send, scope) { resolver(upstream) }
+    context(effectInput::send, scope) { resolver(upstream) }
 
-    return { messages -> upstream.attachMessageCollector(messages, input::send) }
+    return { messages -> upstream.attachMessageCollector(messages, appInput::send) }
 }
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
-    input: Channel<M>,
+    appInput: Channel<M>,
+    effectInput: Channel<M>,
 ): Flow<Snapshot<M, S, C>> =
     channelFlow {
         // keeps messages until they're sent, the debugger must see every one of them, so a full outbox suspends updates
@@ -167,7 +170,8 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         record(env.initial().first())
 
         merge(
-            input.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
+            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
+            effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.messages ?: emptyFlow() }.map(::MessageEvent),
             sessions.flatMapLatest { session -> session?.states ?: emptyFlow() }.map(::StateEvent),
             sessions.flatMapLatest { session -> session?.jumps ?: emptyFlow() }.map(::JumpEvent),
