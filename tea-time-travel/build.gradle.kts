@@ -45,7 +45,6 @@ kotlin {
                 implementation(projects.teaCore)
                 implementation(projects.teaTimeTravelProtocol)
 
-                implementation(libs.arrow.core)
                 implementation(libs.ktor.client.websockets)
                 implementation(libs.ktor.client.core)
             }
