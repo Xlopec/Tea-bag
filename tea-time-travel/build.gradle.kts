@@ -47,6 +47,7 @@ kotlin {
 
                 implementation(libs.ktor.client.websockets)
                 implementation(libs.ktor.client.core)
+                implementation(libs.serialization.json)
             }
         }
 
