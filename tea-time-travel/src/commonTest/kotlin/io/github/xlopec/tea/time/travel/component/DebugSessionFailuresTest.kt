@@ -34,6 +34,7 @@ import io.github.xlopec.tea.core.noCommand
 import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
+import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
@@ -222,12 +223,13 @@ class DebugSessionFailuresTest {
 
     @Test
     fun `snapshot that failed to send is delivered after reconnect`() = runTest {
+        val broken = BrokenDebugSession()
         val session = RecordingDebugSession<Char, String>()
         var attempts = 0
         val component = Component(
             FakeDebugEnv(TestEnv()) { _, block ->
                 // the first connection breaks on its first packet
-                if (++attempts == 1) BrokenDebugSession().block() else session.block()
+                if (++attempts == 1) broken.block() else session.block()
             },
         )
 
@@ -242,6 +244,8 @@ class DebugSessionFailuresTest {
                 ),
                 session.packets.map { it.payload.withAnyId() },
             )
+            // it's the same snapshot, so the debugger must see the same id
+            assertEquals(broken.attempted.single().payload.snapshotId, session.packets.first().payload.snapshotId)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -298,7 +302,13 @@ private class BrokenDebugSession : DebugSession<Char, String, Any?> {
     override val messages: Flow<Char> = emptyFlow()
     override val states: Flow<String> = emptyFlow()
 
+    private val _attempted = mutableListOf<NotifyServer<Any?>>()
+    val attempted: List<NotifyServer<Any?>> = _attempted
+
     override suspend fun invoke(
         packet: NotifyServer<Any?>,
-    ): Unit = throw IllegalStateException("Connection closed")
+    ) {
+        _attempted += packet
+        throw IllegalStateException("Connection closed")
+    }
 }

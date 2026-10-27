@@ -57,23 +57,24 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     val policy = env.settings.retryPolicy
     var backoff = policy.initialDelay
     var failingFor = Duration.ZERO
-    var unsent: Snapshot<M, S, C>? = null
+    // a packet is built once per snapshot, so a resent snapshot keeps its id
+    var unsent: NotifyServer<J>? = null
 
     while (true) {
         try {
             env.settings.sessionFactory(env.settings) {
                 sessions.value = this
 
-                suspend fun deliver(snapshot: Snapshot<M, S, C>) {
-                    unsent = snapshot
-                    notifyServer(env, snapshot)
+                suspend fun deliver(packet: NotifyServer<J>) {
+                    unsent = packet
+                    invoke(packet)
                     unsent = null
                     backoff = policy.initialDelay
                     failingFor = Duration.ZERO
                 }
 
-                unsent?.let { snapshot -> deliver(snapshot) }
-                for (snapshot in outbox) deliver(snapshot)
+                unsent?.let { packet -> deliver(packet) }
+                for (snapshot in outbox) deliver(env.toPacket(snapshot))
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
@@ -95,11 +96,10 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     }
 }
 
-private suspend fun <M, S, C, J> DebugSession<M, S, J>.notifyServer(
-    env: DebugEnv<M, S, C, J>,
+private fun <M, S, C, J> DebugEnv<M, S, C, J>.toPacket(
     snapshot: Snapshot<M, S, C>,
-) = with(env.settings) {
-    invoke(NotifyServer(Uuid.random(), id, serializer.toServerMessage(snapshot)))
+) = with(settings) {
+    NotifyServer(Uuid.random(), id, serializer.toServerMessage(snapshot))
 }
 
 private fun <M, S, C, J> JsonSerializer<J>.toServerMessage(
