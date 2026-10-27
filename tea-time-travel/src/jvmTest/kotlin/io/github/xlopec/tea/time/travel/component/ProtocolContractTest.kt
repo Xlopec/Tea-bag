@@ -37,7 +37,11 @@ import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
 import io.github.xlopec.tea.time.travel.misc.TestDebugSession
 import io.github.xlopec.tea.time.travel.misc.TestSerializer
 import io.github.xlopec.tea.time.travel.misc.TestSettings
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.take
@@ -73,6 +77,21 @@ class ProtocolContractTest {
         assertEquals(2, session.packets.size)
         assertEquals(encodedFixture("attached.json"), session.packets[0].toWireJson())
         assertEquals(encodedFixture("snapshot.json"), session.packets[1].toWireJson())
+    }
+
+    @Test
+    fun `cursor moved packet has the agreed wire format`() {
+        val packet = NotifyServer(Uuid.random(), TestComponentId, NotifyCursorMoved(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000c"))))
+
+        assertEquals(fixture("cursor-moved.json"), JsonParser.parseString(TestSerializer.toJson(packet)).asJsonObject.apply { remove("messageId") })
+    }
+
+    @Test
+    fun `client decodes jump to packet in the agreed wire format`() {
+        val packet = decodeNotifyClient("jump-to.json")
+
+        assertEquals(TestComponentId, packet.component)
+        assertEquals(JumpTo(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a"))), packet.message)
     }
 
     @Test

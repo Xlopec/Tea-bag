@@ -64,3 +64,12 @@ public data class NotifyComponentAttached<out J>(
     val state: J,
     val commands: Set<J>,
 ) : ServerMessage<J>
+
+/**
+ * Notifies that a component moved its history cursor to the snapshot [id], e.g. after a [JumpTo]
+ *
+ * @param id identifier of the snapshot the cursor points at
+ */
+public data class NotifyCursorMoved(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>

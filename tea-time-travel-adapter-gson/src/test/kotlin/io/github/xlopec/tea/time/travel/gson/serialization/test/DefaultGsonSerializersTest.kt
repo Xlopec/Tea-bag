@@ -38,9 +38,11 @@ import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
 import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
@@ -110,6 +112,20 @@ internal class DefaultGsonSerializersTest {
 
         assertEquals(message, fromJson)
         // fromJson shouldBe message
+    }
+
+    @Test
+    fun `test NotifyCursorMoved gets serialized correctly`() {
+        val message = NotifyCursorMoved(SnapshotId(Uuid.random()))
+
+        assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), ServerMessage::class.java))
+    }
+
+    @Test
+    fun `test JumpTo gets serialized correctly`() {
+        val message = NotifyClient(JumpTo(SnapshotId(Uuid.random())))
+
+        assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), NotifyClient::class.java))
     }
 
     @Test

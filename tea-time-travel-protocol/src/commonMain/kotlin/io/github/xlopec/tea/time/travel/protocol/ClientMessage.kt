@@ -52,3 +52,13 @@ public data class ApplyMessage<out J>(
 public data class ApplyState<J>(
     val state: J,
 ) : ClientMessage<J>
+
+/**
+ * Tells a client to move its history cursor to the snapshot [id]. The client then emits that snapshot's state and
+ * nothing else, effects aren't run again
+ *
+ * @param id identifier of the snapshot to jump to
+ */
+public data class JumpTo(
+    val id: SnapshotId,
+) : ClientMessage<Nothing>

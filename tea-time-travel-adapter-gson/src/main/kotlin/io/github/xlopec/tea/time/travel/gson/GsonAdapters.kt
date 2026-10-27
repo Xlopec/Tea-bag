@@ -37,8 +37,10 @@ import com.google.gson.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
 import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
+import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import java.lang.reflect.Type
 import kotlin.uuid.Uuid
@@ -86,6 +88,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
         val tree: JsonObject = when (src) {
             is GsonNotifyComponentSnapshot -> src.toJsonElement()
             is GsonNotifyComponentAttached -> src.toJsonElement()
+            is NotifyCursorMoved -> JsonObject { addProperty("id", src.id.value.toString()) }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -102,6 +105,7 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
         when (obj["@type"].asString) {
             NotifyComponentSnapshot::class.java.name -> json.asNotifyComponentSnapshot()
             NotifyComponentAttached::class.java.name -> json.asNotifyComponentAttached()
+            NotifyCursorMoved::class.java.name -> NotifyCursorMoved(json.asSnapshotId())
 
             else -> error("unknown server message type, json\n\n$json\n")
         }
@@ -139,8 +143,6 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             asJsonObject["state"],
             asJsonObject["commands"].asJsonArray.toJsonElementSet(),
         )
-
-    private fun JsonElement.asSnapshotId() = SnapshotId(Uuid.parse(asJsonObject["id"].asString))
 }
 
 internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
@@ -155,6 +157,7 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
         val tree: JsonObject = when (src) {
             is GsonApplyMessage -> src.toJsonElement()
             is GsonApplyState -> src.toJsonElement()
+            is JumpTo -> JsonObject { addProperty("id", src.id.value.toString()) }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -171,6 +174,7 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
         when (obj["@type"].asString) {
             ApplyMessage::class.java.name -> json.asApplyMessage()
             ApplyState::class.java.name -> json.asApplyState()
+            JumpTo::class.java.name -> JumpTo(json.asSnapshotId())
             else -> error("unknown server message type, json\n\n$json\n")
         }
     }
@@ -188,6 +192,8 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
 
     private fun JsonElement.asApplyState() = ApplyState(asJsonObject["state"])
 }
+
+private fun JsonElement.asSnapshotId() = SnapshotId(Uuid.parse(asJsonObject["id"].asString))
 
 private inline fun JsonObject(
     builder: JsonObject.() -> Unit,
