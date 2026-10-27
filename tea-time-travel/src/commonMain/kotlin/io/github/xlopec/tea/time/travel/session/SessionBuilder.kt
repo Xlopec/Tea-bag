@@ -31,6 +31,7 @@ import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.http.*
 import io.ktor.http.HttpMethod.Companion.Get
+import io.ktor.websocket.CloseReason
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
@@ -83,10 +84,23 @@ internal suspend fun <M, S, J> DefaultClientWebSocketSession.untilClosed(
         work.onAwait { }
         closeReason.onAwait { reason ->
             work.cancel()
-            error("The time travel debugger closed the connection, $reason")
+            throw reason.toFailure()
         }
     }
 }
+
+// the debugger rejects a client talking another protocol version by closing the connection this way
+internal fun CloseReason?.toFailure(): Exception =
+    if (this?.knownReason == CloseReason.Codes.VIOLATED_POLICY) {
+        IncompatibleDebuggerException(message)
+    } else {
+        IllegalStateException("The time travel debugger closed the connection, $this")
+    }
+
+// retrying can't fix it, only updating the library or the plugin can
+internal class IncompatibleDebuggerException(
+    message: String,
+) : IllegalStateException(message)
 
 @PublishedApi
 internal val HttpClient: HttpClient by lazy { HttpClient { install(WebSockets) } }

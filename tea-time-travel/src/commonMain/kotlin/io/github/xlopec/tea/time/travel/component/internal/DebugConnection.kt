@@ -38,6 +38,7 @@ import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import io.github.xlopec.tea.time.travel.session.DebugSession
+import io.github.xlopec.tea.time.travel.session.IncompatibleDebuggerException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -103,6 +104,15 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
             currentCoroutineContext().ensureActive()
+
+            if (expectedFailure is IncompatibleDebuggerException) {
+                throw IllegalStateException(
+                    "The time travel debugger at ${env.settings.url} doesn't talk protocol version $ProtocolVersion, " +
+                        "update the tea-time-travel library or the plugin so they match",
+                    expectedFailure,
+                )
+            }
+
             lastFailure = expectedFailure
         } finally {
             sessions.value = null

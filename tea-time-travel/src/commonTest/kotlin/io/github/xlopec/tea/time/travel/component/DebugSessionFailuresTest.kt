@@ -45,6 +45,7 @@ import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import io.github.xlopec.tea.time.travel.session.DebugSession
+import io.github.xlopec.tea.time.travel.session.IncompatibleDebuggerException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -203,6 +204,26 @@ class DebugSessionFailuresTest {
             assertContains(failure.message.orEmpty(), "http://localhost")
         } finally {
             // otherwise retrying forever keeps the test scheduler busy
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `component fails at once when debugger rejects its protocol version`() = runTest {
+        val scope = FailureRecordingScope(this)
+        val component = Component(
+            FakeDebugEnv(TestEnv(scope)) { _, _ -> throw IncompatibleDebuggerException("Incompatible protocol version") },
+        )
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            // retrying can't help, so there's no waiting for the retry policy's timeout
+            delay(1.seconds)
+
+            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
+            assertContains(failure.message.orEmpty(), "protocol version")
+            assertContains(failure.message.orEmpty(), "http://localhost")
+        } finally {
             scope.cancel()
         }
     }
