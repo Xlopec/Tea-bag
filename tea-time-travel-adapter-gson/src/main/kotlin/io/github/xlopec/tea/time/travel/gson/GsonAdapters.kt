@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "DEPRECATION")
 
 package io.github.xlopec.tea.time.travel.gson
 

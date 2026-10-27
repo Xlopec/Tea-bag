@@ -56,6 +56,7 @@ public fun DebuggableAppComponent(
         jsonSerializer = AppGsonSerializer(),
     )
 
+@Suppress("DEPRECATION")
 private fun AppGsonSerializer(): JsonSerializer<JsonElement> = GsonSerializer {
     registerTypeAdapter(PersistentList::class.java, PersistentListSerializer)
     registerTypeAdapter(LocalDateTime::class.java, LocalDateTimeSerializer)

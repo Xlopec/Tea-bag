@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "DEPRECATION")
 
 package io.github.xlopec.tea.time.travel.gson
 
@@ -38,6 +38,7 @@ import kotlin.reflect.KClass
  * @param config [GsonBuilder] configuration block
  * @return a configured [JsonSerializer] instance
  */
+@Deprecated(GsonDeprecation)
 public fun GsonSerializer(
     config: GsonBuilder.() -> Unit = {},
 ): JsonSerializer<JsonElement> = GsonSerializer(Gson(config))

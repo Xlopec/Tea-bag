@@ -22,6 +22,8 @@
  * SOFTWARE.
  */
 
+@file:Suppress("DEPRECATION")
+
 package io.github.xlopec.tea.time.travel.gson.serialization.test
 
 import io.github.xlopec.tea.time.travel.gson.Gson

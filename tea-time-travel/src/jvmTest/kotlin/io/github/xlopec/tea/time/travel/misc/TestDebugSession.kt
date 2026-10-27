@@ -25,16 +25,16 @@
 package io.github.xlopec.tea.time.travel.misc
 
 import com.google.gson.JsonElement
-import io.github.xlopec.tea.time.travel.gson.GsonNotifyServer
+import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 
 internal class TestDebugSession<M, S> : DebugSession<M, S, JsonElement> {
 
-    private val _packets = mutableListOf<GsonNotifyServer>()
+    private val _packets = mutableListOf<NotifyServer<JsonElement>>()
 
-    val packets: List<GsonNotifyServer> = _packets
+    val packets: List<NotifyServer<JsonElement>> = _packets
 
-    override suspend fun invoke(packet: GsonNotifyServer) {
+    override suspend fun invoke(packet: NotifyServer<JsonElement>) {
         _packets += packet
     }
 }

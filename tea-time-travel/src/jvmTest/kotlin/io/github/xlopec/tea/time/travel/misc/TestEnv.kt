@@ -39,11 +39,12 @@ import io.ktor.http.*
 
 val TestComponentId = ComponentId("test")
 
+@Suppress("DEPRECATION")
 val TestSerializer = GsonSerializer()
 
 fun <M, S> TestSettings(
     componentId: ComponentId = TestComponentId,
-    converter: JsonSerializer<JsonElement> = GsonSerializer(),
+    converter: JsonSerializer<JsonElement> = TestSerializer,
     url: Url = Localhost,
     sessionFactory: SessionFactory<M, S, JsonElement> = { _, block ->
         TestDebugSession<M, S>().apply { block() }

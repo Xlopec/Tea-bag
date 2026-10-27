@@ -37,29 +37,37 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import kotlin.uuid.Uuid
 
+internal const val GsonDeprecation: String =
+    "Gson support is going away, an adapter based on kotlinx.serialization will replace it"
+
 /**
  * Type alias a for Gson specific [ClientMessage]
  */
+@Deprecated(GsonDeprecation)
 public typealias GsonClientMessage = ClientMessage<JsonElement>
 
 /**
  * Type alias a for Gson specific [ServerMessage]
  */
+@Deprecated(GsonDeprecation)
 public typealias GsonServerMessage = ServerMessage<JsonElement>
 
 /**
  * Type alias a for Gson specific [NotifyComponentSnapshot]
  */
+@Deprecated(GsonDeprecation)
 public typealias GsonNotifyComponentSnapshot = NotifyComponentSnapshot<JsonElement>
 
 /**
  * Type alias a for Gson specific [NotifyServer]
  */
+@Deprecated(GsonDeprecation)
 public typealias GsonNotifyServer = NotifyServer<JsonElement>
 
 /**
  * Type alias a for Gson specific [NotifyComponentAttached]
  */
+@Deprecated(GsonDeprecation)
 public typealias GsonNotifyComponentAttached = NotifyComponentAttached<JsonElement>
 
 /**
@@ -74,6 +82,7 @@ public typealias GsonNotifyComponentAttached = NotifyComponentAttached<JsonEleme
  * @param config configuration block
  * @return configured [Gson] instance
  */
+@Deprecated(GsonDeprecation)
 public fun Gson(
     config: GsonBuilder.() -> Unit = {},
 ): Gson =

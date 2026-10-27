@@ -61,6 +61,7 @@ import kotlin.uuid.Uuid
 @RunWith(JUnit4::class)
 internal class AppStateSerializationTest {
 
+    @Suppress("DEPRECATION")
     private val gsonSerializer = Gson {
         setPrettyPrinting()
         registerTypeHierarchyAdapter(PersistentList::class.java, PersistentListSerializer)
