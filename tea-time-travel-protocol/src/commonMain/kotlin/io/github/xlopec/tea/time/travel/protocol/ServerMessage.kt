@@ -73,3 +73,21 @@ public data class NotifyComponentAttached<out J>(
 public data class NotifyCursorMoved(
     val id: SnapshotId,
 ) : ServerMessage<Nothing>
+
+/**
+ * Notifies that a component stopped previewing and shows its live timeline again
+ *
+ * @param id identifier of the latest snapshot of the live timeline
+ */
+public data class NotifyResumed(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
+ * Notifies that a component continues from the snapshot [id] and dropped the snapshots after it
+ *
+ * @param id identifier of the snapshot the component continues from
+ */
+public data class NotifyRestarted(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>

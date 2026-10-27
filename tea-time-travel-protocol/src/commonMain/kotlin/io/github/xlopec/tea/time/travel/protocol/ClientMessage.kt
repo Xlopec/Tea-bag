@@ -62,3 +62,21 @@ public data class ApplyState<J>(
 public data class JumpTo(
     val id: SnapshotId,
 ) : ClientMessage<Nothing>
+
+/**
+ * Tells a client to stop previewing a past snapshot and show its live timeline again
+ */
+public data object Resume : ClientMessage<Nothing>
+
+/**
+ * Tells a client to continue from the snapshot [id]. Snapshots after it are dropped and the effects of the dropped
+ * timeline are cancelled
+ *
+ * @param id identifier of the snapshot to continue from
+ * @param rerunCommands whether the commands of that snapshot are executed again. Effects then run for real, e.g. a
+ * request is sent again, so it's off unless asked for
+ */
+public data class RestartFrom(
+    val id: SnapshotId,
+    val rerunCommands: Boolean,
+) : ClientMessage<Nothing>

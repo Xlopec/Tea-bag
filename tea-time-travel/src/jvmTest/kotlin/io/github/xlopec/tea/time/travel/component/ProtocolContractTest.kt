@@ -40,7 +40,11 @@ import io.github.xlopec.tea.time.travel.misc.TestSettings
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect
@@ -84,6 +88,24 @@ class ProtocolContractTest {
         val packet = NotifyServer(Uuid.random(), TestComponentId, NotifyCursorMoved(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000c"))))
 
         assertEquals(fixture("cursor-moved.json"), JsonParser.parseString(TestSerializer.toJson(packet)).asJsonObject.apply { remove("messageId") })
+    }
+
+    @Test
+    fun `resumed and restarted packets have the agreed wire format`() {
+        val resumed = NotifyServer(Uuid.random(), TestComponentId, NotifyResumed(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000d"))))
+        val restarted = NotifyServer(Uuid.random(), TestComponentId, NotifyRestarted(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000e"))))
+
+        assertEquals(fixture("resumed.json"), JsonParser.parseString(TestSerializer.toJson(resumed)).asJsonObject.apply { remove("messageId") })
+        assertEquals(fixture("restarted.json"), JsonParser.parseString(TestSerializer.toJson(restarted)).asJsonObject.apply { remove("messageId") })
+    }
+
+    @Test
+    fun `client decodes resume and restart from packets in the agreed wire format`() {
+        assertEquals(Resume, decodeNotifyClient("resume.json").message)
+        assertEquals(
+            RestartFrom(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a")), rerunCommands = true),
+            decodeNotifyClient("restart-from.json").message,
+        )
     }
 
     @Test

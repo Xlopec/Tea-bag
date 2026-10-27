@@ -34,6 +34,8 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
@@ -54,6 +56,8 @@ fun ServerMessage<Any?>.withAnyId(): ServerMessage<Any?> = when (this) {
     is NotifyComponentAttached -> copy(id = AnySnapshotId)
     is NotifyComponentSnapshot -> copy(id = AnySnapshotId)
     is NotifyCursorMoved -> copy(id = AnySnapshotId)
+    is NotifyResumed -> copy(id = AnySnapshotId)
+    is NotifyRestarted -> copy(id = AnySnapshotId)
 }
 
 val ServerMessage<*>.snapshotId: SnapshotId
@@ -61,6 +65,8 @@ val ServerMessage<*>.snapshotId: SnapshotId
         is NotifyComponentAttached -> id
         is NotifyComponentSnapshot -> id
         is NotifyCursorMoved -> id
+        is NotifyResumed -> id
+        is NotifyRestarted -> id
     }
 
 // values are their own json trees, so tests can run on every target without a json library

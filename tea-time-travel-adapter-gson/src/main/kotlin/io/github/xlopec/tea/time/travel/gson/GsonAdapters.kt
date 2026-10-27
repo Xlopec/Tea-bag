@@ -41,6 +41,10 @@ import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import java.lang.reflect.Type
 import kotlin.uuid.Uuid
@@ -89,6 +93,8 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             is GsonNotifyComponentSnapshot -> src.toJsonElement()
             is GsonNotifyComponentAttached -> src.toJsonElement()
             is NotifyCursorMoved -> JsonObject { addProperty("id", src.id.value.toString()) }
+            is NotifyResumed -> JsonObject { addProperty("id", src.id.value.toString()) }
+            is NotifyRestarted -> JsonObject { addProperty("id", src.id.value.toString()) }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -106,6 +112,8 @@ internal object ServerMessageAdapter : JsonSerializer<GsonServerMessage>,
             NotifyComponentSnapshot::class.java.name -> json.asNotifyComponentSnapshot()
             NotifyComponentAttached::class.java.name -> json.asNotifyComponentAttached()
             NotifyCursorMoved::class.java.name -> NotifyCursorMoved(json.asSnapshotId())
+            NotifyResumed::class.java.name -> NotifyResumed(json.asSnapshotId())
+            NotifyRestarted::class.java.name -> NotifyRestarted(json.asSnapshotId())
 
             else -> error("unknown server message type, json\n\n$json\n")
         }
@@ -158,6 +166,11 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
             is GsonApplyMessage -> src.toJsonElement()
             is GsonApplyState -> src.toJsonElement()
             is JumpTo -> JsonObject { addProperty("id", src.id.value.toString()) }
+            Resume -> JsonObject {}
+            is RestartFrom -> JsonObject {
+                addProperty("id", src.id.value.toString())
+                addProperty("rerunCommands", src.rerunCommands)
+            }
         }
 
         tree.addProperty("@type", src::class.java.name)
@@ -175,6 +188,8 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
             ApplyMessage::class.java.name -> json.asApplyMessage()
             ApplyState::class.java.name -> json.asApplyState()
             JumpTo::class.java.name -> JumpTo(json.asSnapshotId())
+            Resume::class.java.name -> Resume
+            RestartFrom::class.java.name -> RestartFrom(json.asSnapshotId(), json.asJsonObject["rerunCommands"].asBoolean)
             else -> error("unknown server message type, json\n\n$json\n")
         }
     }

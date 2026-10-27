@@ -43,8 +43,12 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
+import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
+import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import org.junit.Test
@@ -119,6 +123,20 @@ internal class DefaultGsonSerializersTest {
         val message = NotifyCursorMoved(SnapshotId(Uuid.random()))
 
         assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), ServerMessage::class.java))
+    }
+
+    @Test
+    fun `test NotifyResumed and NotifyRestarted get serialized correctly`() {
+        listOf(NotifyResumed(SnapshotId(Uuid.random())), NotifyRestarted(SnapshotId(Uuid.random()))).forEach { message ->
+            assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), ServerMessage::class.java))
+        }
+    }
+
+    @Test
+    fun `test Resume and RestartFrom get serialized correctly`() {
+        listOf(NotifyClient(Resume), NotifyClient(RestartFrom(SnapshotId(Uuid.random()), rerunCommands = true))).forEach { message ->
+            assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), NotifyClient::class.java))
+        }
     }
 
     @Test
