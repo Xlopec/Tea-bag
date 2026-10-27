@@ -43,6 +43,7 @@ import io.github.xlopec.tea.time.travel.component.internal.History
 import io.github.xlopec.tea.time.travel.component.internal.Output
 import io.github.xlopec.tea.time.travel.component.internal.ValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
+import io.github.xlopec.tea.time.travel.component.internal.asEncoders
 import io.github.xlopec.tea.time.travel.component.internal.asValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.liveFor
@@ -152,12 +153,44 @@ public fun <M, S, C> Component(
     sessionFactory: SessionFactory<JsonElement> = { settings, block -> HttpClient.session(settings, block) },
     shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
 ): Component<M, S, C> =
+    Component(id, initializer, resolver, updater, scope, url, serializers.asEncoders(), sessionFactory, shareOptions)
+
+/**
+ * Creates a new debuggable [component][Component] that shows the debugger its messages, states and commands encoded
+ * by [encoders].
+ *
+ * @param M message type
+ * @param S state type
+ * @param C command type
+ * @param id component identifier
+ * @param initializer initializer that provides initial values
+ * @param resolver resolver that resolves messages to commands and performs side effects
+ * @param updater updater that computes new states and commands to be executed
+ * @param scope scope in which the sharing coroutine is started
+ * @param url URL used to connect to the debug server
+ * @param encoders encoders of messages, states and commands
+ * @param sessionFactory a function that for given server settings creates a new connection
+ * to a debug server
+ * @param shareOptions sharing options, see [shareIn][kotlinx.coroutines.flow.shareIn] for more info
+ * @return new debuggable component
+ */
+public fun <M, S, C> Component(
+    id: ComponentId,
+    initializer: Initializer<S, C>,
+    resolver: Resolver<M, S, C>,
+    updater: Updater<M, S, C>,
+    scope: CoroutineScope,
+    url: Url = Localhost,
+    encoders: Encoders<M, S, C>,
+    sessionFactory: SessionFactory<JsonElement> = { settings, block -> HttpClient.session(settings, block) },
+    shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
+): Component<M, S, C> =
     Component(
         DebugEnv(
             Env(initializer, resolver, updater, scope, shareOptions),
             Settings(id, KotlinxPackets, url, sessionFactory),
         ),
-        serializers.asValueCodec(),
+        encoders.asValueCodec(),
     )
 
 /**
