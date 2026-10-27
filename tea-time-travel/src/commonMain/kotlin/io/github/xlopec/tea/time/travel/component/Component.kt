@@ -39,6 +39,7 @@ import io.github.xlopec.tea.core.attachMessageCollector
 import io.github.xlopec.tea.core.initial
 import io.github.xlopec.tea.core.nextSnapshot
 import io.github.xlopec.tea.time.travel.component.internal.History
+import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.toServerMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
@@ -54,13 +55,17 @@ import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
 import io.ktor.http.*
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -68,9 +73,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 
 /**
  * Creates a new debuggable [component][Component].
@@ -127,12 +135,26 @@ public fun <M, S, C, J> Component(
     // the debugger treats app input and messages from effects differently, so they come through separate channels
     val appInput = Channel<M>(RENDEZVOUS)
     val effectInput = Channel<M>(RENDEZVOUS)
+    // replacing the resolver bumps its generation, sharing keeps going until the new resolver subscribes
+    val resolverGeneration = MutableStateFlow(0)
+    val isReplacingResolver = MutableStateFlow(false)
     // the resolver follows the live timeline while the app follows what the debugger shows, so outputs are shared here
     // and the share options apply to what the app sees
-    val outputs = debugEnv.computeSnapshots(appInput, effectInput).shareIn(scope, SharingStarted.WhileSubscribed(), replay = 1)
+    val outputs = debugEnv.computeSnapshots(appInput, effectInput)
+        .shareIn(scope, WhileSubscribedOrPaused(isReplacingResolver), replay = 1)
     val shown = shareOptions(scope, outputs.mapNotNull { output -> output.shown })
+    val live = outputs.onSubscription { isReplacingResolver.value = false }.mapNotNull { output -> output.live }
 
-    context(effectInput::send, scope) { resolver(outputs.mapNotNull { output -> output.live }) }
+    // every generation of the resolver gets its own scope, so replacing it cancels the effects it launched.
+    // The scope is a supervisor, one failed effect doesn't take the others down
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        resolverGeneration.collectLatest {
+            val context = currentCoroutineContext()
+
+            context(effectInput::send, CoroutineScope(context + SupervisorJob(context.job))) { resolver(live) }
+            awaitCancellation()
+        }
+    }
 
     return { messages -> shown.attachMessageCollector(messages, appInput::send) }
 }
