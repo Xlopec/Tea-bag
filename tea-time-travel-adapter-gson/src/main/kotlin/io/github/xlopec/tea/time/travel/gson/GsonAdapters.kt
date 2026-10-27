@@ -34,8 +34,6 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import com.google.gson.JsonSerializationContext
 import com.google.gson.JsonSerializer
-import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
-import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
@@ -202,8 +200,6 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
     ): JsonElement {
 
         val tree: JsonObject = when (src) {
-            is GsonApplyMessage -> src.toJsonElement()
-            is GsonApplyState -> src.toJsonElement()
             is JumpTo -> JsonObject { addProperty("id", src.id.value.toString()) }
             Resume -> JsonObject {}
             is RestartFrom -> JsonObject {
@@ -225,8 +221,6 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
     ): GsonClientMessage = json.asJsonObject.let { obj ->
 
         when (obj["@type"].asString) {
-            ApplyMessage::class.java.name -> json.asApplyMessage()
-            ApplyState::class.java.name -> json.asApplyState()
             JumpTo::class.java.name -> JumpTo(json.asSnapshotId())
             Resume::class.java.name -> Resume
             RestartFrom::class.java.name -> RestartFrom(json.asSnapshotId(), json.asJsonObject["rerunCommands"].asBoolean)
@@ -234,19 +228,6 @@ internal object ClientMessageAdapter : JsonSerializer<GsonClientMessage>,
             else -> error("unknown server message type, json\n\n$json\n")
         }
     }
-
-    private fun GsonApplyMessage.toJsonElement() = JsonObject {
-        add("message", message)
-    }
-
-    private fun GsonApplyState.toJsonElement() = JsonObject {
-        add("state", state)
-    }
-
-    private fun JsonElement.asApplyMessage() =
-        ApplyMessage(asJsonObject["message"])
-
-    private fun JsonElement.asApplyState() = ApplyState(asJsonObject["state"])
 }
 
 private fun JsonElement.asSnapshotId() = SnapshotId(Uuid.parse(asJsonObject["id"].asString))

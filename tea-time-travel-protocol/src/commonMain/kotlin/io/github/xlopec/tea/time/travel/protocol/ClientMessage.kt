@@ -32,28 +32,6 @@ package io.github.xlopec.tea.time.travel.protocol
 public sealed interface ClientMessage<out J>
 
 /**
- * Represents commands that tells client to apply debug [message] as if it was just
- * a regular message
- *
- * @param message message to consume
- * @param J implementation specific json type
- */
-public data class ApplyMessage<out J>(
-    val message: J,
-) : ClientMessage<J>
-
-/**
- * Represents commands that tells client to apply debug [state] as if it was just
- * a regular state
- *
- * @param state new application state
- * @param J implementation specific json type
- */
-public data class ApplyState<J>(
-    val state: J,
-) : ClientMessage<J>
-
-/**
  * Tells a client to move its history cursor to the snapshot [id]. The client then emits that snapshot's state and
  * nothing else, effects aren't run again
  *

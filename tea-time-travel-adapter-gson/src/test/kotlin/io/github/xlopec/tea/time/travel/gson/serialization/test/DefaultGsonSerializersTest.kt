@@ -34,9 +34,6 @@ import io.github.xlopec.tea.time.travel.gson.serialization.data.Name
 import io.github.xlopec.tea.time.travel.gson.serialization.data.Photo
 import io.github.xlopec.tea.time.travel.gson.serialization.data.Singleton
 import io.github.xlopec.tea.time.travel.gson.serialization.data.User
-import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
-import io.github.xlopec.tea.time.travel.protocol.ApplyState
-import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
@@ -47,6 +44,7 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
+import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
@@ -140,53 +138,17 @@ internal class DefaultGsonSerializersTest {
     }
 
     @Test
-    fun `test JumpTo gets serialized correctly`() {
-        val message = NotifyClient(JumpTo(SnapshotId(Uuid.random())))
+    fun `test ReplayMessage gets serialized correctly`() {
+        val message = NotifyClient(ReplayMessage(SnapshotId(Uuid.random())))
 
         assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), NotifyClient::class.java))
     }
 
     @Test
-    fun `test ApplyMessage gets serialized properly`() {
-        with(gsonSerializer) {
+    fun `test JumpTo gets serialized correctly`() {
+        val message = NotifyClient(JumpTo(SnapshotId(Uuid.random())))
 
-            val applyMessage =
-                NotifyClient(
-                    ApplyMessage(toJsonTree(testUser)),
-                )
-
-            val json = gsonSerializer.toJson(applyMessage)
-            val fromJson = gsonSerializer.fromJson(json, NotifyClient::class.java)
-
-            assertEquals(applyMessage, fromJson)
-            // fromJson shouldBe applyMessage
-        }
-    }
-
-    @Test
-    fun `test ApplyMessage with NullableListWrapper gets serialized properly`() {
-        with(gsonSerializer) {
-
-            val applyMessage = ApplyMessage(
-                toJsonTree(
-                    NullableListWrapper(
-                        listOf(
-                            Photo("https://www.google.com"),
-                            null,
-                            Photo("https://www.google.com1"),
-                            Photo("https://www.google.com2"),
-                            null,
-                        ),
-                    ),
-                ),
-            )
-
-            val json = toJson(applyMessage)
-            val fromJson = fromJson(json, ClientMessage::class.java)
-
-            assertEquals(applyMessage, fromJson)
-            // fromJson shouldBe applyMessage
-        }
+        assertEquals(message, gsonSerializer.fromJson(gsonSerializer.toJson(message), NotifyClient::class.java))
     }
 
     @Test
@@ -218,20 +180,6 @@ internal class DefaultGsonSerializersTest {
 
         assertNull(fromJson)
         // fromJson shouldBe null
-    }
-
-    @Test
-    fun `test ApplyState gets serialized properly`() {
-        with(gsonSerializer) {
-
-            val applyMessage = ApplyState(toJsonTree(testUser))
-
-            val json = toJson(applyMessage)
-            val fromJson = fromJson(json, ClientMessage::class.java)
-
-            assertEquals(applyMessage, fromJson)
-            // fromJson shouldBe applyMessage
-        }
     }
 
     @Test

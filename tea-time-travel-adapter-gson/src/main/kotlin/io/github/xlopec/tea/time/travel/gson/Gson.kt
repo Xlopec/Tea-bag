@@ -29,8 +29,6 @@ package io.github.xlopec.tea.time.travel.gson
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
-import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
-import io.github.xlopec.tea.time.travel.protocol.ApplyState
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
@@ -43,16 +41,6 @@ import kotlin.uuid.Uuid
  * Type alias a for Gson specific [ClientMessage]
  */
 public typealias GsonClientMessage = ClientMessage<JsonElement>
-
-/**
- * Type alias a for Gson specific [ApplyMessage]
- */
-public typealias GsonApplyMessage = ApplyMessage<JsonElement>
-
-/**
- * Type alias a for Gson specific [ApplyState]
- */
-public typealias GsonApplyState = ApplyState<JsonElement>
 
 /**
  * Type alias a for Gson specific [ServerMessage]

@@ -30,8 +30,6 @@ import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.core.invoke
-import io.github.xlopec.tea.time.travel.gson.GsonApplyMessage
-import io.github.xlopec.tea.time.travel.gson.GsonApplyState
 import io.github.xlopec.tea.time.travel.misc.TestComponentId
 import io.github.xlopec.tea.time.travel.misc.TestDebugEnv
 import io.github.xlopec.tea.time.travel.misc.TestDebugSession
@@ -150,28 +148,6 @@ class ProtocolContractTest {
 
         assertEquals(TestComponentId, packet.component)
         assertEquals(JumpTo(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a"))), packet.message)
-    }
-
-    @Test
-    fun `client decodes apply message packet in the agreed wire format`() {
-        val packet = decodeNotifyClient("apply-message.json")
-
-        assertEquals(TestComponentId, packet.component)
-        assertEquals(
-            Add(amount = 3),
-            TestSerializer.fromJsonTree((packet.message as GsonApplyMessage).message, ContractMessage::class),
-        )
-    }
-
-    @Test
-    fun `client decodes apply state packet in the agreed wire format`() {
-        val packet = decodeNotifyClient("apply-state.json")
-
-        assertEquals(TestComponentId, packet.component)
-        assertEquals(
-            ContractState(counter = 5, last = Reset),
-            TestSerializer.fromJsonTree((packet.message as GsonApplyState).state, ContractState::class),
-        )
     }
 }
 
