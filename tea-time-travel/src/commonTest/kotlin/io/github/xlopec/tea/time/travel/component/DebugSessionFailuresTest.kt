@@ -34,10 +34,14 @@ import io.github.xlopec.tea.core.Snapshot
 import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.core.noCommand
 import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
+import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
+import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
@@ -49,6 +53,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 // The debugger is a side channel, problems with it must never affect the app
 class DebugSessionFailuresTest {
@@ -73,6 +78,35 @@ class DebugSessionFailuresTest {
             assertExpectedSnapshots()
         }
         assertTrue(backgroundScope.isActive)
+    }
+
+    @Test
+    fun `component reconnects to debugger and delivers pending snapshots in order`() = runTest {
+        val session = RecordingDebugSession<Char, String>()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                if (++attempts < 3) error("Debug server isn't running yet")
+                session.block()
+            },
+        )
+
+        component('a', 'b').test {
+            repeat(3) { awaitItem() }
+            // virtual time, lets the background connection go through its backoff
+            delay(1.minutes)
+
+            assertEquals(3, attempts)
+            assertEquals(
+                listOf(
+                    NotifyComponentAttached(state = "", commands = emptySet()),
+                    NotifyComponentSnapshot(message = 'a', oldState = "", newState = "a", commands = emptySet()),
+                    NotifyComponentSnapshot(message = 'b', oldState = "a", newState = "b", commands = emptySet()),
+                ),
+                session.packets.map { it.payload },
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
