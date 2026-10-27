@@ -41,6 +41,7 @@ import io.github.xlopec.tea.time.travel.component.internal.DebugTimeline
 import io.github.xlopec.tea.time.travel.component.internal.EffectMessage
 import io.github.xlopec.tea.time.travel.component.internal.History
 import io.github.xlopec.tea.time.travel.component.internal.Output
+import io.github.xlopec.tea.time.travel.component.internal.ValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.WhileSubscribedOrPaused
 import io.github.xlopec.tea.time.travel.component.internal.asValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
@@ -50,6 +51,7 @@ import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.HttpClient
+import io.github.xlopec.tea.time.travel.session.KotlinxPackets
 import io.github.xlopec.tea.time.travel.session.Localhost
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
@@ -79,6 +81,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Creates a new debuggable [component][Component].
@@ -99,6 +102,7 @@ import kotlinx.coroutines.launch
  * @param shareOptions sharing options, see [shareIn][kotlinx.coroutines.flow.shareIn] for more info
  * @return new debuggable component
  */
+@Deprecated("Gson support is going away, use the overload taking serializers")
 public fun <M, S, C, J> Component(
     id: ComponentId,
     initializer: Initializer<S, C>,
@@ -119,6 +123,44 @@ public fun <M, S, C, J> Component(
     )
 
 /**
+ * Creates a new debuggable [component][Component] that shows the debugger its messages, states and commands encoded with
+ * kotlinx.serialization.
+ *
+ * @param M message type
+ * @param S state type
+ * @param C command type
+ * @param id component identifier
+ * @param initializer initializer that provides initial values
+ * @param resolver resolver that resolves messages to commands and performs side effects
+ * @param updater updater that computes new states and commands to be executed
+ * @param scope scope in which the sharing coroutine is started
+ * @param url URL used to connect to the debug server
+ * @param serializers serializers of messages, states and commands
+ * @param sessionFactory a function that for given server settings creates a new connection
+ * to a debug server
+ * @param shareOptions sharing options, see [shareIn][kotlinx.coroutines.flow.shareIn] for more info
+ * @return new debuggable component
+ */
+public fun <M, S, C> Component(
+    id: ComponentId,
+    initializer: Initializer<S, C>,
+    resolver: Resolver<M, S, C>,
+    updater: Updater<M, S, C>,
+    scope: CoroutineScope,
+    url: Url = Localhost,
+    serializers: Serializers<M, S, C>,
+    sessionFactory: SessionFactory<JsonElement> = { settings, block -> HttpClient.session(settings, block) },
+    shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
+): Component<M, S, C> =
+    Component(
+        DebugEnv(
+            Env(initializer, resolver, updater, scope, shareOptions),
+            Settings(id, KotlinxPackets, url, sessionFactory),
+        ),
+        serializers.asValueCodec(),
+    )
+
+/**
  * Creates a new component using the preconfigured debug environment.
  *
  * @param M message type
@@ -130,6 +172,11 @@ public fun <M, S, C, J> Component(
  */
 public fun <M, S, C, J> Component(
     debugEnv: DebugEnv<M, S, C, J>,
+): Component<M, S, C> = Component(debugEnv, debugEnv.settings.serializer.asValueCodec())
+
+internal fun <M, S, C, J> Component(
+    debugEnv: DebugEnv<M, S, C, J>,
+    values: ValueCodec<M, S, C, J>,
 ): Component<M, S, C> = with(debugEnv.env) {
 
     // the debugger treats app input and messages from effects differently, so they come through separate channels
@@ -141,7 +188,7 @@ public fun <M, S, C, J> Component(
     val isReplacingResolver = MutableStateFlow(false)
     // the resolver follows the live timeline while the app follows what the debugger shows, so outputs are shared here
     // and the share options apply to what the app sees
-    val outputs = debugEnv.computeSnapshots(appInput, effectInput) { generation ->
+    val outputs = debugEnv.computeSnapshots(values, appInput, effectInput) { generation ->
         isReplacingResolver.value = true
         resolverGeneration.value = generation
     }.shareIn(scope, WhileSubscribedOrPaused(isReplacingResolver), replay = 1)
@@ -164,6 +211,7 @@ public fun <M, S, C, J> Component(
 }
 
 private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
+    values: ValueCodec<M, S, C, J>,
     appInput: Channel<M>,
     effectInput: Channel<EffectMessage<M>>,
     replaceResolver: (generation: Int) -> Unit,
@@ -174,7 +222,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         // ponytail: fixed capacity, the same as the plugin keeps by default; make it a setting when someone needs more
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<J>?>(null)
-        val timeline = DebugTimeline(env, settings.serializer.asValueCodec(), history, outbox, channel, replaceResolver)
+        val timeline = DebugTimeline(env, values, history, outbox, channel, replaceResolver)
         // the connection asks for the whole history when it connects again
         val syncs = Channel<CompletableDeferred<ServerMessage<J>>>()
 

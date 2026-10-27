@@ -26,6 +26,7 @@ package io.github.xlopec.tea.time.travel.session
 
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
+import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
@@ -41,6 +42,7 @@ import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
+import kotlin.reflect.KClass
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -141,3 +143,23 @@ private fun JsonObject.snapshotId() = SnapshotId(Uuid.parse(string("id")))
 private fun JsonObject.string(
     key: String,
 ) = getValue(key).jsonPrimitive.content
+
+// sessions take the packet format from Settings.serializer, so kotlinx.serialization based components pass this one
+// ponytail: a bridge until JsonSerializer and the Gson adapter go away
+internal object KotlinxPackets : JsonSerializer<JsonElement> {
+
+    override fun <T> toJsonTree(
+        any: T,
+    ): JsonElement = error("Values are encoded with Serializers")
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> toJson(
+        any: T,
+    ): String = PacketCodec.encode(any as NotifyServer<JsonElement>)
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : Any> fromJson(
+        json: String,
+        cl: KClass<T>,
+    ): T = PacketCodec.decode(json) as T
+}

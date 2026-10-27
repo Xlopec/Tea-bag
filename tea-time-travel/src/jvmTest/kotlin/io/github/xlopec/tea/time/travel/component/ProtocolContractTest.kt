@@ -57,6 +57,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
+import kotlinx.serialization.Serializable
 
 // The plugin decodes exactly this format, see the same fixtures in the plugin's tests
 class ProtocolContractTest {
@@ -159,6 +160,7 @@ class ProtocolContractTest {
     }
 }
 
+@Serializable
 internal data class ContractState(
     val counter: Int = 0,
     val tags: List<String> = listOf("a", "b"),
@@ -169,20 +171,26 @@ internal data class ContractState(
     val last: ContractMessage = Reset,
 )
 
+@Serializable
 internal data class Nested(
     val value: String,
 )
 
-internal enum class Mode { On }
+@Serializable
+internal enum class Mode { On, }
 
+@Serializable
 internal sealed interface ContractMessage
 
+@Serializable
 internal data object Reset : ContractMessage
 
+@Serializable
 internal data class Add(
     val amount: Int,
 ) : ContractMessage
 
+@Serializable
 internal data class ContractCommand(
     val name: String,
 )
