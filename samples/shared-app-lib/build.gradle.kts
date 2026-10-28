@@ -165,6 +165,8 @@ sqldelight {
 
 dependencies {
     add("kspAndroid", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosArm64", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosSimulatorArm64", projects.teaTimeTravelEncodersProcessor)
 }
 
 ksp {
