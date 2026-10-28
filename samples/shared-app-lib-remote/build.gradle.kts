@@ -45,12 +45,10 @@ android {
 
     dependencies {
         api(projects.teaTimeTravel)
-        api(projects.teaTimeTravelAdapterGson)
         api(projects.samples.sharedAppLib)
         implementation(libs.compose.activity)
         implementation(libs.compose.material)
         implementation(libs.ktor.http)
-        implementation(libs.gson)
         testImplementation(libs.kotlin.test)
         testImplementation(libs.junit)
         coreLibraryDesugaring(libs.desugar.jdk)
