@@ -41,6 +41,7 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSTypeAlias
 import com.google.devtools.ksp.symbol.KSTypeParameter
 import com.google.devtools.ksp.symbol.Modifier
 import com.google.devtools.ksp.symbol.Origin
@@ -84,7 +85,7 @@ private class EncodersProcessor(
             .filter(KSClassDeclaration::isEncodable)
             .toList()
 
-        writeModuleEncoders(moduleEncoders, classes)
+        writeModuleEncoders(moduleEncoders, classes + libraryValueClasses(classes))
         resolver.getSymbolsWithAnnotation(GenerateEncoders).filterIsInstance<KSClassDeclaration>()
             .forEach { entryPoint -> writeEntryPoint(entryPoint, moduleEncoders, dependencyEncoders(resolver)) }
 
@@ -173,6 +174,52 @@ private const val Json = "kotlinx.serialization.json"
 
 // a plain function type, so modules declaring encoders needn't depend on tea-time-travel
 private const val EncoderType = "(Any, (Any?) -> $Json.JsonElement) -> $Json.JsonElement"
+
+// libraries rarely run the processor, so value classes of theirs the module's classes hold are encoded here too.
+// Other library classes, e.g. dates or urls, read better as their string representation
+private fun libraryValueClasses(
+    classes: List<KSClassDeclaration>,
+): List<KSClassDeclaration> {
+    val found = mutableSetOf<String>()
+    val result = mutableListOf<KSClassDeclaration>()
+    val pending = ArrayDeque(classes.flatMap(KSClassDeclaration::heldTypes))
+
+    while (pending.isNotEmpty()) {
+        val type = pending.removeFirst().expanded()
+
+        pending += type.arguments.mapNotNull { argument -> argument.type?.resolve() }
+
+        val declaration = (type.declaration as? KSClassDeclaration)?.takeIf { declaration ->
+            declaration.origin == Origin.KOTLIN_LIB &&
+                declaration.isLibraryValue() &&
+                found.add(declaration.qualifiedName!!.asString())
+        }
+
+        if (declaration != null) {
+            declaration.getSealedSubclasses().forEach { subclass -> pending += subclass.asStarProjectedType() }
+
+            if (declaration.isEncodable()) {
+                result += declaration
+                pending += declaration.heldTypes()
+            }
+        }
+    }
+
+    return result
+}
+
+// a property declared with a type alias holds a value of the aliased type
+private fun KSType.expanded(): KSType = (declaration as? KSTypeAlias)?.type?.resolve()?.expanded() ?: this
+
+private fun KSClassDeclaration.heldTypes(): List<KSType> =
+    getAllProperties().filter(KSPropertyDeclaration::isEncodable).map { property -> property.type.resolve() }.toList()
+
+private fun KSClassDeclaration.isLibraryValue(): Boolean =
+    isPublic() &&
+        LibraryPackagesLeftToRuntime.none { prefix -> packageName.asString().startsWith(prefix) } &&
+        (Modifier.DATA in modifiers || classKind == ClassKind.OBJECT || Modifier.SEALED in modifiers)
+
+private val LibraryPackagesLeftToRuntime = listOf("kotlin.", "kotlinx.", "java.", "javax.", "android.")
 
 private fun KSDeclaration.withNested(): Sequence<KSDeclaration> =
     sequenceOf(this) + ((this as? KSClassDeclaration)?.declarations?.flatMap(KSDeclaration::withNested) ?: emptySequence())
