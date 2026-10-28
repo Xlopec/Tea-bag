@@ -26,6 +26,7 @@ plugins {
     alias(libs.plugins.kotlin.android.temp)
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -53,7 +54,12 @@ android {
         testImplementation(libs.kotlin.test)
         testImplementation(libs.junit)
         coreLibraryDesugaring(libs.desugar.jdk)
+        ksp(projects.teaTimeTravelEncodersProcessor)
     }
+}
+
+ksp {
+    arg("tea.encoders.module", "shared app lib remote")
 }
 
 kotlin {

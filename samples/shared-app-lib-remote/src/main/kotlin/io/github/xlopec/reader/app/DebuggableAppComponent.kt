@@ -26,21 +26,14 @@
 
 package io.github.xlopec.reader.app
 
-import com.google.gson.JsonElement
 import io.github.xlopec.reader.app.command.Command
-import io.github.xlopec.reader.app.serialization.LocalDateTimeSerializer
-import io.github.xlopec.reader.app.serialization.PersistentListSerializer
-import io.github.xlopec.reader.app.serialization.PersistentSetSerializer
 import io.github.xlopec.tea.core.Component
 import io.github.xlopec.tea.core.Initializer
 import io.github.xlopec.tea.time.travel.component.Component
-import io.github.xlopec.tea.time.travel.gson.GsonSerializer
+import io.github.xlopec.tea.time.travel.component.Encoders
+import io.github.xlopec.tea.time.travel.component.GenerateEncoders
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.ktor.http.*
-import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.PersistentSet
-import kotlinx.datetime.LocalDateTime
 
 public fun DebuggableAppComponent(
     environment: Environment,
@@ -53,12 +46,9 @@ public fun DebuggableAppComponent(
         updater = { m, s -> update(m, s) },
         scope = environment,
         url = Url("http://10.0.2.2:8080"),
-        jsonSerializer = AppGsonSerializer(),
+        encoders = AppEncoders(),
     )
 
-@Suppress("DEPRECATION")
-private fun AppGsonSerializer(): JsonSerializer<JsonElement> = GsonSerializer {
-    registerTypeAdapter(PersistentList::class.java, PersistentListSerializer)
-    registerTypeAdapter(LocalDateTime::class.java, LocalDateTimeSerializer)
-    registerTypeAdapter(PersistentSet::class.java, PersistentSetSerializer)
-}
+// encoders of every app type are generated, none of them is annotated
+@GenerateEncoders
+internal interface AppEncoders : Encoders<Message, AppState, Command>

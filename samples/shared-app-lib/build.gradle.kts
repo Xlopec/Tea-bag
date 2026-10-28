@@ -29,6 +29,7 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
 }
 
 version = "1.0.0"
@@ -160,4 +161,12 @@ sqldelight {
             dialect(libs.sqldelight.sqlight.dialect)
         }
     }
+}
+
+dependencies {
+    add("kspAndroid", projects.teaTimeTravelEncodersProcessor)
+}
+
+ksp {
+    arg("tea.encoders.module", "shared app lib")
 }
