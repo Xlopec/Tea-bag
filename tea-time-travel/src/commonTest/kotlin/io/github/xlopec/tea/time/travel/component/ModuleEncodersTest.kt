@@ -79,15 +79,13 @@ private data class Unknown(
 
 private enum class Switch { On }
 
-private object KnownTypes : ModuleEncoders {
-    override val types: Map<KClass<*>, TypeEncoder> = mapOf(
-        Known::class to TypeEncoder { value, encode ->
-            value as Known
-            buildJsonObject {
-                put("name", encode(value.name))
-                put("inner", encode(value.inner))
-                put("@type", JsonPrimitive("Known"))
-            }
-        },
-    )
-}
+private val KnownTypes: Map<KClass<*>, TypeEncoder> = mapOf(
+    Known::class to { value, encode ->
+        value as Known
+        buildJsonObject {
+            put("name", encode(value.name))
+            put("inner", encode(value.inner))
+            put("@type", JsonPrimitive("Known"))
+        }
+    },
+)

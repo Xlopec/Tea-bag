@@ -4,7 +4,8 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.teaTimeTravel)
+    // generated encoders use plain function types and kotlinx json only, no tea-time-travel
+    implementation(libs.serialization.json)
     ksp(projects.teaTimeTravelEncodersProcessor)
 }
 

@@ -33,43 +33,24 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlin.reflect.KClass
 
 /**
- * Encodes the instances of one class, see [ModuleEncoders]
+ * Encodes a value of one class, the values it holds, e.g. its properties, are encoded with the function it gets.
+ * It's a plain function type, so the modules declaring generated encoders needn't depend on this library.
  */
-public fun interface TypeEncoder {
-
-    /**
-     * Encodes [value], the values it holds, e.g. its properties, are encoded with [encode]
-     */
-    public fun encode(
-        value: Any,
-        encode: (Any?) -> JsonElement,
-    ): JsonElement
-}
+public typealias TypeEncoder = (value: Any, encode: (Any?) -> JsonElement) -> JsonElement
 
 /**
- * Encoders of the classes a module declares, usually generated
- */
-public interface ModuleEncoders {
-
-    /**
-     * Encoders by the class whose instances they encode
-     */
-    public val types: Map<KClass<*>, TypeEncoder>
-}
-
-/**
- * Creates encoders that encode a value depending on its runtime class: [modules] encode the classes they know, json
+ * Creates encoders that encode a value depending on its runtime class: [types] encode the classes they know, json
  * represents primitives, enums, collections and maps natively, and values of any other class become their string
  * representation.
  *
- * @param modules encoders of the classes modules declare
+ * @param types encoders by the class whose values they encode, e.g. one map per module declaring the classes
  * @param M message type
  * @param S state type
  * @param C command type
  */
 public fun <M, S, C> Encoders(
-    modules: List<ModuleEncoders>,
-): Encoders<M, S, C> = ClassEncoders(modules.fold(mapOf()) { types, module -> types + module.types })
+    types: List<Map<KClass<*>, TypeEncoder>>,
+): Encoders<M, S, C> = ClassEncoders(types.fold(mapOf()) { all, module -> all + module })
 
 private class ClassEncoders(
     private val types: Map<KClass<*>, TypeEncoder>,
@@ -97,7 +78,7 @@ private class ClassEncoders(
         is Boolean -> JsonPrimitive(value)
         is Char -> JsonPrimitive(value.toString())
         is Enum<*> -> JsonPrimitive(value.name)
-        else -> types[value::class]?.encode(value, ::encode) ?: encodeStructure(value)
+        else -> types[value::class]?.invoke(value, ::encode) ?: encodeStructure(value)
     }
 
     private fun encodeStructure(
