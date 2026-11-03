@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -88,3 +89,38 @@ private fun fixtureWithoutIds(
 
 private fun JsonObject.withoutIds() =
     JsonObject(this - "messageId" + ("payload" to JsonObject(getValue("payload").jsonObject - "id")))
+
+@Serializable
+internal data class ContractState(
+    val counter: Int = 0,
+    val tags: List<String> = listOf("a", "b"),
+    val scores: Map<String, Int> = mapOf("x" to 1),
+    val nested: Nested = Nested("n"),
+    val nothing: String? = null,
+    val mode: Mode = Mode.On,
+    val last: ContractMessage = Reset,
+)
+
+@Serializable
+internal data class Nested(
+    val value: String,
+)
+
+@Serializable
+internal enum class Mode { On, }
+
+@Serializable
+internal sealed interface ContractMessage
+
+@Serializable
+internal data object Reset : ContractMessage
+
+@Serializable
+internal data class Add(
+    val amount: Int,
+) : ContractMessage
+
+@Serializable
+internal data class ContractCommand(
+    val name: String,
+)

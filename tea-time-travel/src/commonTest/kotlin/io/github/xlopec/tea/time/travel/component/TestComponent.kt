@@ -22,19 +22,12 @@
  * SOFTWARE.
  */
 
-package io.github.xlopec.tea.time.travel.misc
+package io.github.xlopec.tea.time.travel.component
 
-import com.google.gson.JsonElement
-import io.github.xlopec.tea.time.travel.protocol.NotifyServer
-import io.github.xlopec.tea.time.travel.session.DebugSession
+import io.github.xlopec.tea.core.Component
+import io.github.xlopec.tea.time.travel.fake.IdentityCodec
 
-internal class TestDebugSession : DebugSession<JsonElement> {
-
-    private val _packets = mutableListOf<NotifyServer<JsonElement>>()
-
-    val packets: List<NotifyServer<JsonElement>> = _packets
-
-    override suspend fun invoke(packet: NotifyServer<JsonElement>) {
-        _packets += packet
-    }
-}
+// tests see the packets a component sends with plain values in them
+internal fun <M, S, C> Component(
+    debugEnv: DebugEnv<M, S, C, Any?>,
+): Component<M, S, C> = Component(debugEnv, IdentityCodec)

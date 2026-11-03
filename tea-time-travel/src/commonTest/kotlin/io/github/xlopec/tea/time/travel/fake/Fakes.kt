@@ -32,8 +32,8 @@ import io.github.xlopec.tea.core.Sink
 import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.time.travel.component.DebugEnv
 import io.github.xlopec.tea.time.travel.component.Settings
+import io.github.xlopec.tea.time.travel.component.internal.ValueCodec
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
@@ -52,7 +52,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.emptyFlow
-import kotlin.reflect.KClass
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -87,20 +86,19 @@ val ServerMessage<*>.snapshotId: SnapshotId
     }
 
 // values are their own json trees, so tests can run on every target without a json library
-object IdentitySerializer : JsonSerializer<Any?> {
+internal object IdentityCodec : ValueCodec<Any?, Any?, Any?, Any?> {
 
-    override fun <T> toJsonTree(
-        any: T,
-    ): Any? = any
+    override fun message(
+        message: Any?,
+    ): Any? = message
 
-    override fun <T> toJson(
-        any: T,
-    ): String = error("Components don't encode packets to strings, sessions do")
+    override fun state(
+        state: Any?,
+    ): Any? = state
 
-    override fun <T : Any> fromJson(
-        json: String,
-        cl: KClass<T>,
-    ): T = error("Components don't decode packets from strings, sessions do")
+    override fun command(
+        command: Any?,
+    ): Any? = command
 }
 
 class RecordingDebugSession(
@@ -133,7 +131,6 @@ fun <M, S, C> FakeDebugEnv(
     env = env,
     settings = Settings(
         id = FakeComponentId,
-        serializer = IdentitySerializer,
         url = Url("http://localhost"),
         sessionFactory = sessionFactory,
     ),

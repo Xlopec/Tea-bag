@@ -25,7 +25,7 @@
 package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.component.ComponentTestBase
-import io.github.xlopec.tea.time.travel.misc.TestComponentId
+import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.serialization.builtins.serializer
@@ -34,7 +34,7 @@ import kotlinx.serialization.json.JsonElement
 // a debuggable component built the way apps build it must behave like a regular one
 class DebuggableComponentTest : ComponentTestBase({ env ->
     Component(
-        id = TestComponentId,
+        id = ComponentId("test"),
         initializer = env.initializer,
         resolver = env.resolver,
         updater = env.updater,

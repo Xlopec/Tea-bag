@@ -28,7 +28,6 @@ package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.*
@@ -57,14 +56,12 @@ public data class DebugEnv<M, S, C, J>(
  *
  * @param id component identifier
  * @param url debug server URL
- * @param serializer JSON serializer
  * @param sessionFactory a function that for given server settings creates a new [debug session][DebugSession]
  * @param retryPolicy how to reconnect when the debug server can't be reached or the connection breaks
  * @param J JSON tree type
  */
 public data class Settings<J>(
     val id: ComponentId,
-    val serializer: JsonSerializer<J>,
     val url: Url,
     val sessionFactory: SessionFactory<J>,
     val retryPolicy: RetryPolicy = RetryPolicy(),

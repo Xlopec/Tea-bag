@@ -26,7 +26,6 @@ package io.github.xlopec.tea.time.travel.session
 
 import io.github.xlopec.tea.time.travel.component.Settings
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
@@ -43,13 +42,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.serialization.json.JsonElement
 
-internal class DebugWebSocketSession<J>(
-    private val settings: Settings<J>,
+internal class DebugWebSocketSession(
+    private val settings: Settings<JsonElement>,
     socketSession: WebSocketSession,
-) : DebugSession<J>, WebSocketSession by socketSession {
+) : DebugSession<JsonElement>, WebSocketSession by socketSession {
 
-    private val requests: Flow<ClientMessage<J>> = incomingPackets(settings).map { packet -> packet.message }
+    private val requests: Flow<ClientMessage<Nothing>> = incomingPackets(settings).map { packet -> packet.message }
 
     override val jumps: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? JumpTo)?.id }
 
@@ -59,20 +59,15 @@ internal class DebugWebSocketSession<J>(
 
     override val replays: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? ReplayMessage)?.id }
 
-    override suspend fun invoke(packet: NotifyServer<J>) =
-        send(settings.serializer.toJson(packet))
+    override suspend fun invoke(packet: NotifyServer<JsonElement>) =
+        send(PacketCodec.encode(packet))
 }
 
-private fun <J> WebSocketSession.incomingPackets(
-    settings: Settings<J>,
-): Flow<NotifyClient<J>> =
+private fun WebSocketSession.incomingPackets(
+    settings: Settings<JsonElement>,
+): Flow<NotifyClient<Nothing>> =
     incoming.receiveAsFlow().shareIn(this, SharingStarted.Lazily)
         .filterIsInstance<Frame.Text>()
         .map { frame -> frame.readText() }
-        .map { json -> settings.serializer.asNotifyClientPacket(json) }
+        .map { json -> PacketCodec.decode(json) }
         .filter { packet -> packet.component == settings.id }
-
-@Suppress("UNCHECKED_CAST")
-private fun <J> JsonSerializer<J>.asNotifyClientPacket(
-    json: String,
-) = fromJson(json, NotifyClient::class) as NotifyClient<J>

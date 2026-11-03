@@ -48,11 +48,9 @@ import io.github.xlopec.tea.time.travel.component.internal.asValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.liveFor
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.HttpClient
-import io.github.xlopec.tea.time.travel.session.KotlinxPackets
 import io.github.xlopec.tea.time.travel.session.Localhost
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
@@ -83,45 +81,6 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
-
-/**
- * Creates a new debuggable [component][Component].
- *
- * @param M message type
- * @param S state type
- * @param C command type
- * @param J serialized message type
- * @param id component identifier
- * @param initializer initializer that provides initial values
- * @param resolver resolver that resolves messages to commands and performs side effects
- * @param updater updater that computes new states and commands to be executed
- * @param scope scope in which the sharing coroutine is started
- * @param url URL used to connect to the debug server
- * @param jsonSerializer JSON serializer
- * @param sessionFactory a function that for given server settings creates a new connection
- * to a debug server
- * @param shareOptions sharing options, see [shareIn][kotlinx.coroutines.flow.shareIn] for more info
- * @return new debuggable component
- */
-@Deprecated("Gson support is going away, use the overload taking serializers")
-public fun <M, S, C, J> Component(
-    id: ComponentId,
-    initializer: Initializer<S, C>,
-    resolver: Resolver<M, S, C>,
-    updater: Updater<M, S, C>,
-    scope: CoroutineScope,
-    // todo: group to reduce number of arguments
-    url: Url = Localhost,
-    jsonSerializer: JsonSerializer<J>,
-    sessionFactory: SessionFactory<J> = { settings, block -> HttpClient.session(settings, block) },
-    shareOptions: ShareOptions<Snapshot<M, S, C>> = ShareStateWhileSubscribed(),
-): Component<M, S, C> =
-    Component(
-        DebugEnv(
-            Env(initializer, resolver, updater, scope, shareOptions),
-            Settings(id, jsonSerializer, url, sessionFactory),
-        ),
-    )
 
 /**
  * Creates a new debuggable [component][Component] that shows the debugger its messages, states and commands encoded with
@@ -188,7 +147,7 @@ public fun <M, S, C> Component(
     Component(
         DebugEnv(
             Env(initializer, resolver, updater, scope, shareOptions),
-            Settings(id, KotlinxPackets, url, sessionFactory),
+            Settings(id, url, sessionFactory),
         ),
         encoders.asValueCodec(),
     )
@@ -199,13 +158,14 @@ public fun <M, S, C> Component(
  * @param M message type
  * @param S state type
  * @param C command type
- * @param J serialized message type
  * @param debugEnv environment to be used
+ * @param encoders encoders of messages, states and commands
  * @return new debuggable component
  */
-public fun <M, S, C, J> Component(
-    debugEnv: DebugEnv<M, S, C, J>,
-): Component<M, S, C> = Component(debugEnv, debugEnv.settings.serializer.asValueCodec())
+public fun <M, S, C> Component(
+    debugEnv: DebugEnv<M, S, C, JsonElement>,
+    encoders: Encoders<M, S, C>,
+): Component<M, S, C> = Component(debugEnv, encoders.asValueCodec())
 
 internal fun <M, S, C, J> Component(
     debugEnv: DebugEnv<M, S, C, J>,

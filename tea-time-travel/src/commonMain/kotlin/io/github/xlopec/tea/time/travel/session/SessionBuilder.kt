@@ -35,6 +35,7 @@ import io.ktor.websocket.CloseReason
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
+import kotlinx.serialization.json.JsonElement
 
 /**
  * A function that for given server settings creates a new connection
@@ -55,9 +56,9 @@ public typealias SessionFactory<J> = suspend (
  * @param block lambda to interact with [session][DebugSession]
  * @param J JSON tree type
  */
-public suspend fun <J> HttpClient.session(
-    settings: Settings<J>,
-    block: suspend DebugSession<J>.() -> Unit,
+public suspend fun HttpClient.session(
+    settings: Settings<JsonElement>,
+    block: suspend DebugSession<JsonElement>.() -> Unit,
 ) { // todo add timeout
     ws(
         method = Get,

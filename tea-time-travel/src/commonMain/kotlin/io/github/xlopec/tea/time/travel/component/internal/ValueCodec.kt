@@ -26,7 +26,6 @@ package io.github.xlopec.tea.time.travel.component.internal
 
 import io.github.xlopec.tea.time.travel.component.Encoders
 import io.github.xlopec.tea.time.travel.component.Serializers
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import kotlinx.serialization.json.JsonElement
 
 // turns the values a component computes into the json the debugger shows
@@ -43,21 +42,6 @@ internal interface ValueCodec<in M, in S, in C, out J> {
     fun command(
         command: C,
     ): J
-}
-
-internal fun <M, S, C, J> JsonSerializer<J>.asValueCodec(): ValueCodec<M, S, C, J> = object : ValueCodec<M, S, C, J> {
-
-    override fun message(
-        message: M,
-    ): J = toJsonTree(message)
-
-    override fun state(
-        state: S,
-    ): J = toJsonTree(state)
-
-    override fun command(
-        command: C,
-    ): J = toJsonTree(command)
 }
 
 internal fun <M, S, C> Encoders<M, S, C>.asValueCodec(): ValueCodec<M, S, C, JsonElement> = object : ValueCodec<M, S, C, JsonElement> {

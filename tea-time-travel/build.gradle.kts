@@ -68,7 +68,6 @@ kotlin {
 
         jvmTest {
             dependencies {
-                implementation(projects.teaTimeTravelAdapterGson)
                 implementation(projects.teaCore) {
                     targetConfiguration = "testOutput"
                 }
