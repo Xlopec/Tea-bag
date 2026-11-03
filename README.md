@@ -120,6 +120,49 @@ Make sure that you have `mavenCentral()` in the list of repositories.
 
 Plugin is available on [JetBrains marketplace](https://plugins.jetbrains.com/plugin/14254-time-travel-debugger)
 
+### Debugging a component
+
+A debuggable component shows the plugin its messages, states and commands and lets you preview, restart from and replay
+past snapshots. The plugin has to understand the app's values, and there are two ways to tell the library how to encode
+them:
+
+- **Generated encoders**, no app type needs annotating. Run the KSP processor in every module declaring app types and
+  in the module creating the component, then mark an interface naming the component's types:
+
+  ```kotlin
+  plugins {
+      id("com.google.devtools.ksp")
+  }
+
+  dependencies {
+      implementation("io.github.xlopec:tea-time-travel:[version]")
+      // multiplatform modules add it per target, e.g. kspAndroid, kspIosArm64
+      ksp("io.github.xlopec:tea-time-travel-encoders-processor:[version]")
+  }
+  ```
+
+  ```kotlin
+  @GenerateEncoders
+  internal interface AppEncoders : Encoders<Message, AppState, Command>
+
+  val component = Component(
+      id = ComponentId("app"),
+      initializer = initializer,
+      resolver = resolver,
+      updater = updater,
+      scope = scope,
+      url = Url("http://10.0.2.2:8080"),
+      encoders = AppEncoders(),
+  )
+  ```
+
+  Modules declaring app types need neither `tea-time-travel` nor the KSP option, only `kotlinx-serialization-json`.
+  Data classes, objects and sealed types of libraries the app's classes hold are encoded too, values of other library
+  classes, e.g. dates, show as their string representation. Set the KSP option `tea.encoders.module` only when two
+  modules of different builds share a name.
+- **kotlinx.serialization**, for apps whose types are `@Serializable` already: pass
+  `serializers = Serializers(Message.serializer(), AppState.serializer(), Command.serializer())` instead.
+
 ## Main Modules
 
 - **tea-core** - contains core types along with basic component implementation
