@@ -6,6 +6,13 @@ plugins {
 
 dependencies {
     implementation(libs.ksp.api)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
+}
+
+tasks.test {
+    useJUnit()
 }
 
 // the fixtures are test projects of their own
