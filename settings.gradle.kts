@@ -44,14 +44,14 @@ include(
     ":tea-time-travel",
     ":tea-time-travel-protocol",
     ":tea-time-travel-encoders-processor",
+    ":tea-time-travel-encoders-processor:fixtures:feature",
+    ":tea-time-travel-encoders-processor:fixtures:app",
     ":tea-navigation",
     ":samples:app",
     ":samples:shared-app-lib",
     ":samples:shared-app-lib-remote",
     ":samples:counter",
     ":samples:compose-effects",
-    ":samples:encoders-spike:feature",
-    ":samples:encoders-spike:app",
 )
 
 dependencyResolutionManagement {
