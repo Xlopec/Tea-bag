@@ -75,12 +75,20 @@ private class EncodersProcessor(
         // the option only matters when two modules share a name
         val module = (options[ModuleOption] ?: moduleName(resolver)).toIdentifier()
         val moduleEncoders = "${module}Encoders"
+        val include = options[IncludeOption]?.let(::NamePatterns)
+        val exclude = options[ExcludeOption]?.let(::NamePatterns)
+        // the module decides which classes are state, services and the like read better as their string representation
+        val isWanted = { declaration: KSClassDeclaration ->
+            val name = declaration.qualifiedName!!.asString()
+
+            include?.matches(name) != false && exclude?.matches(name) != true
+        }
         val classes = resolver.getAllFiles().flatMap { file -> file.declarations }.flatMap(KSDeclaration::withNested)
             .filterIsInstance<KSClassDeclaration>()
-            .filter(KSClassDeclaration::isEncodable)
+            .filter { declaration -> declaration.isEncodable() && isWanted(declaration) }
             .toList()
 
-        writeModuleEncoders(moduleEncoders, classes + libraryValueClasses(classes))
+        writeModuleEncoders(moduleEncoders, classes + libraryValueClasses(classes).filter(isWanted))
         resolver.getSymbolsWithAnnotation(GenerateEncoders).filterIsInstance<KSClassDeclaration>()
             .forEach { entryPoint -> writeEntryPoint(entryPoint, moduleEncoders, dependencyEncoders(resolver)) }
 
@@ -174,6 +182,8 @@ private class EncodersProcessor(
 }
 
 private const val ModuleOption = "tea.encoders.module"
+private const val IncludeOption = "tea.encoders.include"
+private const val ExcludeOption = "tea.encoders.exclude"
 private const val GeneratedPackage = "io.github.xlopec.tea.time.travel.generated"
 private const val Runtime = "io.github.xlopec.tea.time.travel.component"
 private const val GenerateEncoders = "$Runtime.GenerateEncoders"

@@ -1,5 +1,7 @@
 package io.github.xlopec.tea.time.travel.fixture.app
 
+import io.github.xlopec.tea.time.travel.fixture.feature.Details
+import io.github.xlopec.tea.time.travel.fixture.feature.service.FeatureService
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +39,12 @@ class EdgeCasesTest {
     @Test
     fun `properties deprecated with an error aren't encoded`() {
         assertEncoded("""{"kept": 1, "@type": "$App.Legacy"}""", @Suppress("DEPRECATION_ERROR") Legacy(1, 2))
+    }
+
+    @Test
+    fun `classes a module excludes are encoded as their string representation`() {
+        assertEncoded("""{"@type": "FeatureService", "value": "FeatureService(url)"}""", FeatureService("url"))
+        assertEncoded("""{"tags": [], "@type": "io.github.xlopec.tea.time.travel.fixture.feature.Details"}""", Details(listOf()))
     }
 
     private fun assertEncoded(

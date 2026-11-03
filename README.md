@@ -158,8 +158,10 @@ them:
 
   Modules declaring app types need neither `tea-time-travel` nor the KSP option, only `kotlinx-serialization-json`.
   Data classes, objects and sealed types of libraries the app's classes hold are encoded too, values of other library
-  classes, e.g. dates, show as their string representation. Set the KSP option `tea.encoders.module` only when two
-  modules of different builds share a name.
+  classes, e.g. dates, show as their string representation. The KSP options `tea.encoders.include` and
+  `tea.encoders.exclude` take comma separated patterns of qualified class names, `*` standing for one segment and `**`
+  for any, to keep services and the like out, e.g. `**.network.**, **Impl`; they show as their string representation
+  then. Set the KSP option `tea.encoders.module` only when two modules of different builds share a name.
 - **kotlinx.serialization**, for apps whose types are `@Serializable` already: pass
   `serializers = Serializers(Message.serializer(), AppState.serializer(), Command.serializer())` instead.
 

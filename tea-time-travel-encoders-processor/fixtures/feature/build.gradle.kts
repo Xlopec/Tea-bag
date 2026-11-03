@@ -8,3 +8,7 @@ dependencies {
     implementation(libs.serialization.json)
     ksp(projects.teaTimeTravelEncodersProcessor)
 }
+
+ksp {
+    arg("tea.encoders.exclude", "**.service.**")
+}
