@@ -86,9 +86,9 @@ public fun RemoteApp(
             onPauseOrDispose {}
         }
 
-        when {
-            granted == true && context.hasLocalNetworkAccess -> App(entryPoint = remember { entryPoint() })
-            granted == null -> LaunchedEffect(Unit) {
+        when (granted) {
+            true if context.hasLocalNetworkAccess -> App(entryPoint = remember { entryPoint() })
+            null -> LaunchedEffect(Unit) {
                 if (!requested) {
                     requested = true
                     request.launch(ACCESS_LOCAL_NETWORK)
