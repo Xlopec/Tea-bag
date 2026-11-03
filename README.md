@@ -162,6 +162,16 @@ them:
   `tea.encoders.exclude` take comma separated patterns of qualified class names, `*` standing for one segment and `**`
   for any, to keep services and the like out, e.g. `**.network.**, **Impl`; they show as their string representation
   then. Set the KSP option `tea.encoders.module` only when two modules of different builds share a name.
+
+  The generated factory takes hand written encoders that override the generated ones, later ones win:
+
+  ```kotlin
+  AppEncoders(mapOf(Secret::class to { _, _ -> JsonPrimitive("***") }))
+  ```
+
+  To create the encoders in common code of a multiplatform module, run the processor with `kspCommonMainMetadata` and
+  add its output to `commonMain`. Common code can't discover the encoders of other modules, so name them with the
+  `tea.encoders.module` option and pass them explicitly, e.g. `AppEncoders(FeatureEncoders.types)`.
 - **kotlinx.serialization**, for apps whose types are `@Serializable` already: pass
   `serializers = Serializers(Message.serializer(), AppState.serializer(), Command.serializer())` instead.
 

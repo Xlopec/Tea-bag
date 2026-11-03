@@ -5,6 +5,7 @@ import io.github.xlopec.tea.time.travel.fixture.feature.Rename
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.serialization.json.JsonPrimitive
 
 class AppEncodersTest {
 
@@ -28,6 +29,14 @@ class AppEncodersTest {
             ),
             encoders.state(AppState("fixture", Rename("renamed", Details(listOf("a"))))),
         )
+    }
+
+    @Test
+    fun `hand written encoders override generated ones`() {
+        val encoders = AppEncoders(mapOf(Count::class to { value, _ -> JsonPrimitive("count ${(value as Count).value}") }))
+
+        assertEquals(JsonPrimitive("count 1"), encoders.message(Count(1)))
+        assertEquals(Json.parseToJsonElement("""{"@type": "$App.Refresh"}"""), encoders.command(Refresh))
     }
 
     @Test

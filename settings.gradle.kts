@@ -46,6 +46,8 @@ include(
     ":tea-time-travel-encoders-processor",
     ":tea-time-travel-encoders-processor:fixtures:feature",
     ":tea-time-travel-encoders-processor:fixtures:app",
+    ":tea-time-travel-encoders-processor:fixtures:common-feature",
+    ":tea-time-travel-encoders-processor:fixtures:common-app",
     ":tea-navigation",
     ":samples:app",
     ":samples:shared-app-lib",
