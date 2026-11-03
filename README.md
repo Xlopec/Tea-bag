@@ -132,8 +132,8 @@ Plugin is available on [JetBrains marketplace](https://plugins.jetbrains.com/plu
   own composable slot
 - **tea-navigation** - contains navigation extensions as well as predictive back navigation for iOS target
 - **tea-time-travel** - contains debuggable version of the component
-- **tea-time-travel-adapter-gson** - implements debug protocol and serialization by means
-  of [Gson](https://github.com/google/gson) library. Should be added as dependency together with **tea-time-travel** module
+- **tea-time-travel-encoders-processor** - KSP processor generating encoders that show the debugger an app's values
+  without annotating its types, see `GenerateEncoders`
 - **tea-time-travel-protocol** - contains debug protocol types definitions
 
 ## How to build and run
@@ -151,7 +151,6 @@ the debugger (will try connecting to http://localhost:8080).
 ## Planned features and TODOs
 
 - Re-implement client-server communication protocol from scratch.
-- Migrate from Gson to `kotlinx.serialization.json`.
 - Release v1.0.0.
 - Add GitHub Wiki.
 - Rework component builders and possibly replace them with some kind of DSL.
