@@ -56,9 +56,6 @@ android {
     }
 }
 
-ksp {
-    arg("tea.encoders.module", "shared app lib remote")
-}
 
 kotlin {
     explicitApi()

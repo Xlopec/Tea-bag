@@ -72,13 +72,8 @@ private class EncodersProcessor(
         if (processed) return emptyList()
         processed = true
 
-        val module = options[ModuleOption]?.toIdentifier()
-
-        if (module == null) {
-            logger.error("Set the KSP option $ModuleOption to a name unique among the app's modules")
-            return emptyList()
-        }
-
+        // the option only matters when two modules share a name
+        val module = (options[ModuleOption] ?: moduleName(resolver)).toIdentifier()
         val moduleEncoders = "${module}Encoders"
         val classes = resolver.getAllFiles().flatMap { file -> file.declarations }.flatMap(KSDeclaration::withNested)
             .filterIsInstance<KSClassDeclaration>()
@@ -161,6 +156,11 @@ private class EncodersProcessor(
             )
         }
     }
+
+    @OptIn(KspExperimental::class)
+    private fun moduleName(
+        resolver: Resolver,
+    ): String = resolver.getModuleName().asString()
 
     // objects other modules generated, their classes are on the classpath already
     @OptIn(KspExperimental::class)

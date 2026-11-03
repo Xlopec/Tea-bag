@@ -169,6 +169,3 @@ dependencies {
     add("kspIosSimulatorArm64", projects.teaTimeTravelEncodersProcessor)
 }
 
-ksp {
-    arg("tea.encoders.module", "shared app lib")
-}
