@@ -203,6 +203,9 @@ To build the Android app sample, run ```./gradlew :samples:app:assembleDefaultDe
 The last command assembles a debuggable version of the application that connects to the currently running instance of
 the debugger (will try connecting to http://localhost:8080).
 
+To debug the iOS app sample, run the ```iosApp Remote``` scheme of ```samples/iosApp/iosApp.xcodeproj``` on a simulator.
+It builds the debuggable version the same way, the ```iosApp``` scheme builds the regular one.
+
 ## Planned features and TODOs
 
 - Re-implement client-server communication protocol from scratch.
