@@ -204,7 +204,7 @@ The last command assembles a debuggable version of the application that connects
 the debugger (will try connecting to http://localhost:8080).
 
 To debug the iOS app sample, run the ```iosApp Remote``` scheme of ```samples/iosApp/iosApp.xcodeproj``` on a simulator.
-It builds the debuggable version the same way, the ```iosApp``` scheme builds the regular one.
+It builds the debuggable version the same way, the ```iosApp``` scheme builds the regular one. The project needs Xcode 27 or newer.
 
 ## Planned features and TODOs
 
