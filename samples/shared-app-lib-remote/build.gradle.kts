@@ -22,57 +22,81 @@
  * SOFTWARE.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.kotlin.android.temp)
-    alias(libs.plugins.android.library)
+    id("multiplatform-convention")
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
 }
-
-android {
-    compileSdk = 37
-    namespace = "io.github.xlopec.shared.remote"
-    defaultConfig {
-        minSdk = 21
-        consumerProguardFile("proguard-rules.pro")
-    }
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    dependencies {
-        api(projects.teaTimeTravel)
-        api(projects.samples.sharedAppLib)
-        implementation(libs.compose.activity)
-        implementation(libs.compose.material)
-        implementation(libs.ktor.http)
-        testImplementation(libs.kotlin.test)
-        testImplementation(libs.junit)
-        coreLibraryDesugaring(libs.desugar.jdk)
-        ksp(projects.teaTimeTravelEncodersProcessor)
-    }
-}
-
 
 kotlin {
     explicitApi()
 
     compilerOptions {
         optIn.addAll(
-            DefaultOptIns +
-                "kotlinx.serialization.ExperimentalSerializationApi" +
-                "io.github.xlopec.tea.core.ExperimentalTeaApi",
+            "kotlinx.serialization.ExperimentalSerializationApi",
+            "io.github.xlopec.tea.core.ExperimentalTeaApi",
         )
+    }
+
+    android {
+        compileSdk = 37
+        minSdk = 23
+        namespace = "io.github.xlopec.shared.remote"
+        enableCoreLibraryDesugaring = true
+
+        withHostTest {}
+
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
+
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("proguard-rules.pro")
+            }
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain {
+            dependencies {
+                api(projects.teaTimeTravel)
+                api(projects.samples.sharedAppLib)
+                implementation(libs.ktor.http)
+            }
+        }
+        commonTest {
+            dependencies {
+                implementation(libs.kotlin.test)
+            }
+        }
+        androidMain {
+            dependencies {
+                implementation(libs.compose.activity)
+                implementation(libs.compose.material)
+            }
+        }
     }
 }
 
-tasks.register("allTests") {
-    dependsOn("test")
+tasks.named<TestReport>("allTests").configure {
+    configureOutputLocation(testReportsDir("multiplatform"))
 }
 
 tasks.withType<Test>().configureEach {
     configureOutputLocation(testReportsDir(name, "html"), testReportsDir(name, "xml"))
+}
+
+dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk)
+    add("kspAndroid", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosArm64", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosSimulatorArm64", projects.teaTimeTravelEncodersProcessor)
 }

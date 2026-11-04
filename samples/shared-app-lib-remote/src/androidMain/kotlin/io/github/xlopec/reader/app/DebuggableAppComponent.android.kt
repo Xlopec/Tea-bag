@@ -22,33 +22,11 @@
  * SOFTWARE.
  */
 
-@file:Suppress("FunctionName")
-
 package io.github.xlopec.reader.app
 
-import io.github.xlopec.reader.app.command.Command
-import io.github.xlopec.tea.core.Component
-import io.github.xlopec.tea.core.Initializer
-import io.github.xlopec.tea.time.travel.component.Component
-import io.github.xlopec.tea.time.travel.component.Encoders
-import io.github.xlopec.tea.time.travel.component.GenerateEncoders
-import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.ktor.http.*
+import io.ktor.http.Url
 
-public fun DebuggableAppComponent(
-    environment: Environment,
-    initializer: Initializer<AppState, Command>,
-): Component<Message, AppState, Command> =
-    Component(
-        id = ComponentId("News Reader App"),
-        initializer = initializer,
-        resolver = { c -> with(environment) { resolve(c) } },
-        updater = { m, s -> update(m, s) },
-        scope = environment,
-        url = Url("http://10.0.2.2:8080"),
-        encoders = AppEncoders(),
-    )
+internal actual fun appEncoders(): AppEncoders = AppEncoders()
 
-// encoders of every app type are generated, none of them is annotated
-@GenerateEncoders
-internal interface AppEncoders : Encoders<Message, AppState, Command>
+// the emulator reaches the host machine through this address
+internal actual val DebuggerUrl: Url = Url("http://10.0.2.2:8080")

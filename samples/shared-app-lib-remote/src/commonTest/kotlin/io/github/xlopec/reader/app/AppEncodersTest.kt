@@ -34,6 +34,7 @@ import io.github.xlopec.reader.app.model.Filter
 import io.github.xlopec.reader.app.model.FilterType
 import io.github.xlopec.reader.app.model.Query
 import io.github.xlopec.reader.app.model.Title
+import io.github.xlopec.reader.app.model.UrlFor
 import io.github.xlopec.tea.async.Paginatable
 import io.github.xlopec.tea.navigation.stackOf
 import kotlinx.collections.immutable.persistentListOf
@@ -42,17 +43,16 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Test
-import java.net.URI
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // No app type is annotated, the generated encoders still show the debugger every value with its type
 internal class AppEncodersTest {
 
-    private val encoders = AppEncoders()
+    private val encoders = appEncoders()
 
     private val article = Article(
-        url = URI("http://www.google.com"),
+        url = UrlFor("http://www.google.com"),
         title = Title("test"),
         author = null,
         description = Description("description"),
