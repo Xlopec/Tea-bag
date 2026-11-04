@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("multiplatform-convention")
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
 }
@@ -61,8 +62,18 @@ kotlin {
         }
     }
 
-    iosArm64()
-    iosSimulatorArm64()
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64(),
+    ).forEach { iosTarget ->
+        // replaces shared-app-lib's framework in the app's Remote configuration, Swift imports the same module
+        iosTarget.binaries.framework {
+            baseName = "SharedAppLib"
+            isStatic = true
+            binaryOption("bundleId", "io.github.xlopec.shared")
+            export(projects.samples.sharedAppLib)
+        }
+    }
 
     sourceSets {
         commonMain {
