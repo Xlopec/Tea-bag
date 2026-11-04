@@ -66,6 +66,14 @@ jobs:
 
   IOS-app-build:
     #needs: Check
+    strategy:
+      matrix:
+        # the plain and the debuggable app share Swift code, both have to compile
+        include:
+          - scheme: iosApp
+            configuration: Debug
+          - scheme: iosApp Remote
+            configuration: Remote
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
@@ -90,9 +98,9 @@ jobs:
         uses: sersoft-gmbh/xcodebuild-action@v3
         with:
           project: samples/iosApp/iosApp.xcodeproj
-          scheme: iosApp
+          scheme: ${{ matrix.scheme }}
           sdk: iphonesimulator
-          configuration: Debug
+          configuration: ${{ matrix.configuration }}
           action: build
 
   Unit-tests:
