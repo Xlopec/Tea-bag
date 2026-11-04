@@ -23,7 +23,12 @@ class NewsReaderAppDelegate: NSObject, UIApplicationDelegate {
     let entryPoint: AppEntryPoint
     
     override init() {
+        // the Remote configuration links shared-app-lib-remote's framework, its app connects to the time travel plugin
+        #if REMOTE
+        entryPoint = RemoteAppEntryPoint_iosKt.remoteAppEntryPoint(systemDarkModeEnabled: UIViewController().isDarkMode)
+        #else
         entryPoint = AppEntryPoint_appleKt.appEntryPoint(systemDarkModeEnabled: UIViewController().isDarkMode)
+        #endif
     }
     
     deinit {
