@@ -7,10 +7,6 @@ struct NewsReaderApp: App {
     
     @UIApplicationDelegateAdaptor(NewsReaderAppDelegate.self) private var appDelegate: NewsReaderAppDelegate
 
-    init() {
-        UITabBar.appearance().isTranslucent = false
-    }
-
     var body: some Scene {
         WindowGroup {
             AppView(entryPoint: appDelegate.entryPoint)
