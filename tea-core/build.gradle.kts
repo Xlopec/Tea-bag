@@ -22,6 +22,8 @@
  * SOFTWARE.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     id("published-multiplatform-library-convention")
 }
@@ -41,10 +43,13 @@ artifacts {
     add("testOutput", prepareTestJar)
 }
 
+// the IntelliJ plugin runs tea-core inside the IDE, so it builds against what the IDE bundles: its coroutines and
+// its Kotlin stdlib. Apps resolving newer coroutines still get them, the version is a minimum
 kotlin {
     enableAllTargets()
 
     compilerOptions {
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
         optIn.addAll(
             "kotlinx.coroutines.ExperimentalCoroutinesApi",
             "kotlinx.coroutines.FlowPreview",
@@ -58,16 +63,21 @@ kotlin {
 
         commonMain {
             dependencies {
-                api(libs.coroutines.core)
+                api(libs.coroutines.core.ide)
             }
         }
 
         commonTest {
             dependencies {
                 implementation(libs.kotlin.test)
-                implementation(libs.coroutines.test)
+                implementation(libs.coroutines.test.ide)
                 implementation(libs.turbine)
             }
         }
     }
+}
+
+// tests run on the IDE's coroutines too, test libraries such as turbine would bring newer ones
+configurations.matching { configuration -> configuration.name.contains("test", ignoreCase = true) }.configureEach {
+    resolutionStrategy.force(libs.coroutines.core.ide, libs.coroutines.test.ide)
 }

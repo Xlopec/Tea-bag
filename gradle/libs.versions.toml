@@ -2,6 +2,8 @@
 ksp = "2.3.10"
 ktor = "3.6.0"
 coroutines = "1.11.0"
+# tea-core runs inside the IntelliJ plugin on the coroutines the IDE bundles, IntelliJ 2025.3 has 1.10.1
+coroutines-ide = "1.10.1"
 sqldelight = "2.4.0"
 arrow = "2.2.3"
 coil = "3.6.3"
@@ -35,6 +37,8 @@ turbine = { module = "app.cash.turbine:turbine", version = "1.2.1" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+coroutines-core-ide = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines-ide" }
+coroutines-test-ide = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines-ide" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-ios = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
