@@ -45,6 +45,7 @@ include(
     ":tea-time-travel-protocol",
     ":tea-time-travel-encoders-processor",
     ":tea-time-travel-encoders-processor:fixtures:feature",
+    ":tea-time-travel-encoders-processor:fixtures:library",
     ":tea-time-travel-encoders-processor:fixtures:app",
     ":tea-time-travel-encoders-processor:fixtures:common-feature",
     ":tea-time-travel-encoders-processor:fixtures:common-app",

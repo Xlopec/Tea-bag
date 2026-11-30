@@ -2,6 +2,9 @@ package io.github.xlopec.tea.time.travel.fixture.app
 
 import io.github.xlopec.tea.time.travel.component.Encoders
 import io.github.xlopec.tea.time.travel.component.GenerateEncoders
+import io.github.xlopec.tea.time.travel.fixture.library.Plain
+import io.github.xlopec.tea.time.travel.fixture.library.Points
+import io.github.xlopec.tea.time.travel.fixture.library.Shape
 
 @GenerateEncoders
 interface AnyEncoders : Encoders<Any?, Any?, Any?>
@@ -63,3 +66,47 @@ data class Legacy(
     @Deprecated("gone", level = DeprecationLevel.ERROR)
     val removed: Int,
 )
+
+data class Drawing(
+    val shapes: List<Shape>,
+    val points: Points,
+    val plain: Plain,
+    val pair: Pair<Int, Int>,
+)
+
+// generated code can't read the classes below, compiling this module checks the processor skips them
+
+@Suppress("UnusedPrivateClass")
+private data class PrivateState(
+    val value: Int,
+)
+
+class Owner(
+    val name: String,
+) {
+    @Suppress("UnusedPrivateClass")
+    private class Secret(
+        val value: Int,
+    )
+
+    companion object {
+        const val DEFAULT = "owner"
+    }
+}
+
+abstract class Figure(
+    val sides: Int,
+)
+
+enum class Color {
+    Red,
+}
+
+@Suppress("unused")
+fun local(): Any {
+    data class Local(
+        val value: Int,
+    )
+
+    return Local(1)
+}

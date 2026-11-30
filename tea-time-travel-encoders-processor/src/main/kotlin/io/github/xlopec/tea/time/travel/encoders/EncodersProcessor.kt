@@ -236,10 +236,11 @@ private fun KSClassDeclaration.heldTypes(): List<KSType> =
 
 private fun KSClassDeclaration.isLibraryValue(): Boolean =
     isPublic() &&
-        LibraryPackagesLeftToRuntime.none { prefix -> packageName.asString().startsWith(prefix) } &&
+        LibraryPackagesLeftToRuntime.none { root -> packageName.asString().let { name -> name == root || name.startsWith("$root.") } } &&
         (Modifier.DATA in modifiers || classKind == ClassKind.OBJECT || Modifier.SEALED in modifiers)
 
-private val LibraryPackagesLeftToRuntime = listOf("kotlin.", "kotlinx.", "java.", "javax.", "android.")
+// e.g. kotlin.Pair lives in the root package itself
+private val LibraryPackagesLeftToRuntime = listOf("kotlin", "kotlinx", "java", "javax", "android")
 
 private fun KSDeclaration.withNested(): Sequence<KSDeclaration> =
     sequenceOf(this) + ((this as? KSClassDeclaration)?.declarations?.flatMap(KSDeclaration::withNested) ?: emptySequence())
@@ -279,10 +280,18 @@ private fun KSClassDeclaration.encoderEntry(): String {
 // state is what fields hold, other modules' internal properties aren't accessible
 private fun KSPropertyDeclaration.isEncodable(): Boolean =
     extensionReceiver == null &&
-        hasBackingField &&
+        (hasBackingField || isLibraryConstructorProperty()) &&
         !isDelegated() &&
         !isInaccessiblyDeprecated() &&
         (isPublic() || (isInternal() && origin == Origin.KOTLIN))
+
+// KSP doesn't always tell compiled properties have a backing field, e.g. ones of a library's sealed subclasses,
+// a property the primary constructor declares has one
+private fun KSPropertyDeclaration.isLibraryConstructorProperty(): Boolean =
+    origin == Origin.KOTLIN_LIB &&
+        (parentDeclaration as? KSClassDeclaration)?.primaryConstructor?.parameters.orEmpty().any { parameter ->
+            (parameter.isVal || parameter.isVar) && parameter.name?.asString() == simpleName.asString()
+        }
 
 // a property deprecated with an error can't be read at all
 private fun KSPropertyDeclaration.isInaccessiblyDeprecated(): Boolean = annotations.any { annotation ->

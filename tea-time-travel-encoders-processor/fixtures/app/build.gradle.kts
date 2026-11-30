@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(projects.teaTimeTravel)
     implementation(projects.teaTimeTravelEncodersProcessor.fixtures.feature)
+    implementation(projects.teaTimeTravelEncodersProcessor.fixtures.library)
     ksp(projects.teaTimeTravelEncodersProcessor)
 
     testImplementation(libs.junit)
