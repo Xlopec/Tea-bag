@@ -24,7 +24,7 @@ dependencies {
 }
 
 tasks.configureEach {
-    if (name.startsWith("compile") && name != "compileCommonMainKotlinMetadata" || name.endsWith("SourcesJar")) {
+    if ((name.startsWith("compile") && name != "compileCommonMainKotlinMetadata") || name.endsWith("SourcesJar")) {
         dependsOn("kspCommonMainKotlinMetadata")
     }
 }

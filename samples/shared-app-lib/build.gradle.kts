@@ -169,7 +169,6 @@ dependencies {
     add("kspIosSimulatorArm64", projects.teaTimeTravelEncodersProcessor)
 }
 
-
 ksp {
     // services, network models, generated storage and resources aren't state
     arg(

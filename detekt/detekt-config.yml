@@ -24,7 +24,7 @@ console-reports:
 
 comments:
   active: true
-  excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/iosTest/**', '**/appleTest/**', '**/linuxTest/**', '**/mingwTest/**', '**/nonWebTest/**', '**/iosMain/**', '**/tea-navigation/**', '**/*.Test.kt', '**/*.Spec.kt', '**/*.Spek.kt', '**/app/**', '**/convention-plugins/**', '**/samples/**']
+  excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/iosTest/**', '**/appleTest/**', '**/linuxTest/**', '**/mingwTest/**', '**/nonWebTest/**', '**/iosMain/**', '**/tea-navigation/**', '**/*.Test.kt', '**/*.Spec.kt', '**/*.Spek.kt', '**/app/**', '**/convention-plugins/**', '**/samples/**', '**/fixtures/**']
   DocumentationOverPrivateFunction:
     active: false
   DocumentationOverPrivateProperty:
