@@ -14,7 +14,7 @@ dependencies {
 }
 
 ksp {
-    arg("tea.encoders.module", "fixture app")
+    arg("tea.encoders.module", "FixtureApp")
 }
 
 tasks.test {

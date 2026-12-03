@@ -73,7 +73,17 @@ private class EncodersProcessor(
         processed = true
 
         // the option only matters when two modules share a name
-        val module = (options[ModuleOption] ?: moduleName(resolver)).toIdentifier()
+        val option = options[ModuleOption]
+
+        if (option != null && !isModuleName(option)) {
+            logger.error(
+                "KSP option $ModuleOption names the generated object, so it must be an identifier, " +
+                    "e.g. FixtureApp, but was \"$option\"",
+            )
+            return emptyList()
+        }
+
+        val module = option ?: moduleName(resolver).toIdentifier()
         val moduleEncoders = "${module}Encoders"
         val include = options[IncludeOption]?.let(::NamePatterns)
         val exclude = options[ExcludeOption]?.let(::NamePatterns)
@@ -342,6 +352,11 @@ private fun KSType.render(): String {
     return name + arguments + if (isMarkedNullable) "?" else ""
 }
 
+internal fun isModuleName(
+    name: String,
+): Boolean = name.matches(Regex("[A-Za-z_][A-Za-z0-9_]*"))
+
+// module names Gradle gives, e.g. shared-app-lib, aren't identifiers
 private fun String.toIdentifier(): String =
     split(Regex("[^A-Za-z0-9]+")).filter(String::isNotEmpty).joinToString(separator = "") { part ->
         part.replaceFirstChar(Char::uppercaseChar)

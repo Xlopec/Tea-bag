@@ -161,7 +161,9 @@ them:
   classes, e.g. dates, show as their string representation. The KSP options `tea.encoders.include` and
   `tea.encoders.exclude` take comma separated patterns of qualified class names, `*` standing for one segment and `**`
   for any, to keep services and the like out, e.g. `**.network.**, **Impl`; they show as their string representation
-  then. Set the KSP option `tea.encoders.module` only when two modules of different builds share a name.
+  then. The generated object is named after the module, e.g. `SharedAppLibEncoders`. Only when two modules of different
+  builds share a name, rename one with the KSP option `tea.encoders.module`, a Kotlin identifier, e.g.
+  `arg("tea.encoders.module", "CoreUi")` names it `CoreUiEncoders`.
 
   The generated factory takes hand written encoders that override the generated ones, later ones win:
 
@@ -171,7 +173,8 @@ them:
 
   To create the encoders in common code of a multiplatform module, run the processor with `kspCommonMainMetadata` and
   add its output to `commonMain`. Common code can't discover the encoders of other modules, so name them with the
-  `tea.encoders.module` option and pass them explicitly, e.g. `AppEncoders(FeatureEncoders.types)`.
+  `tea.encoders.module` option and pass them explicitly, e.g. `AppEncoders(FeatureEncoders.types)` for a feature module
+  setting it to `Feature`.
 - **kotlinx.serialization**, for apps whose types are `@Serializable` already: pass
   `serializers = Serializers(Message.serializer(), AppState.serializer(), Command.serializer())` instead.
 

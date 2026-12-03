@@ -31,5 +31,5 @@ tasks.configureEach {
 
 ksp {
     // names the generated encoders, common code passes them explicitly
-    arg("tea.encoders.module", "common feature")
+    arg("tea.encoders.module", "CommonFeature")
 }
