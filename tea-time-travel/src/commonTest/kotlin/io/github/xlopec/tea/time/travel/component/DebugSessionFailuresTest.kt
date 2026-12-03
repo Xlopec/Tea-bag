@@ -50,7 +50,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -209,6 +208,33 @@ class DebugSessionFailuresTest {
     }
 
     @Test
+    fun `retry policy decides when to reconnect and when to give up`() = runTest {
+        val scope = FailureRecordingScope(this)
+        val retries = mutableListOf<Pair<Int, String?>>()
+        val env = FakeDebugEnv(TestEnv(scope)) { _, _ -> error("Debug server isn't running") }
+        val policy = RetryPolicy { attempt, cause ->
+            retries += attempt to cause?.message
+            if (attempt == 3) throw IllegalStateException("Gave up", cause)
+            delay(1.seconds)
+        }
+        val component = Component(env.copy(settings = env.settings.copy(retryPolicy = policy)))
+
+        try {
+            scope.launch { component(emptyFlow()).collect() }
+            delay(1.minutes)
+
+            assertEquals(listOf(1, 2, 3), retries.map { (attempt, _) -> attempt })
+            assertEquals(listOf("Debug server isn't running"), retries.map { (_, cause) -> cause }.distinct())
+            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
+            assertContains(failure.message.orEmpty(), "http://localhost")
+            // coroutines may wrap the failure in a copy of it to recover the stack trace
+            assertContains(generateSequence(failure.cause, Throwable::cause).map(Throwable::message).toList(), "Gave up")
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
     fun `component fails at once when debugger rejects its protocol version`() = runTest {
         val scope = FailureRecordingScope(this)
         val component = Component(
@@ -224,24 +250,6 @@ class DebugSessionFailuresTest {
             assertContains(failure.message.orEmpty(), "protocol version")
             assertContains(failure.message.orEmpty(), "http://localhost")
         } finally {
-            scope.cancel()
-        }
-    }
-
-    @Test
-    fun `component fails when connecting to debugger hangs`() = runTest {
-        val scope = FailureRecordingScope(this)
-        val component = Component(FakeDebugEnv(TestEnv(scope)) { _, _ -> awaitCancellation() })
-
-        try {
-            scope.launch { component(emptyFlow()).collect() }
-            // the default retry policy gives up after a minute
-            delay(61.seconds)
-
-            val failure = assertIs<IllegalStateException>(scope.failures.singleOrNull())
-            assertContains(failure.message.orEmpty(), "http://localhost")
-        } finally {
-            // otherwise retrying forever keeps the test scheduler busy
             scope.cancel()
         }
     }

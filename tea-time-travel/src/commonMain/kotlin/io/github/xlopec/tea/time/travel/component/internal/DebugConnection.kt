@@ -42,39 +42,26 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
-// or to send ends the session, then it reconnects according to the retry policy and tells the debugger the whole
-// history, see sync. It gives up when the debugger stays unreachable for the policy's timeout, however long connection
-// attempts take. The current session, if any, is published to sessions.
+// or to send ends the session, then it reconnects when the retry policy says so and tells the debugger the whole
+// history, see sync. It fails once the policy gives up. The current session, if any, is published to sessions.
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<ServerMessage<J>>,
     sessions: MutableStateFlow<DebugSession<J>?>,
     sync: suspend () -> ServerMessage<J>,
 ): Job = launch {
-    val policy = env.settings.retryPolicy
-    var backoff = policy.initialDelay
-    var lastFailure: Throwable? = null
-    // runs while the debugger is unreachable
-    var giveUp: Job? = null
+    // failed attempts since the component was last connected
+    var attempt = 0
     var connectedBefore = false
 
     while (true) {
-        if (giveUp == null) {
-            giveUp = launch {
-                delay(policy.timeout)
-                throw IllegalStateException(
-                    "Can't reach the time travel debugger at ${env.settings.url} for ${policy.timeout}",
-                    lastFailure,
-                )
-            }
-        }
+        var failure: Throwable? = null
 
         try {
             env.settings.sessionFactory(env.settings) {
@@ -96,9 +83,7 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                 sessions.value = this
                 connectedBefore = true
                 // connected and caught up
-                giveUp?.cancel()
-                giveUp = null
-                backoff = policy.initialDelay
+                attempt = 0
 
                 for (message in outbox) deliver(message)
             }
@@ -114,13 +99,17 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                 )
             }
 
-            lastFailure = expectedFailure
+            failure = expectedFailure
         } finally {
             sessions.value = null
         }
 
-        delay(backoff)
-        backoff = (backoff * 2).coerceAtMost(policy.maxDelay)
+        try {
+            env.settings.retryPolicy.retry(++attempt, failure)
+        } catch (expectedGiveUp: Throwable) {
+            currentCoroutineContext().ensureActive()
+            throw IllegalStateException("Can't reach the time travel debugger at ${env.settings.url}", expectedGiveUp)
+        }
     }
 }
 

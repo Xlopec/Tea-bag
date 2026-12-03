@@ -31,6 +31,7 @@ import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.*
+import kotlinx.coroutines.delay
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -69,15 +70,40 @@ public data class Settings<J>(
 
 /**
  * Tells how a debuggable component reconnects to the debug server. The component waits for the server while
- * reconnecting, so the delay between attempts doubles after each failure, and when no packet could be delivered
- * for [timeout] the component fails with an [IllegalStateException].
+ * reconnecting, and fails with an [IllegalStateException] caused by what the policy throws to give up.
+ */
+public fun interface RetryPolicy {
+    /**
+     * Called after a connection attempt failed or the connection broke, suspends until the next attempt or throws
+     * to give up.
+     *
+     * @param attempt number of the failed attempt, counting from 1 again once the component reconnects
+     * @param cause what went wrong, `null` when the server closed the connection
+     */
+    public suspend fun retry(
+        attempt: Int,
+        cause: Throwable?,
+    )
+}
+
+/**
+ * Creates a [RetryPolicy] that doubles the delay between attempts after each failure and gives up once it has
+ * waited for [timeout] in total.
  *
  * @param initialDelay delay before the first reconnection attempt
  * @param maxDelay upper bound of the delay between attempts
- * @param timeout how long to keep trying without delivering a packet, [Duration.INFINITE] to never give up
+ * @param timeout how long to wait in total without connecting, [Duration.INFINITE] to never give up
  */
-public data class RetryPolicy(
-    val initialDelay: Duration = 500.milliseconds,
-    val maxDelay: Duration = 5.seconds,
-    val timeout: Duration = 60.seconds,
-)
+public fun RetryPolicy(
+    initialDelay: Duration = 500.milliseconds,
+    maxDelay: Duration = 5.seconds,
+    timeout: Duration = 60.seconds,
+): RetryPolicy = RetryPolicy { attempt, cause ->
+    val delays = generateSequence(initialDelay) { previous -> (previous * 2).coerceAtMost(maxDelay) }
+        .take(attempt)
+        .toList()
+    val waited = delays.dropLast(1).fold(Duration.ZERO, Duration::plus)
+
+    if (waited >= timeout) throw IllegalStateException("Gave up after waiting for $waited", cause)
+    delay(delays.last())
+}
