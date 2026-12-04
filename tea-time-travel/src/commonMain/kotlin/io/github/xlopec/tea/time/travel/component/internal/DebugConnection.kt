@@ -42,7 +42,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -67,28 +69,40 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
         var failure: Throwable? = null
 
         try {
-            env.settings.sessionFactory(env.settings) {
-                // a connection that stays open while nothing gets through, e.g. the debugger's machine went to sleep,
-                // would hold the outbox and the component with it
-                suspend fun deliver(
-                    message: ServerMessage<J>,
-                ) = withTimeoutOrNull(SendTimeout) { invoke(NotifyServer(Uuid.random(), env.settings.id, message)) }
-                    ?: throw IllegalStateException("The time travel debugger took no packet for $SendTimeout")
-
-                // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history
-                // first, packets queued before it are part of it
-                var catchingUp = connectedBefore
-                if (catchingUp) syncs.send(Unit)
-
-                sessions.value = this
-                connectedBefore = true
-
-                for (message in outbox) {
-                    if (catchingUp && message !is NotifyComponentSynced) continue
-                    catchingUp = false
-                    deliver(message)
-                    attempt = 0
+            coroutineScope {
+                // e.g. a server that accepts the connection but never answers the handshake
+                val connecting = launch {
+                    delay(ConnectTimeout)
+                    throw IllegalStateException("Couldn't connect to the time travel debugger within $ConnectTimeout")
                 }
+
+                env.settings.sessionFactory(env.settings) {
+                    connecting.cancel()
+
+                    // a connection that stays open while nothing gets through, e.g. the debugger's machine went to sleep,
+                    // would hold the outbox and the component with it
+                    suspend fun deliver(
+                        message: ServerMessage<J>,
+                    ) = withTimeoutOrNull(SendTimeout) {
+                        invoke(NotifyServer(Uuid.random(), env.settings.id, message))
+                    } ?: throw IllegalStateException("The time travel debugger took no packet for $SendTimeout")
+
+                    // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history
+                    // first, packets queued before it are part of it
+                    var catchingUp = connectedBefore
+                    if (catchingUp) syncs.send(Unit)
+
+                    sessions.value = this
+                    connectedBefore = true
+
+                    for (message in outbox) {
+                        if (catchingUp && message !is NotifyComponentSynced) continue
+                        catchingUp = false
+                        deliver(message)
+                        attempt = 0
+                    }
+                }
+                connecting.cancel()
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate
@@ -117,6 +131,7 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
 }
 
 private val SendTimeout = 10.seconds
+private val ConnectTimeout = 10.seconds
 
 internal fun <M, S, C, J> ValueCodec<M, S, C, J>.toSyncedMessage(
     history: List<History.Entry<Snapshot<M, S, C>>>,

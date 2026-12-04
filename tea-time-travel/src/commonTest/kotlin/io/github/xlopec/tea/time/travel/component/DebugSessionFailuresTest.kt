@@ -51,6 +51,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -405,6 +406,27 @@ class DebugSessionFailuresTest {
             )
             // it's the same snapshot, so the debugger must see the same id
             assertEquals(broken.attempted.single().payload.snapshotId, synced.snapshots.first().id)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `component connects again when connecting hangs`() = runTest {
+        val session = RecordingDebugSession()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                // e.g. the server accepts the connection but never answers the handshake
+                if (++attempts == 1) awaitCancellation()
+                session.block()
+            },
+        )
+
+        component(emptyFlow()).test {
+            delay(1.minutes)
+
+            assertEquals(Initial(currentState = "", commands = emptySet()), awaitItem())
+            assertEquals(2, attempts)
             cancelAndIgnoreRemainingEvents()
         }
     }
