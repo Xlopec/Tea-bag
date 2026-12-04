@@ -102,8 +102,8 @@ public fun RetryPolicy(
     val delays = generateSequence(initialDelay) { previous -> (previous * 2).coerceAtMost(maxDelay) }
         .take(attempt)
         .toList()
-    val waited = delays.dropLast(1).fold(Duration.ZERO, Duration::plus)
+    val waited = minOf(delays.dropLast(1).fold(Duration.ZERO, Duration::plus), timeout)
 
     if (waited >= timeout) throw IllegalStateException("Gave up after waiting for $waited", cause)
-    delay(delays.last())
+    delay(minOf(delays.last(), timeout - waited))
 }
