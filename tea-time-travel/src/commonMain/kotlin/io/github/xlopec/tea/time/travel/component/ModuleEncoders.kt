@@ -84,6 +84,8 @@ private class ClassEncoders(
     private fun encodeStructure(
         value: Any,
     ): JsonElement = when (value) {
+        // ponytail: keys whose strings collide, e.g. 1 and "1", keep only the last entry; encode such maps as
+        // key/value pairs if mixed key types ever show up in app state
         is Map<*, *> -> JsonObject(value.entries.associate { (key, item) -> key.toString() to encode(item) })
         is Iterable<*> -> JsonArray(value.map(::encode))
         is Array<*> -> JsonArray(value.map(::encode))
