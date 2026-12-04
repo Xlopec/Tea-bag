@@ -1,0 +1,165 @@
+<idea-plugin>
+    <id>com.github.Xlopec.elm.time.travel</id>
+    <name>Time Travel Debugger</name>
+    <version>SNAPSHOT</version>
+    <vendor email="maksimolejn720@gmail.com">Maksym Oliinyk</vendor>
+
+    <description><![CDATA[
+    The Time Travel Debugger plugin provides support to debug TEA applications that use <a href="https://github.com/Xlopec/Tea-bag">TEA-bag library</a>
+    ]]></description>
+
+    <change-notes><![CDATA[
+      Initial EAP version with basic debugging and rendering support
+    ]]>
+    </change-notes>
+
+    <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/build_number_ranges.html for description -->
+    <idea-version since-build="173.0"/>
+
+    <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/plugin_compatibility.html
+         on how to target different products -->
+    <!-- uncomment to enable plugin in all products -->
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.java</depends>
+    <depends>com.intellij.modules.compose</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Add your extensions here -->
+        <toolWindow anchor="right"
+                    factoryClass="io.github.xlopec.tea.time.travel.plugin.ui.SideToolWindowFactory"
+                    secondary="false"
+                    canCloseContents="false"
+                    icon="TeaBagIcons.ToolWindowIcon"
+                    id="Time Traveller"/>
+
+        <projectConfigurable id="io.github.xlopec.tea.core.plugin"
+                             displayName="Tea Time Traveller"
+                             groupId="tools"
+                             instance="io.github.xlopec.tea.time.travel.plugin.feature.settings.PluginSettings"/>
+
+        <notificationGroup id="Tea Time Traveller"
+                           displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <action id="TeaTimeTravel.JumpToStateTypeSource"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.JumpToStateTypeSourceAction"
+                text="Jump to Type Source"
+                icon="AllIcons.Actions.Find"
+                use-shortcut-of="XDebugger.JumpToTypeSource"/>
+
+        <action id="TeaTimeTravel.PreviewSnapshot"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.PreviewSnapshotAction"
+                text="Preview Snapshot in App"
+                description="Shows the selected snapshot in the app, app input is ignored until resumed">
+            <keyboard-shortcut keymap="$default" first-keystroke="SPACE"/>
+        </action>
+
+        <action id="TeaTimeTravel.RestartFromSnapshot"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.RestartFromSnapshotAction"
+                text="Restart App from Snapshot"
+                description="Makes the selected snapshot the app's live state and drops the snapshots after it">
+            <keyboard-shortcut keymap="$default" first-keystroke="control F5"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta R" replace-all="true"/>
+        </action>
+
+        <action id="TeaTimeTravel.RestartFromSnapshotRerunningCommands"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.RestartFromSnapshotRerunningCommandsAction"
+                text="Restart App from Snapshot and Re-Run Commands"
+                description="Restarts the app from the selected snapshot and runs the snapshot's commands again">
+            <keyboard-shortcut keymap="$default" first-keystroke="control shift F5"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta shift R" replace-all="true"/>
+        </action>
+
+        <action id="TeaTimeTravel.ReplaySnapshotMessage"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.ReplaySnapshotMessageAction"
+                text="Replay Snapshot Message"
+                description="Applies the selected snapshot's message to the app's live state">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt R"/>
+        </action>
+
+        <action id="TeaTimeTravel.ResumeLive"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.ResumeLiveAction"
+                text="Resume App"
+                description="Stops previewing a snapshot, the app shows its live state again">
+            <keyboard-shortcut keymap="$default" first-keystroke="F9"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt R"/>
+        </action>
+
+        <action id="TeaTimeTravel.RemoveSnapshot"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.RemoveSnapshotAction"
+                text="Delete Snapshot"
+                description="Deletes the selected snapshot from the plugin">
+            <keyboard-shortcut keymap="$default" first-keystroke="DELETE"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="BACK_SPACE"/>
+        </action>
+
+        <action id="TeaTimeTravel.RemoveAllSnapshots"
+                class="io.github.xlopec.tea.time.travel.plugin.feature.component.ui.RemoveAllSnapshotsAction"
+                text="Delete All Snapshots"
+                description="Deletes all snapshots of the component from the plugin">
+            <keyboard-shortcut keymap="$default" first-keystroke="control DELETE"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta BACK_SPACE" replace-all="true"/>
+        </action>
+
+        <action id="TeaTimeTravel.ShowTreePopup"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.ShowTreePopupAction"
+                text="Show Snapshot Tree Context Menu"
+                description="Shows the context menu of the row selected in the snapshot tree">
+            <keyboard-shortcut keymap="$default" first-keystroke="CONTEXT_MENU"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="shift F10"/>
+        </action>
+
+        <action id="TeaTimeTravel.SelectNextComponent"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.SelectNextComponentAction"
+                text="Select Next Component"
+                description="Selects the next component tab of the time travel tool window"
+                use-shortcut-of="NextTab"/>
+
+        <action id="TeaTimeTravel.SelectPreviousComponent"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.SelectPreviousComponentAction"
+                text="Select Previous Component"
+                description="Selects the previous component tab of the time travel tool window"
+                use-shortcut-of="PreviousTab"/>
+
+        <action id="TeaTimeTravel.StartServer"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.StartServerAction"
+                text="Start Time Travel Server"
+                description="Starts the server debuggable apps connect to">
+            <keyboard-shortcut keymap="$default" first-keystroke="shift F10"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="control R" replace-all="true"/>
+        </action>
+
+        <action id="TeaTimeTravel.StopServer"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.StopServerAction"
+                text="Stop Time Travel Server"
+                description="Stops the server debuggable apps connect to">
+            <keyboard-shortcut keymap="$default" first-keystroke="control F2"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta F2" replace-all="true"/>
+        </action>
+
+        <action id="TeaTimeTravel.ImportSession"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.ImportSessionAction"
+                text="Import Time Travel Session"
+                description="Imports snapshots saved to a file"/>
+
+        <action id="TeaTimeTravel.ExportSession"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.ExportSessionAction"
+                text="Export Time Travel Session"
+                description="Saves the snapshots to a file"/>
+
+        <action id="TeaTimeTravel.OpenSettings"
+                class="io.github.xlopec.tea.time.travel.plugin.ui.OpenSettingsAction"
+                text="Time Travel Settings"
+                description="Opens the time travel plugin settings"/>
+
+        <group id="TeaTimeTravel.StateTreePopup">
+            <reference ref="XDebugger.CopyValue"/>
+            <reference ref="XDebugger.CopyName"/>
+            <reference ref="XDebugger.CompareValueWithClipboard"/>
+            <separator/>
+            <reference ref="TeaTimeTravel.JumpToStateTypeSource"/>
+        </group>
+    </actions>
+
+</idea-plugin>
