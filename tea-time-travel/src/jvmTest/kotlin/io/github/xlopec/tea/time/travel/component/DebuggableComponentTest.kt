@@ -25,9 +25,11 @@
 package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.component.ComponentTestBase
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 
@@ -46,6 +48,8 @@ class DebuggableComponentTest : ComponentTestBase({ env ->
 })
 
 private object AcceptingDebugSession : DebugSession<JsonElement> {
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
+
     override suspend fun invoke(
         packet: NotifyServer<JsonElement>,
     ) = Unit

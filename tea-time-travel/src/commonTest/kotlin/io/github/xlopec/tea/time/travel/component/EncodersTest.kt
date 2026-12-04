@@ -28,12 +28,14 @@ import io.github.xlopec.tea.core.invoke
 import io.github.xlopec.tea.time.travel.fake.AnySnapshotId
 import io.github.xlopec.tea.time.travel.fake.CharEnv
 import io.github.xlopec.tea.time.travel.fake.withAnyId
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
@@ -48,6 +50,8 @@ class EncodersTest {
     fun `component shows the debugger its values the way its encoders encode them`() = runTest {
         val packets = mutableListOf<NotifyServer<JsonElement>>()
         val session = object : DebugSession<JsonElement> {
+            override val requests = emptyFlow<ClientMessage<Nothing>>()
+
             override suspend fun invoke(
                 packet: NotifyServer<JsonElement>,
             ) {

@@ -48,6 +48,10 @@ import io.github.xlopec.tea.time.travel.component.internal.asValueCodec
 import io.github.xlopec.tea.time.travel.component.internal.launchDebugConnection
 import io.github.xlopec.tea.time.travel.component.internal.liveFor
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
+import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
+import io.github.xlopec.tea.time.travel.protocol.RestartFrom
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.HttpClient
@@ -229,10 +233,16 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         merge<suspend () -> Unit>(
             appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { m -> { timeline.onAppMessage(m) } },
             effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { e -> { timeline.onEffectMessage(e) } },
-            sessions.follow { session -> session.jumps }.map { id -> { timeline.preview(id) } },
-            sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
-            sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },
-            sessions.follow { session -> session.replays }.map { id -> { timeline.replay(id) } },
+            sessions.follow { session -> session.requests }.map { request ->
+                {
+                    when (request) {
+                        is JumpTo -> timeline.preview(request.id)
+                        Resume -> timeline.resume()
+                        is RestartFrom -> timeline.restartFrom(request)
+                        is ReplayMessage -> timeline.replay(request.id)
+                    }
+                }
+            },
             syncs.receiveAsFlow().map { { timeline.sync() } },
         ).collect { handle -> handle() }
     }

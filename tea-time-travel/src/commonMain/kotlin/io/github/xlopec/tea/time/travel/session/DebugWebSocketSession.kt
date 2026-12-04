@@ -26,20 +26,14 @@ package io.github.xlopec.tea.time.travel.session
 
 import io.github.xlopec.tea.time.travel.component.Settings
 import io.github.xlopec.tea.time.travel.protocol.ClientMessage
-import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
-import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
-import io.github.xlopec.tea.time.travel.protocol.RestartFrom
-import io.github.xlopec.tea.time.travel.protocol.Resume
-import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.ktor.websocket.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.serialization.json.JsonElement
@@ -49,15 +43,7 @@ internal class DebugWebSocketSession(
     socketSession: WebSocketSession,
 ) : DebugSession<JsonElement>, WebSocketSession by socketSession {
 
-    private val requests: Flow<ClientMessage<Nothing>> = incomingPackets(settings).map { packet -> packet.message }
-
-    override val jumps: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? JumpTo)?.id }
-
-    override val resumes: Flow<Unit> = requests.mapNotNull { request -> if (request == Resume) Unit else null }
-
-    override val restarts: Flow<RestartFrom> = requests.mapNotNull { request -> request as? RestartFrom }
-
-    override val replays: Flow<SnapshotId> = requests.mapNotNull { request -> (request as? ReplayMessage)?.id }
+    override val requests: Flow<ClientMessage<Nothing>> = incomingPackets(settings).map { packet -> packet.message }
 
     override suspend fun invoke(packet: NotifyServer<JsonElement>) =
         send(PacketCodec.encode(packet))

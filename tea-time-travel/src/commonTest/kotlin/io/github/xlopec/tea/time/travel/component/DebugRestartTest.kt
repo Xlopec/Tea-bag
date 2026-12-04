@@ -33,6 +33,8 @@ import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
 import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
@@ -55,8 +57,8 @@ class DebugRestartTest {
     @Test
     fun `restarting cancels the effects of the dropped timeline`() = runTest {
         val messages = Channel<Char>()
-        val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession(restarts = restarts)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val effectGate = CompletableDeferred<Unit>()
         // message 'x' starts an effect that answers with 'y' once the gate opens
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
@@ -70,7 +72,7 @@ class DebugRestartTest {
             delay(1.seconds)
             val snapshotA = session.packets[1].payload.snapshotId
 
-            restarts.emit(RestartFrom(snapshotA, rerunCommands = false))
+            requests.emit(RestartFrom(snapshotA, rerunCommands = false))
 
             assertEquals(Initial(currentState = "a", commands = emptySet()), awaitItem())
             effectGate.complete(Unit)
@@ -83,8 +85,8 @@ class DebugRestartTest {
     @Test
     fun `restarting with commands runs the effects of that snapshot again`() = runTest {
         val messages = Channel<Char>()
-        val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession(restarts = restarts)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val effectGate = CompletableDeferred<Unit>()
         var effectRuns = 0
         val component = Component(
@@ -111,7 +113,7 @@ class DebugRestartTest {
             delay(1.seconds)
             val snapshotX = session.packets[1].payload.snapshotId
 
-            restarts.emit(RestartFrom(snapshotX, rerunCommands = true))
+            requests.emit(RestartFrom(snapshotX, rerunCommands = true))
 
             assertEquals(Initial(currentState = "x", commands = setOf('x')), awaitItem())
             effectGate.complete(Unit)
@@ -126,9 +128,8 @@ class DebugRestartTest {
     @Test
     fun `restarting drops the snapshots after it and continues from it`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession(jumps = jumps, restarts = restarts)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -141,10 +142,10 @@ class DebugRestartTest {
             val snapshotA = session.packets[1].payload.snapshotId
             val snapshotB = session.packets[2].payload.snapshotId
 
-            restarts.emit(RestartFrom(snapshotA, rerunCommands = false))
+            requests.emit(RestartFrom(snapshotA, rerunCommands = false))
             awaitItem()
 
-            jumps.emit(snapshotB)
+            requests.emit(JumpTo(snapshotB))
             delay(1.seconds)
             expectNoEvents()
             messages.send('c')
@@ -154,8 +155,8 @@ class DebugRestartTest {
 
     @Test
     fun `restarting doesn't initialize the component again when the resolver is its only subscriber`() = runTest {
-        val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession(restarts = restarts)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         var initializations = 0
 
         // nothing but the resolver subscribes to the component
@@ -163,7 +164,7 @@ class DebugRestartTest {
         delay(1.seconds)
         val initial = session.packets.single().payload.snapshotId
 
-        restarts.emit(RestartFrom(initial, rerunCommands = false))
+        requests.emit(RestartFrom(initial, rerunCommands = false))
         delay(1.seconds)
 
         assertEquals(1, initializations)
@@ -178,8 +179,8 @@ class DebugRestartTest {
 
     @Test
     fun `restarting from an unknown snapshot changes nothing and tells so`() = runTest {
-        val restarts = MutableSharedFlow<RestartFrom>()
-        val session = RecordingDebugSession(restarts = restarts)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {
@@ -187,7 +188,7 @@ class DebugRestartTest {
             delay(1.seconds)
             val unknown = SnapshotId(Uuid.random())
 
-            restarts.emit(RestartFrom(unknown, rerunCommands = false))
+            requests.emit(RestartFrom(unknown, rerunCommands = false))
             delay(1.seconds)
 
             expectNoEvents()

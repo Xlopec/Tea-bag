@@ -24,14 +24,11 @@
 
 package io.github.xlopec.tea.time.travel.session
 
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
-import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
-import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.Resume
-import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * A debug session with the ability to observe requests of the debug server and the ability to send notifications.
@@ -41,28 +38,9 @@ import kotlinx.coroutines.flow.emptyFlow
 public interface DebugSession<J> {
 
     /**
-     * Snapshots the debug server asks to jump to, see [JumpTo]
+     * Requests of the debug server, e.g. [JumpTo] or [Resume], in the order the server sent them
      */
-    public val jumps: Flow<SnapshotId>
-        get() = emptyFlow()
-
-    /**
-     * Requests of the debug server to stop previewing and show the live timeline again, see [Resume]
-     */
-    public val resumes: Flow<Unit>
-        get() = emptyFlow()
-
-    /**
-     * Requests of the debug server to continue from a past snapshot, see [RestartFrom]
-     */
-    public val restarts: Flow<RestartFrom>
-        get() = emptyFlow()
-
-    /**
-     * Snapshots whose messages the debug server asks to apply again, see [ReplayMessage]
-     */
-    public val replays: Flow<SnapshotId>
-        get() = emptyFlow()
+    public val requests: Flow<ClientMessage<Nothing>>
 
     /**
      * Sends [packet] to debug server.

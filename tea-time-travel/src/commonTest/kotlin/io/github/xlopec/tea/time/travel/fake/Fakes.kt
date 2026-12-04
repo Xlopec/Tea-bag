@@ -33,6 +33,7 @@ import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.time.travel.component.DebugEnv
 import io.github.xlopec.tea.time.travel.component.Settings
 import io.github.xlopec.tea.time.travel.component.internal.ValueCodec
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
@@ -42,7 +43,6 @@ import io.github.xlopec.tea.time.travel.protocol.NotifyRestarted
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
-import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.ServerMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.session.DebugSession
@@ -102,10 +102,7 @@ internal object IdentityCodec : ValueCodec<Any?, Any?, Any?, Any?> {
 }
 
 class RecordingDebugSession(
-    override val jumps: Flow<SnapshotId> = emptyFlow(),
-    override val resumes: Flow<Unit> = emptyFlow(),
-    override val restarts: Flow<RestartFrom> = emptyFlow(),
-    override val replays: Flow<SnapshotId> = emptyFlow(),
+    override val requests: Flow<ClientMessage<Nothing>> = emptyFlow(),
 ) : DebugSession<Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()

@@ -27,12 +27,14 @@ package io.github.xlopec.tea.time.travel.component
 import io.github.xlopec.tea.core.Initial
 import io.github.xlopec.tea.core.command
 import io.github.xlopec.tea.core.invoke
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.PacketCodec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -51,6 +53,8 @@ class SerializersContractTest {
     fun `component encodes attached and snapshot packets in the agreed wire format`() = runTest {
         val packets = mutableListOf<NotifyServer<JsonElement>>()
         val session = object : DebugSession<JsonElement> {
+            override val requests = emptyFlow<ClientMessage<Nothing>>()
+
             override suspend fun invoke(
                 packet: NotifyServer<JsonElement>,
             ) {

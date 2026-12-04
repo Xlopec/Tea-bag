@@ -33,12 +33,15 @@ import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
 import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
@@ -56,8 +59,8 @@ class DebugJumpTest {
     @Test
     fun `jumping to a snapshot emits its state and nothing else`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(jumps = jumps)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         var initializations = 0
         val component = Component(FakeDebugEnv(CharEnv(onInitialize = { initializations++ }), session))
 
@@ -70,7 +73,7 @@ class DebugJumpTest {
             delay(1.seconds)
             val snapshotA = session.packets[1].payload.snapshotId
 
-            jumps.emit(snapshotA)
+            requests.emit(JumpTo(snapshotA))
 
             // effects of the past snapshot must not run again
             assertEquals(Initial(currentState = "a", commands = emptySet()), awaitItem())
@@ -92,8 +95,8 @@ class DebugJumpTest {
     @Test
     fun `effects keep running on the live timeline while previewing and the future stays`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(jumps = jumps)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val effectGate = CompletableDeferred<Unit>()
         // message 'x' starts an effect that answers with 'y' once the gate opens
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
@@ -108,7 +111,7 @@ class DebugJumpTest {
             val snapshotA = session.packets[1].payload.snapshotId
             val snapshotX = session.packets[2].payload.snapshotId
 
-            jumps.emit(snapshotA)
+            requests.emit(JumpTo(snapshotA))
             assertEquals(Initial(currentState = "a", commands = emptySet()), awaitItem())
 
             effectGate.complete(Unit)
@@ -121,7 +124,7 @@ class DebugJumpTest {
                 session.packets.last().payload.withAnyId(),
             )
             // previewing drops nothing
-            jumps.emit(snapshotX)
+            requests.emit(JumpTo(snapshotX))
             assertEquals(Initial(currentState = "ax", commands = emptySet()), awaitItem())
         }
     }
@@ -129,9 +132,8 @@ class DebugJumpTest {
     @Test
     fun `resuming shows the live timeline again`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val resumes = MutableSharedFlow<Unit>()
-        val session = RecordingDebugSession(jumps = jumps, resumes = resumes)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val effectGate = CompletableDeferred<Unit>()
         val component = Component(FakeDebugEnv(CharEnv(onCommand = { c -> if (c == 'x') effectGate.await().let { 'y' } else null }), session))
 
@@ -140,13 +142,13 @@ class DebugJumpTest {
             messages.send('x')
             awaitItem()
             delay(1.seconds)
-            jumps.emit(session.packets[0].payload.snapshotId)
+            requests.emit(JumpTo(session.packets[0].payload.snapshotId))
             awaitItem()
             effectGate.complete(Unit)
             delay(1.seconds)
             val head = session.packets.last().payload.snapshotId
 
-            resumes.emit(Unit)
+            requests.emit(Resume)
 
             // the effect's result landed on the live timeline while previewing
             assertEquals(Initial(currentState = "xy", commands = emptySet()), awaitItem())
@@ -161,8 +163,8 @@ class DebugJumpTest {
     @Test
     fun `app input is ignored while previewing`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(jumps = jumps)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -170,7 +172,7 @@ class DebugJumpTest {
             messages.send('a')
             awaitItem()
             delay(1.seconds)
-            jumps.emit(session.packets[0].payload.snapshotId)
+            requests.emit(JumpTo(session.packets[0].payload.snapshotId))
             awaitItem()
             delay(1.seconds)
             val packets = session.packets.size
@@ -185,8 +187,8 @@ class DebugJumpTest {
 
     @Test
     fun `jumping to an unknown snapshot changes nothing and tells so`() = runTest {
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(jumps = jumps)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {
@@ -195,7 +197,7 @@ class DebugJumpTest {
 
             val unknown = SnapshotId(Uuid.random())
 
-            jumps.emit(unknown)
+            requests.emit(JumpTo(unknown))
             delay(1.seconds)
 
             expectNoEvents()

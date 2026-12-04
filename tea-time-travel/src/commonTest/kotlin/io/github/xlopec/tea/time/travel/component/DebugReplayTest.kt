@@ -33,9 +33,12 @@ import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
 import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyResumed
 import io.github.xlopec.tea.time.travel.protocol.NotifySnapshotNotFound
+import io.github.xlopec.tea.time.travel.protocol.ReplayMessage
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -52,8 +55,8 @@ class DebugReplayTest {
     @Test
     fun `replaying a snapshot applies its message to the live timeline again`() = runTest {
         val messages = Channel<Char>()
-        val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(replays = replays)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -62,7 +65,7 @@ class DebugReplayTest {
             awaitItem()
             delay(1.seconds)
 
-            replays.emit(session.packets[1].payload.snapshotId)
+            requests.emit(ReplayMessage(session.packets[1].payload.snapshotId))
 
             assertEquals(Regular(currentState = "aa", commands = setOf('a'), previousState = "a", message = 'a'), awaitItem())
             delay(1.seconds)
@@ -76,9 +79,8 @@ class DebugReplayTest {
     @Test
     fun `replaying while previewing resumes first`() = runTest {
         val messages = Channel<Char>()
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(jumps = jumps, replays = replays)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(messages.receiveAsFlow()).test {
@@ -86,12 +88,12 @@ class DebugReplayTest {
             messages.send('a')
             awaitItem()
             delay(1.seconds)
-            jumps.emit(session.packets[0].payload.snapshotId)
+            requests.emit(JumpTo(session.packets[0].payload.snapshotId))
             awaitItem()
             delay(1.seconds)
             val head = session.packets[1].payload.snapshotId
 
-            replays.emit(head)
+            requests.emit(ReplayMessage(head))
 
             assertEquals(Initial(currentState = "a", commands = emptySet()), awaitItem())
             assertEquals(Regular(currentState = "aa", commands = setOf('a'), previousState = "a", message = 'a'), awaitItem())
@@ -105,8 +107,8 @@ class DebugReplayTest {
 
     @Test
     fun `replaying a snapshot without a message or an unknown one changes nothing`() = runTest {
-        val replays = MutableSharedFlow<SnapshotId>()
-        val session = RecordingDebugSession(replays = replays)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
         val component = Component(FakeDebugEnv(CharEnv(), session))
 
         component(Channel<Char>().receiveAsFlow()).test {
@@ -115,8 +117,8 @@ class DebugReplayTest {
 
             val unknown = SnapshotId(Uuid.random())
 
-            replays.emit(session.packets[0].payload.snapshotId)
-            replays.emit(unknown)
+            requests.emit(ReplayMessage(session.packets[0].payload.snapshotId))
+            requests.emit(ReplayMessage(unknown))
             delay(1.seconds)
 
             expectNoEvents()

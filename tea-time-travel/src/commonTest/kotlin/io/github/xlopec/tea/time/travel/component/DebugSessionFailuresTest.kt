@@ -36,13 +36,14 @@ import io.github.xlopec.tea.time.travel.fake.FakeDebugEnv
 import io.github.xlopec.tea.time.travel.fake.RecordingDebugSession
 import io.github.xlopec.tea.time.travel.fake.snapshotId
 import io.github.xlopec.tea.time.travel.fake.withAnyId
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot
 import io.github.xlopec.tea.time.travel.protocol.NotifyComponentSynced
 import io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.github.xlopec.tea.time.travel.protocol.ProtocolVersion
-import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import io.github.xlopec.tea.time.travel.protocol.SyncedSnapshot
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.IncompatibleDebuggerException
@@ -331,8 +332,8 @@ class DebugSessionFailuresTest {
 
     @Test
     fun `component tells which snapshot it previews when it connects again`() = runTest {
-        val jumps = MutableSharedFlow<SnapshotId>()
-        val first = BreaksOnPreviewSession(jumps)
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val first = BreaksOnPreviewSession(requests)
         val second = RecordingDebugSession()
         var attempts = 0
         val component = Component(FakeDebugEnv(TestEnv()) { _, block -> if (++attempts == 1) first.block() else second.block() })
@@ -342,7 +343,7 @@ class DebugSessionFailuresTest {
             delay(1.seconds)
             val initial = first.packets.single().payload.snapshotId
 
-            jumps.emit(initial)
+            requests.emit(JumpTo(initial))
             awaitItem()
             delay(1.minutes)
 
@@ -464,6 +465,8 @@ private class FailureRecordingScope(
 
 private class SlowDebugSession : DebugSession<Any?> {
 
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
+
     private val _packets = mutableListOf<NotifyServer<Any?>>()
     val packets: List<NotifyServer<Any?>> = _packets
 
@@ -477,6 +480,8 @@ private class SlowDebugSession : DebugSession<Any?> {
 
 private class BreaksAfterFirstPacketSession : DebugSession<Any?> {
 
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
+
     private var sent = 0
 
     override suspend fun invoke(
@@ -487,6 +492,8 @@ private class BreaksAfterFirstPacketSession : DebugSession<Any?> {
 }
 
 private class BrokenDebugSession : DebugSession<Any?> {
+
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
     private val _attempted = mutableListOf<NotifyServer<Any?>>()
     val attempted: List<NotifyServer<Any?>> = _attempted
 
@@ -500,7 +507,7 @@ private class BrokenDebugSession : DebugSession<Any?> {
 
 // the connection breaks once the component tells it previews a snapshot
 private class BreaksOnPreviewSession(
-    override val jumps: Flow<SnapshotId>,
+    override val requests: Flow<ClientMessage<Nothing>>,
 ) : DebugSession<Any?> {
 
     private val _packets = mutableListOf<NotifyServer<Any?>>()
@@ -517,6 +524,8 @@ private class BreaksOnPreviewSession(
 // delivers slowly and breaks on the second packet, so later snapshots are still queued by then
 private class SlowlyBreakingSession : DebugSession<Any?> {
 
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
+
     private var sent = 0
 
     override suspend fun invoke(
@@ -531,6 +540,8 @@ private class SlowlyBreakingSession : DebugSession<Any?> {
 private class HangingSession(
     private val connectionBroken: CompletableDeferred<Unit>,
 ) : DebugSession<Any?> {
+
+    override val requests = emptyFlow<ClientMessage<Nothing>>()
 
     override suspend fun invoke(
         packet: NotifyServer<Any?>,
