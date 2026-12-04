@@ -408,6 +408,39 @@ class DebugSessionFailuresTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun `component catches up when the connection breaks while the outbox is full`() = runTest {
+        val connectionBroken = CompletableDeferred<Unit>()
+        val second = RecordingDebugSession()
+        var attempts = 0
+        // more than the outbox holds, the rest wait in the component
+        val messages = List(100) { i -> Char('a'.code + i) }
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                if (++attempts == 1) HangingSession(connectionBroken).block() else second.block()
+            },
+        )
+
+        component(messages).test {
+            delay(1.seconds)
+            connectionBroken.complete(Unit)
+            delay(1.minutes)
+
+            // every snapshot exactly once and in order, either in the sync or after it
+            assertEquals(
+                listOf(null) + messages,
+                second.packets.flatMap { packet ->
+                    when (val payload = packet.payload) {
+                        is NotifyComponentSynced -> payload.snapshots.map { snapshot -> snapshot.message }
+                        is NotifyComponentSnapshot -> listOf(payload.message)
+                        else -> emptyList()
+                    }
+                },
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }
 
 private fun TestScope.TestEnv(
@@ -491,5 +524,18 @@ private class SlowlyBreakingSession : DebugSession<Any?> {
     ) {
         delay(10.milliseconds)
         check(++sent == 1) { "Connection closed" }
+    }
+}
+
+// holds the first packet until the connection breaks
+private class HangingSession(
+    private val connectionBroken: CompletableDeferred<Unit>,
+) : DebugSession<Any?> {
+
+    override suspend fun invoke(
+        packet: NotifyServer<Any?>,
+    ) {
+        connectionBroken.await()
+        error("Connection closed")
     }
 }

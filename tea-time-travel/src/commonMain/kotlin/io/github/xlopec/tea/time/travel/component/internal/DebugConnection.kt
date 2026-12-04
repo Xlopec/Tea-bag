@@ -41,6 +41,7 @@ import io.github.xlopec.tea.time.travel.session.IncompatibleDebuggerException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,13 +49,14 @@ import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
-// or to send ends the session, then it reconnects when the retry policy says so and tells the debugger the whole
-// history, see sync. It fails once the policy gives up. The current session, if any, is published to sessions.
+// or to send ends the session, then it reconnects when the retry policy says so and asks the component to tell the
+// debugger the whole history through the outbox. It fails once the policy gives up. The current session, if any, is
+// published to sessions.
 internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     env: DebugEnv<M, S, C, J>,
     outbox: ReceiveChannel<ServerMessage<J>>,
     sessions: MutableStateFlow<DebugSession<J>?>,
-    sync: suspend () -> ServerMessage<J>,
+    syncs: SendChannel<Unit>,
 ): Job = launch {
     // failed attempts since the component was last connected
     var attempt = 0
@@ -69,23 +71,21 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                     message: ServerMessage<J>,
                 ) = invoke(NotifyServer(Uuid.random(), env.settings.id, message))
 
-                if (connectedBefore) {
-                    // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history.
-                    // The component records nothing until the session is published, queued messages are part of it
-                    val history = sync()
-
-                    do {
-                        val queued = outbox.tryReceive()
-                    } while (queued.isSuccess)
-                    deliver(history)
-                }
+                // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history
+                // first, packets queued before it are part of it
+                var catchingUp = connectedBefore
+                if (catchingUp) syncs.send(Unit)
 
                 sessions.value = this
                 connectedBefore = true
-                // connected and caught up
-                attempt = 0
 
-                for (message in outbox) deliver(message)
+                for (message in outbox) {
+                    if (catchingUp && message !is NotifyComponentSynced) continue
+                    catchingUp = false
+                    deliver(message)
+                    // connected and caught up
+                    attempt = 0
+                }
             }
         } catch (expectedFailure: Throwable) {
             // a broken connection may surface as a cancellation, only our own cancellation must propagate

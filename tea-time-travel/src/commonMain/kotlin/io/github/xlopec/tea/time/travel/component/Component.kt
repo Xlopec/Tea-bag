@@ -55,12 +55,12 @@ import io.github.xlopec.tea.time.travel.session.Localhost
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.github.xlopec.tea.time.travel.session.session
 import io.ktor.http.*
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.Channel.Factory.CONFLATED
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
@@ -217,11 +217,9 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val sessions = MutableStateFlow<DebugSession<J>?>(null)
         val timeline = DebugTimeline(env, values, history, outbox, channel, replaceResolver)
         // the connection asks for the whole history when it connects again
-        val syncs = Channel<CompletableDeferred<ServerMessage<J>>>()
+        val syncs = Channel<Unit>(CONFLATED)
 
-        launchDebugConnection(this@computeSnapshots, outbox, sessions) {
-            CompletableDeferred<ServerMessage<J>>().also { request -> syncs.send(request) }.await()
-        }
+        launchDebugConnection(this@computeSnapshots, outbox, sessions, syncs)
         // a debuggable component is in sync with the debugger from the very beginning, initializer included,
         // and it pauses while the debugger is away
         sessions.awaitSession()
@@ -235,7 +233,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
             sessions.follow { session -> session.resumes }.map { { timeline.resume() } },
             sessions.follow { session -> session.restarts }.map { request -> { timeline.restartFrom(request) } },
             sessions.follow { session -> session.replays }.map { id -> { timeline.replay(id) } },
-            syncs.receiveAsFlow().map { request -> { request.complete(timeline.sync()) } },
+            syncs.receiveAsFlow().map { { timeline.sync() } },
         ).collect { handle -> handle() }
     }
 

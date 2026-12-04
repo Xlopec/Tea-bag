@@ -90,8 +90,9 @@ internal class DebugTimeline<M, S, C, J>(
     }
 
     // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
-    // the whole history and what the app shows, for a debugger that connects again
-    fun sync(): ServerMessage<J> = values.toSyncedMessage(history.entries, previewing)
+    // the whole history and what the app shows, for a debugger that connects again. Packets queued before it are
+    // part of it, the ones after it are newer
+    suspend fun sync() = outbox.send(values.toSyncedMessage(history.entries, previewing))
 
     suspend fun onAppMessage(
         message: M,
