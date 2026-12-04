@@ -1,0 +1,35 @@
+{
+  "componentId": "test",
+  "payload": {
+    "id": "00000000-0000-0000-0000-00000000000a",
+    "protocolVersion": 2,
+    "state": {
+      "counter": 0,
+      "tags": [
+        "a",
+        "b"
+      ],
+      "scores": {
+        "x": 1
+      },
+      "nested": {
+        "value": "n",
+        "@type": "io.github.xlopec.tea.time.travel.component.Nested"
+      },
+      "nothing": null,
+      "mode": "On",
+      "last": {
+        "@type": "io.github.xlopec.tea.time.travel.component.Reset"
+      },
+      "@type": "io.github.xlopec.tea.time.travel.component.ContractState"
+    },
+    "commands": [
+      {
+        "name": "init",
+        "@type": "io.github.xlopec.tea.time.travel.component.ContractCommand"
+      }
+    ],
+    "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyComponentAttached"
+  },
+  "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyServer"
+}

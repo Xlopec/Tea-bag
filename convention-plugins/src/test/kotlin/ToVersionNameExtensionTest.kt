@@ -37,8 +37,6 @@ internal class ToVersionNameExtensionTest {
         val ShortCommitHash = LongCommitHash.take(CommitHashLength)
     }
 
-    // Snapshot tests
-
     @Test
     fun `when convert to version name, given snapshot version and long hash, then short hash used`() =
         Snapshot(LongCommitHash).toVersionName() shouldBe "$ShortCommitHash-SNAPSHOT"
@@ -54,8 +52,6 @@ internal class ToVersionNameExtensionTest {
         }
     }
 
-    // Alpha tests
-
     @Test
     fun `when convert to version name, given parse alpha version from tag, then it's correct`() =
         Alpha.fromTag("v1.2.3-alpha4").toVersionName() shouldBe "1.2.3-alpha4"
@@ -69,8 +65,6 @@ internal class ToVersionNameExtensionTest {
             "v1.2.3alpha4-rc56",
             "v1.2.3-56",
         )
-
-    // RC tests
 
     @Test
     fun `when convert to version name, given parse alpha RC version from tag, then it's correct`() =
@@ -90,8 +84,6 @@ internal class ToVersionNameExtensionTest {
             "v1.2.3rc1",
             "v1.2.3-rc01",
         )
-
-    // Release tests
 
     @Test
     fun `when convert to version name, given parse release version from tag, then it's correct`() =

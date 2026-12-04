@@ -92,7 +92,6 @@ private fun ArticlesState.toLoadNextUpdate() =
     if (loadable.isIdle && loadable.hasMore) {
         toLoadingNext() command toLoadCommand(nextPage())
     } else {
-        // just ignore the command
         noCommand()
     }
 

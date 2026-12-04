@@ -24,11 +24,8 @@
 
 package io.github.xlopec.tea.time.travel.session
 
-import arrow.core.Either
 import io.github.xlopec.tea.time.travel.component.Settings
-import io.github.xlopec.tea.time.travel.protocol.ApplyMessage
-import io.github.xlopec.tea.time.travel.protocol.ApplyState
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
 import io.github.xlopec.tea.time.travel.protocol.NotifyClient
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
 import io.ktor.websocket.*
@@ -39,53 +36,24 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
-import kotlin.reflect.KClass
+import kotlinx.serialization.json.JsonElement
 
-@PublishedApi
-internal class DebugWebSocketSession<M : Any, S : Any, J>(
-    private val mClass: KClass<M>,
-    private val sClass: KClass<S>,
-    private val settings: Settings<M, S, J>,
+internal class DebugWebSocketSession(
+    private val settings: Settings<JsonElement>,
     socketSession: WebSocketSession,
-) : DebugSession<M, S, J>, WebSocketSession by socketSession {
+) : DebugSession<JsonElement>, WebSocketSession by socketSession {
 
-    private val incomingPackets: Flow<Either<M, S>> = incomingCommands(settings)
+    override val requests: Flow<ClientMessage<Nothing>> = incomingPackets(settings).map { packet -> packet.message }
 
-    override val messages: Flow<M> = incomingPackets.messages()
-    override val states: Flow<S> = incomingPackets.states()
-
-    override suspend fun invoke(packet: NotifyServer<J>) =
-        send(settings.serializer.toJson(packet))
-
-    private fun WebSocketSession.incomingCommands(
-        settings: Settings<M, S, J>,
-    ) = incomingPackets(settings)
-        .map { packet -> settings.serializer.toCommand(packet) }
-
-    private fun JsonSerializer<J>.toCommand(
-        packet: NotifyClient<J>,
-    ) = when (val message = packet.message) {
-        is ApplyMessage<J> -> Either.Left(fromJsonTree(message.message, mClass))
-        is ApplyState<J> -> Either.Right(fromJsonTree(message.state, sClass))
-    }
+    override suspend fun invoke(packet: NotifyServer<JsonElement>) =
+        send(PacketCodec.encode(packet))
 }
 
-private fun <S> Flow<Either<*, S>>.states(): Flow<S> =
-    filterIsInstance<Either.Right<S>>().map { (s) -> s }
-
-private fun <M> Flow<Either<M, *>>.messages(): Flow<M> =
-    filterIsInstance<Either.Left<M>>().map { (m) -> m }
-
-private fun <M, S, J> WebSocketSession.incomingPackets(
-    settings: Settings<M, S, J>,
-): Flow<NotifyClient<J>> =
+private fun WebSocketSession.incomingPackets(
+    settings: Settings<JsonElement>,
+): Flow<NotifyClient<Nothing>> =
     incoming.receiveAsFlow().shareIn(this, SharingStarted.Lazily)
         .filterIsInstance<Frame.Text>()
         .map { frame -> frame.readText() }
-        .map { json -> settings.serializer.asNotifyClientPacket(json) }
+        .map { json -> PacketCodec.decode(json) }
         .filter { packet -> packet.component == settings.id }
-
-@Suppress("UNCHECKED_CAST")
-private fun <J> JsonSerializer<J>.asNotifyClientPacket(
-    json: String,
-) = fromJson(json, NotifyClient::class) as NotifyClient<J>

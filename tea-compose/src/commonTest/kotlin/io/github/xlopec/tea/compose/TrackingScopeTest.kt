@@ -69,7 +69,6 @@ class TrackingScopeTest {
         }
 
         started.await()
-        // Launch another one with the same ID
         val job2 = scope.launchSingle(id = "id") {
             delay(Long.MAX_VALUE)
         }

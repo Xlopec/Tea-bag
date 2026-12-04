@@ -22,8 +22,6 @@
  * SOFTWARE.
  */
 
-// Top-level build file where you can add configuration options common to all subprojects/modules.
-
 installGitHooks()
 
 plugins {
@@ -38,6 +36,7 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.kotlinx.serialization) apply false
+    alias(libs.plugins.ksp) apply false
 }
 
 version = libraryVersion.toVersionName()

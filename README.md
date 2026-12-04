@@ -120,6 +120,64 @@ Make sure that you have `mavenCentral()` in the list of repositories.
 
 Plugin is available on [JetBrains marketplace](https://plugins.jetbrains.com/plugin/14254-time-travel-debugger)
 
+### Debugging a component
+
+A debuggable component shows the plugin its messages, states and commands and lets you preview, restart from and replay
+past snapshots. The plugin has to understand the app's values, and there are two ways to tell the library how to encode
+them:
+
+- **Generated encoders**, no app type needs annotating. Run the KSP processor in every module declaring app types and
+  in the module creating the component, then mark an interface naming the component's types:
+
+  ```kotlin
+  plugins {
+      id("com.google.devtools.ksp")
+  }
+
+  dependencies {
+      implementation("io.github.xlopec:tea-time-travel:[version]")
+      // multiplatform modules add it per target, e.g. kspAndroid, kspIosArm64
+      ksp("io.github.xlopec:tea-time-travel-encoders-processor:[version]")
+  }
+  ```
+
+  ```kotlin
+  @GenerateEncoders
+  internal interface AppEncoders : Encoders<Message, AppState, Command>
+
+  val component = Component(
+      id = ComponentId("app"),
+      initializer = initializer,
+      resolver = resolver,
+      updater = updater,
+      scope = scope,
+      url = Url("http://10.0.2.2:8080"),
+      encoders = AppEncoders(),
+  )
+  ```
+
+  Modules declaring app types need neither `tea-time-travel` nor the KSP option, only `kotlinx-serialization-json`.
+  Data classes, objects and sealed types of libraries the app's classes hold are encoded too, values of other library
+  classes, e.g. dates, show as their string representation. The KSP options `tea.encoders.include` and
+  `tea.encoders.exclude` take comma separated patterns of qualified class names, `*` standing for one segment and `**`
+  for any, to keep services and the like out, e.g. `**.network.**, **Impl`; they show as their string representation
+  then. The generated object is named after the module, e.g. `SharedAppLibEncoders`. Only when two modules of different
+  builds share a name, rename one with the KSP option `tea.encoders.module`, a Kotlin identifier, e.g.
+  `arg("tea.encoders.module", "CoreUi")` names it `CoreUiEncoders`.
+
+  The generated factory takes hand written encoders that override the generated ones, later ones win:
+
+  ```kotlin
+  AppEncoders(mapOf(Secret::class to { _, _ -> JsonPrimitive("***") }))
+  ```
+
+  To create the encoders in common code of a multiplatform module, run the processor with `kspCommonMainMetadata` and
+  add its output to `commonMain`. Common code can't discover the encoders of other modules, so name them with the
+  `tea.encoders.module` option and pass them explicitly, e.g. `AppEncoders(FeatureEncoders.types)` for a feature module
+  setting it to `Feature`.
+- **kotlinx.serialization**, for apps whose types are `@Serializable` already: pass
+  `serializers = Serializers(Message.serializer(), AppState.serializer(), Command.serializer())` instead.
+
 ## Main Modules
 
 - **tea-core** - contains core types along with basic component implementation
@@ -132,8 +190,8 @@ Plugin is available on [JetBrains marketplace](https://plugins.jetbrains.com/plu
   own composable slot
 - **tea-navigation** - contains navigation extensions as well as predictive back navigation for iOS target
 - **tea-time-travel** - contains debuggable version of the component
-- **tea-time-travel-adapter-gson** - implements debug protocol and serialization by means
-  of [Gson](https://github.com/google/gson) library. Should be added as dependency together with **tea-time-travel** module
+- **tea-time-travel-encoders-processor** - KSP processor generating encoders that show the debugger an app's values
+  without annotating its types, see `GenerateEncoders`
 - **tea-time-travel-protocol** - contains debug protocol types definitions
 
 ## How to build and run
@@ -148,10 +206,12 @@ To build the Android app sample, run ```./gradlew :samples:app:assembleDefaultDe
 The last command assembles a debuggable version of the application that connects to the currently running instance of
 the debugger (will try connecting to http://localhost:8080).
 
+To debug the iOS app sample, run the ```iosApp Remote``` scheme of ```samples/iosApp/iosApp.xcodeproj``` on a simulator.
+It builds the debuggable version the same way, the ```iosApp``` scheme builds the regular one. The project needs Xcode 27 or newer.
+
 ## Planned features and TODOs
 
 - Re-implement client-server communication protocol from scratch.
-- Migrate from Gson to `kotlinx.serialization.json`.
 - Release v1.0.0.
 - Add GitHub Wiki.
 - Rework component builders and possibly replace them with some kind of DSL.

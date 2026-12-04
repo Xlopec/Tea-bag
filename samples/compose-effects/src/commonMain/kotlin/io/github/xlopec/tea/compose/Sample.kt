@@ -232,7 +232,6 @@ fun main(): Unit = runBlocking {
     )
 
     launch {
-        // Dispatching initial messages to the component.
         component(
             flowOf(
                 Message.LoadData(FirstScreen::class),
@@ -245,7 +244,6 @@ fun main(): Unit = runBlocking {
                 },
         )
             .collect {
-                // Observe and print state snapshots as they are produced.
                 println(it)
             }
     }

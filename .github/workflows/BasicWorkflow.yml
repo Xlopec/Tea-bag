@@ -66,7 +66,16 @@ jobs:
 
   IOS-app-build:
     #needs: Check
-    runs-on: macos-26
+    strategy:
+      matrix:
+        # the plain and the debuggable app share Swift code, both have to compile
+        include:
+          - scheme: iosApp
+            configuration: Debug
+          - scheme: iosApp Remote
+            configuration: Remote
+    # the JSON project format needs Xcode 27
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
         with:
@@ -90,9 +99,9 @@ jobs:
         uses: sersoft-gmbh/xcodebuild-action@v3
         with:
           project: samples/iosApp/iosApp.xcodeproj
-          scheme: iosApp
+          scheme: ${{ matrix.scheme }}
           sdk: iphonesimulator
-          configuration: Debug
+          configuration: ${{ matrix.configuration }}
           action: build
 
   Unit-tests:

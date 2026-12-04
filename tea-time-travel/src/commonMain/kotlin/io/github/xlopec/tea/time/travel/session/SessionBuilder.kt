@@ -31,18 +31,21 @@ import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.http.*
 import io.ktor.http.HttpMethod.Companion.Get
+import io.ktor.websocket.CloseReason
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
+import kotlinx.serialization.json.JsonElement
 
 /**
  * A function that for given server settings creates a new connection
  * to a debug server.
  *
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public typealias SessionFactory<M, S, J> = suspend (
-    settings: Settings<M, S, J>,
-    session: suspend DebugSession<M, S, J>.() -> Unit,
+public typealias SessionFactory<J> = suspend (
+    settings: Settings<J>,
+    session: suspend DebugSession<J>.() -> Unit,
 ) -> Unit
 
 /**
@@ -51,27 +54,50 @@ public typealias SessionFactory<M, S, J> = suspend (
  * @receiver configured [HttpClient] instance. The **WebSockets** feature must be installed and configured for the HTTP client.
  * @param settings server settings
  * @param block lambda to interact with [session][DebugSession]
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public suspend inline fun <reified M : Any, reified S : Any, J> HttpClient.session(
-    settings: Settings<M, S, J>,
-    crossinline block: suspend DebugSession<M, S, J>.() -> Unit,
+public suspend fun HttpClient.session(
+    settings: Settings<JsonElement>,
+    block: suspend DebugSession<JsonElement>.() -> Unit,
 ) { // todo add timeout
     ws(
         method = Get,
         host = settings.url.host,
         port = settings.url.port,
     ) {
-        with(DebugWebSocketSession(M::class, S::class, settings, this)) {
-            block()
+        untilClosed(DebugWebSocketSession(settings, this)) { block() }
+    }
+}
+
+// waiting for something to send doesn't notice the debugger closed the connection, so the session ends with it
+internal suspend fun <J> DefaultClientWebSocketSession.untilClosed(
+    session: DebugSession<J>,
+    block: suspend DebugSession<J>.() -> Unit,
+): Unit = coroutineScope {
+    val work = async { session.block() }
+
+    select {
+        work.onAwait { }
+        closeReason.onAwait { reason ->
+            work.cancel()
+            throw reason.toFailure()
         }
     }
 }
 
-@PublishedApi
+// the debugger rejects a client talking another protocol version by closing the connection this way
+internal fun CloseReason?.toFailure(): Exception =
+    if (this?.knownReason == CloseReason.Codes.VIOLATED_POLICY) {
+        IncompatibleDebuggerException(message)
+    } else {
+        IllegalStateException("The time travel debugger closed the connection, $this")
+    }
+
+// retrying can't fix it, only updating the library or the plugin can
+internal class IncompatibleDebuggerException(
+    message: String,
+) : IllegalStateException(message)
+
 internal val HttpClient: HttpClient by lazy { HttpClient { install(WebSockets) } }
 
-@PublishedApi
 internal val Localhost: Url by lazy { Url("http://localhost:8080") }

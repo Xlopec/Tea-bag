@@ -22,10 +22,17 @@
  * SOFTWARE.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     id("published-multiplatform-library-convention")
 }
 
+// the IntelliJ plugin runs the protocol inside the IDE, on the IDE's Kotlin stdlib
 kotlin {
     enableAllTargets()
+
+    compilerOptions {
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
+    }
 }

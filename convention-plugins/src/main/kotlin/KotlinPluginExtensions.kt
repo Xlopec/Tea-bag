@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 fun KotlinMultiplatformExtension.enableAllTargets() {
     enableUiTargets()
-    // additional targets
     linuxX64()
     linuxArm64()
     mingwX64()
@@ -67,6 +66,13 @@ fun KotlinMultiplatformExtension.enableUiTargets() {
     macosArm64()
     iosArm64()
     iosSimulatorArm64()
+}
+
+// Compose UI tests on web need a webpack bundle to load the Skiko runtime, see CMP-4906
+@OptIn(ExperimentalWasmDsl::class)
+fun KotlinMultiplatformExtension.enableComposeUiTestsOnWeb() {
+    js { binaries.executable() }
+    wasmJs { binaries.executable() }
 }
 
 @OptIn(ExperimentalKotlinGradlePluginApi::class)

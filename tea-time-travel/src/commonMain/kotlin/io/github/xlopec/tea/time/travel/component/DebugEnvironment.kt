@@ -28,10 +28,13 @@ package io.github.xlopec.tea.time.travel.component
 
 import io.github.xlopec.tea.core.Env
 import io.github.xlopec.tea.time.travel.protocol.ComponentId
-import io.github.xlopec.tea.time.travel.protocol.JsonSerializer
 import io.github.xlopec.tea.time.travel.session.DebugSession
 import io.github.xlopec.tea.time.travel.session.SessionFactory
 import io.ktor.http.*
+import kotlinx.coroutines.delay
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The same as [environment][Env] but with extra settings.
@@ -45,7 +48,7 @@ import io.ktor.http.*
  */
 public data class DebugEnv<M, S, C, J>(
     val env: Env<M, S, C>,
-    val settings: Settings<M, S, J>,
+    val settings: Settings<J>,
 )
 
 /**
@@ -54,15 +57,53 @@ public data class DebugEnv<M, S, C, J>(
  *
  * @param id component identifier
  * @param url debug server URL
- * @param serializer JSON serializer
  * @param sessionFactory a function that for given server settings creates a new [debug session][DebugSession]
- * @param M message type
- * @param S state type
+ * @param retryPolicy how to reconnect when the debug server can't be reached or the connection breaks
  * @param J JSON tree type
  */
-public data class Settings<M, S, J>(
+public data class Settings<J>(
     val id: ComponentId,
-    val serializer: JsonSerializer<J>,
     val url: Url,
-    val sessionFactory: SessionFactory<M, S, J>,
+    val sessionFactory: SessionFactory<J>,
+    val retryPolicy: RetryPolicy = RetryPolicy(),
 )
+
+/**
+ * Tells how a debuggable component reconnects to the debug server. The component waits for the server while
+ * reconnecting, and fails with an [IllegalStateException] caused by what the policy throws to give up.
+ */
+public fun interface RetryPolicy {
+    /**
+     * Called after a connection attempt failed or the connection broke, suspends until the next attempt or throws
+     * to give up.
+     *
+     * @param attempt number of the failed attempt, counting from 1 again once the component reconnects
+     * @param cause what went wrong, `null` when the server closed the connection
+     */
+    public suspend fun retry(
+        attempt: Int,
+        cause: Throwable?,
+    )
+}
+
+/**
+ * Creates a [RetryPolicy] that doubles the delay between attempts after each failure and gives up once it has
+ * waited for [timeout] in total.
+ *
+ * @param initialDelay delay before the first reconnection attempt
+ * @param maxDelay upper bound of the delay between attempts
+ * @param timeout how long to wait in total without connecting, [Duration.INFINITE] to never give up
+ */
+public fun RetryPolicy(
+    initialDelay: Duration = 500.milliseconds,
+    maxDelay: Duration = 5.seconds,
+    timeout: Duration = 60.seconds,
+): RetryPolicy = RetryPolicy { attempt, cause ->
+    val delays = generateSequence(initialDelay) { previous -> (previous * 2).coerceAtMost(maxDelay) }
+        .take(attempt)
+        .toList()
+    val waited = minOf(delays.dropLast(1).fold(Duration.ZERO, Duration::plus), timeout)
+
+    if (waited >= timeout) throw IllegalStateException("Gave up after waiting for $waited", cause)
+    delay(minOf(delays.last(), timeout - waited))
+}

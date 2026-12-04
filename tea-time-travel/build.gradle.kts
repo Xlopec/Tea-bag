@@ -24,6 +24,7 @@
 
 plugins {
     id("published-multiplatform-library-convention")
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 kotlin {
@@ -43,11 +44,11 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.teaCore)
-                implementation(projects.teaTimeTravelProtocol)
+                api(projects.teaTimeTravelProtocol)
 
-                implementation(libs.arrow.core)
                 implementation(libs.ktor.client.websockets)
                 implementation(libs.ktor.client.core)
+                api(libs.serialization.json)
             }
         }
 
@@ -67,7 +68,6 @@ kotlin {
 
         jvmTest {
             dependencies {
-                implementation(projects.teaTimeTravelAdapterGson)
                 implementation(projects.teaCore) {
                     targetConfiguration = "testOutput"
                 }

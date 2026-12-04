@@ -1,0 +1,8 @@
+{
+  "componentId": "test",
+  "payload": {
+    "id": "00000000-0000-0000-0000-00000000000c",
+    "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyCursorMoved"
+  },
+  "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyServer"
+}

@@ -109,7 +109,6 @@ internal fun Transition<ScreenAnimationState>.headerTransitionState(): HeaderTra
         }
     }
 
-    // grab color for unfocused state
     val indicatorColor = textFieldColors.indicatorColor(
         enabled = true,
         isError = false,

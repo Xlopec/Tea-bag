@@ -34,6 +34,7 @@ public sealed interface ServerMessage<out J>
 /**
  * Represents message that informs server about state changes
  *
+ * @param id identifier of the snapshot this message describes
  * @param message message that was applied to debug component
  * @param oldState old component's state
  * @param newState new component's state
@@ -41,6 +42,7 @@ public sealed interface ServerMessage<out J>
  * @param J implementation specific json type
  */
 public data class NotifyComponentSnapshot<out J>(
+    val id: SnapshotId,
     val message: J,
     val oldState: J,
     val newState: J,
@@ -50,11 +52,83 @@ public data class NotifyComponentSnapshot<out J>(
 /**
  * Notifies that new component attached to debug server
  *
+ * @param id identifier of the initial snapshot
+ * @param protocolVersion [version][ProtocolVersion] of the protocol the component talks
  * @param state current component's state
  * @param commands commands that were used to initialize component
  * @param J implementation specific json type
  */
 public data class NotifyComponentAttached<out J>(
+    val id: SnapshotId,
+    val protocolVersion: Int,
     val state: J,
     val commands: Set<J>,
 ) : ServerMessage<J>
+
+/**
+ * Notifies that a component moved its history cursor to the snapshot [id], e.g. after a [JumpTo]
+ *
+ * @param id identifier of the snapshot the cursor points at
+ */
+public data class NotifyCursorMoved(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
+ * Notifies that a component stopped previewing and shows its live timeline again
+ *
+ * @param id identifier of the latest snapshot of the live timeline
+ */
+public data class NotifyResumed(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
+ * Notifies that a component continues from the snapshot [id] and dropped the snapshots after it
+ *
+ * @param id identifier of the snapshot the component continues from
+ */
+public data class NotifyRestarted(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
+ * Notifies that a component doesn't have the snapshot [id] a request named, e.g. it dropped the snapshot to keep its
+ * history bounded
+ *
+ * @param id identifier of the snapshot the request named
+ */
+public data class NotifySnapshotNotFound(
+    val id: SnapshotId,
+) : ServerMessage<Nothing>
+
+/**
+ * Tells the debug server the whole history of a component that connected again, the server replaces what it knows
+ * about the component with it
+ *
+ * @param protocolVersion [version][ProtocolVersion] of the protocol the component talks
+ * @param snapshots snapshots of the component's history, oldest first
+ * @param previewing identifier of the snapshot the component previews, null while it shows its live timeline
+ * @param J implementation specific json type
+ */
+public data class NotifyComponentSynced<out J>(
+    val protocolVersion: Int,
+    val snapshots: List<SyncedSnapshot<J>>,
+    val previewing: SnapshotId?,
+) : ServerMessage<J>
+
+/**
+ * A snapshot of a component's history, see [NotifyComponentSynced]
+ *
+ * @param id identifier of the snapshot
+ * @param message message that produced the snapshot, null for the initial snapshot
+ * @param state component's state after the snapshot
+ * @param commands commands of the snapshot
+ * @param J implementation specific json type
+ */
+public data class SyncedSnapshot<out J>(
+    val id: SnapshotId,
+    val message: J?,
+    val state: J,
+    val commands: Set<J>,
+)

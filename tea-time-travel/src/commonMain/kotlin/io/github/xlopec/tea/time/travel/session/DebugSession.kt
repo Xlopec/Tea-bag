@@ -24,29 +24,23 @@
 
 package io.github.xlopec.tea.time.travel.session
 
+import io.github.xlopec.tea.time.travel.protocol.ClientMessage
+import io.github.xlopec.tea.time.travel.protocol.JumpTo
 import io.github.xlopec.tea.time.travel.protocol.NotifyServer
+import io.github.xlopec.tea.time.travel.protocol.Resume
 import kotlinx.coroutines.flow.Flow
 
 /**
- * A debug session with the ability to observe messages and states from
- * the debug server and the ability to send notifications.
+ * A debug session with the ability to observe requests of the debug server and the ability to send notifications.
  *
- * @param M message type
- * @param S state type
  * @param J JSON tree type
  */
-public interface DebugSession<M, S, J> {
+public interface DebugSession<J> {
 
     /**
-     * Messages to be consumed by debuggable component
+     * Requests of the debug server, e.g. [JumpTo] or [Resume], in the order the server sent them
      */
-    public val messages: Flow<M>
-
-    /**
-     * States that must replace any current state of
-     * debuggable component
-     */
-    public val states: Flow<S>
+    public val requests: Flow<ClientMessage<Nothing>>
 
     /**
      * Sends [packet] to debug server.

@@ -29,6 +29,7 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.compose)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
 }
 
 version = "1.0.0"
@@ -160,4 +161,18 @@ sqldelight {
             dialect(libs.sqldelight.sqlight.dialect)
         }
     }
+}
+
+dependencies {
+    add("kspAndroid", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosArm64", projects.teaTimeTravelEncodersProcessor)
+    add("kspIosSimulatorArm64", projects.teaTimeTravelEncodersProcessor)
+}
+
+ksp {
+    // services, network models, generated storage and resources aren't state
+    arg(
+        "tea.encoders.exclude",
+        "**.network.**, **.storage.**, **.generated.resources.**, **.ui.**, **Impl, **.AndroidShareArticle, **.AppEntryPoint",
+    )
 }

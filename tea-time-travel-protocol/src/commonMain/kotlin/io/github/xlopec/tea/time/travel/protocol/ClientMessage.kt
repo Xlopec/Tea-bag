@@ -32,23 +32,39 @@ package io.github.xlopec.tea.time.travel.protocol
 public sealed interface ClientMessage<out J>
 
 /**
- * Represents commands that tells client to apply debug [message] as if it was just
- * a regular message
+ * Tells a client to move its history cursor to the snapshot [id]. The client then emits that snapshot's state and
+ * nothing else, effects aren't run again
  *
- * @param message message to consume
- * @param J implementation specific json type
+ * @param id identifier of the snapshot to jump to
  */
-public data class ApplyMessage<out J>(
-    val message: J,
-) : ClientMessage<J>
+public data class JumpTo(
+    val id: SnapshotId,
+) : ClientMessage<Nothing>
 
 /**
- * Represents commands that tells client to apply debug [state] as if it was just
- * a regular state
- *
- * @param state new application state
- * @param J implementation specific json type
+ * Tells a client to stop previewing a past snapshot and show its live timeline again
  */
-public data class ApplyState<J>(
-    val state: J,
-) : ClientMessage<J>
+public data object Resume : ClientMessage<Nothing>
+
+/**
+ * Tells a client to continue from the snapshot [id]. Snapshots after it are dropped and the effects of the dropped
+ * timeline are cancelled
+ *
+ * @param id identifier of the snapshot to continue from
+ * @param rerunCommands whether the commands of that snapshot are executed again. Effects then run for real, e.g. a
+ * request is sent again, so it's off unless asked for
+ */
+public data class RestartFrom(
+    val id: SnapshotId,
+    val rerunCommands: Boolean,
+) : ClientMessage<Nothing>
+
+/**
+ * Tells a client to apply the message of the snapshot [id] to its live timeline again, as if the app sent it. A client
+ * previewing a past snapshot resumes first
+ *
+ * @param id identifier of the snapshot whose message to apply
+ */
+public data class ReplayMessage(
+    val id: SnapshotId,
+) : ClientMessage<Nothing>

@@ -1,0 +1,59 @@
+{
+  "componentId": "test",
+  "payload": {
+    "id": "00000000-0000-0000-0000-00000000000b",
+    "message": {
+      "amount": 2,
+      "@type": "io.github.xlopec.tea.time.travel.component.Add"
+    },
+    "oldState": {
+      "counter": 0,
+      "tags": [
+        "a",
+        "b"
+      ],
+      "scores": {
+        "x": 1
+      },
+      "nested": {
+        "value": "n",
+        "@type": "io.github.xlopec.tea.time.travel.component.Nested"
+      },
+      "nothing": null,
+      "mode": "On",
+      "last": {
+        "@type": "io.github.xlopec.tea.time.travel.component.Reset"
+      },
+      "@type": "io.github.xlopec.tea.time.travel.component.ContractState"
+    },
+    "newState": {
+      "counter": 2,
+      "tags": [
+        "a",
+        "b"
+      ],
+      "scores": {
+        "x": 1
+      },
+      "nested": {
+        "value": "n",
+        "@type": "io.github.xlopec.tea.time.travel.component.Nested"
+      },
+      "nothing": null,
+      "mode": "On",
+      "last": {
+        "amount": 2,
+        "@type": "io.github.xlopec.tea.time.travel.component.Add"
+      },
+      "@type": "io.github.xlopec.tea.time.travel.component.ContractState"
+    },
+    "commands": [
+      {
+        "name": "update",
+        "@type": "io.github.xlopec.tea.time.travel.component.ContractCommand"
+      }
+    ],
+    "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyComponentSnapshot"
+  },
+  "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyServer"
+}
