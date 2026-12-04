@@ -43,11 +43,13 @@ import io.github.xlopec.tea.time.travel.protocol.RestartFrom
 import io.github.xlopec.tea.time.travel.protocol.SnapshotId
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -122,6 +124,43 @@ class DebugRestartTest {
             delay(1.seconds)
             expectNoEvents()
             assertEquals(2, effectRuns)
+        }
+    }
+
+    @Test
+    fun `commands run again even when the old resolver is slow to stop`() = runTest {
+        val messages = Channel<Char>()
+        val requests = MutableSharedFlow<ClientMessage<Nothing>>()
+        val session = RecordingDebugSession(requests)
+        var effectRuns = 0
+        val component = Component(
+            FakeDebugEnv(
+                CharEnv(
+                    onCommand = { c ->
+                        if (c == 'x' && ++effectRuns == 1) {
+                            // the old resolver generation finishes only once this is done
+                            withContext(NonCancellable) { delay(5.seconds) }
+                        }
+                        null
+                    },
+                ),
+                session,
+            ),
+        )
+
+        component(messages.receiveAsFlow()).test {
+            awaitItem()
+            messages.send('x')
+            awaitItem()
+            delay(1.seconds)
+            val snapshotX = session.packets[1].payload.snapshotId
+
+            requests.emit(RestartFrom(snapshotX, rerunCommands = true))
+            messages.send('z')
+            delay(10.seconds)
+
+            assertEquals(2, effectRuns)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

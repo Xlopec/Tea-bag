@@ -70,7 +70,7 @@ internal class DebugTimeline<M, S, C, J>(
     private val history: History<Snapshot<M, S, C>>,
     private val outbox: SendChannel<ServerMessage<J>>,
     private val outputs: SendChannel<Output<M, S, C>>,
-    private val replaceResolver: (generation: Int) -> Unit,
+    private val replaceResolver: suspend (generation: Int) -> Unit,
 ) {
     private var previewing: SnapshotId? = null
     private var generation = 0

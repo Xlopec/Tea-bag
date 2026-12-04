@@ -179,7 +179,9 @@ internal fun <M, S, C, J> Component(
     val appInput = Channel<M>(RENDEZVOUS)
     val effectInput = Channel<EffectMessage<M>>(RENDEZVOUS)
     // restarting from a past snapshot replaces the resolver. A generation of it sees only its own outputs and its
-    // effects count only while it's the current one. Sharing keeps going until the new resolver subscribes
+    // effects count only while it's the current one. Sharing keeps going until the new resolver subscribes, and the
+    // replacement waits for it: the old generation may take a while to stop, and outputs replay only the latest one,
+    // so a late subscriber would miss the restart and the commands it re-runs
     val resolverGeneration = MutableStateFlow(0)
     val isReplacingResolver = MutableStateFlow(false)
     // the resolver follows the live timeline while the app follows what the debugger shows, so outputs are shared here
@@ -187,6 +189,8 @@ internal fun <M, S, C, J> Component(
     val outputs = debugEnv.computeSnapshots(values, appInput, effectInput) { generation ->
         isReplacingResolver.value = true
         resolverGeneration.value = generation
+        // ponytail: waits forever for a resolver that never collects its snapshots, add a timeout if one shows up
+        isReplacingResolver.first { replacing -> !replacing }
     }.shareIn(scope, WhileSubscribedOrPaused(isReplacingResolver), replay = 1)
     val shown = shareOptions(scope, outputs.mapNotNull { output -> output.shown })
 
@@ -210,7 +214,7 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
     values: ValueCodec<M, S, C, J>,
     appInput: Channel<M>,
     effectInput: Channel<EffectMessage<M>>,
-    replaceResolver: (generation: Int) -> Unit,
+    replaceResolver: suspend (generation: Int) -> Unit,
 ): Flow<Output<M, S, C>> =
     channelFlow {
         // keeps messages until they're sent, the debugger must see every one of them, so a full outbox suspends updates
