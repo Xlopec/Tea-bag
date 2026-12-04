@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 fun KotlinMultiplatformExtension.enableAllTargets() {
     enableUiTargets()
-    // additional targets
     linuxX64()
     linuxArm64()
     mingwX64()

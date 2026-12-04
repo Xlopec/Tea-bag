@@ -84,7 +84,6 @@ public data class Serializers<M, S, C>(
     ) = json.encodeToJsonElement(serializer, value).withTypeNames(serializer.descriptor, module)
 }
 
-// the debugger names types by this key
 internal const val TypeKey: String = "@type"
 
 // the debugger shows the type of every object, while kotlinx.serialization names the polymorphic ones only

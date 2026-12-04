@@ -278,7 +278,6 @@ abstract class ComponentTestBase(
                 } else {
                     chan2.send(ch)
                 }
-                // forces enqueued coroutines to run
                 runCurrent()
             }
 

@@ -292,7 +292,6 @@ public fun <M, S, C> Flow<Snapshot<M, S, C>>.attachMessageCollector(
     sink: Sink<M>,
 ): Flow<Snapshot<M, S, C>> = channelFlow {
     launch {
-        // start collector coroutine that redirects messages to sink
         messages.collect(sink::invoke)
     }
     collect(::send)

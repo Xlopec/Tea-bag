@@ -72,7 +72,6 @@ internal class DebugTimeline<M, S, C, J>(
     private val outputs: SendChannel<Output<M, S, C>>,
     private val replaceResolver: (generation: Int) -> Unit,
 ) {
-    // the snapshot the app shows instead of its live timeline
     private var previewing: SnapshotId? = null
     private var generation = 0
 
@@ -89,9 +88,7 @@ internal class DebugTimeline<M, S, C, J>(
         outputs.send(Output(live = snapshot, shown = snapshot.takeUnless { previewing != null }, generation = generation))
     }
 
-    // the app shows a past snapshot while previewing, its input doesn't relate to the live timeline
-    // the whole history and what the app shows, for a debugger that connects again. Packets queued before it are
-    // part of it, the ones after it are newer
+    // packets queued before the sync are part of it, the ones after it are newer
     suspend fun sync() = outbox.send(values.toSyncedMessage(history.entries, previewing))
 
     suspend fun onAppMessage(
@@ -134,7 +131,6 @@ internal class DebugTimeline<M, S, C, J>(
     ) {
         val snapshot = history[id]?.value ?: return notFound(id)
 
-        // the initial snapshot has no message to replay
         if (snapshot !is Regular) return
 
         resume()

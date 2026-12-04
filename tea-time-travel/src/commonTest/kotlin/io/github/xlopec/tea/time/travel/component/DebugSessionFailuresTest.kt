@@ -74,7 +74,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 
-// The debugger is a side channel, problems with it must never affect the app
 class DebugSessionFailuresTest {
 
     @Test
@@ -568,7 +567,6 @@ private class SlowlyBreakingSession : DebugSession<Any?> {
     }
 }
 
-// holds the first packet until the connection breaks
 private class HangingSession(
     private val connectionBroken: CompletableDeferred<Unit>,
 ) : DebugSession<Any?> {

@@ -220,7 +220,6 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
         val history = History<Snapshot<M, S, C>>(HistoryCapacity)
         val sessions = MutableStateFlow<DebugSession<J>?>(null)
         val timeline = DebugTimeline(env, values, history, outbox, channel, replaceResolver)
-        // the connection asks for the whole history when it connects again
         val syncs = Channel<Unit>(CONFLATED)
 
         launchDebugConnection(this@computeSnapshots, outbox, sessions, syncs)
@@ -254,7 +253,6 @@ private suspend fun <J> StateFlow<DebugSession<J>?>.awaitSession() {
     first { session -> session != null }
 }
 
-// emits what the current session emits, nothing while there's no session
 private fun <J, T> StateFlow<DebugSession<J>?>.follow(
     select: (DebugSession<J>) -> Flow<T>,
 ): Flow<T> = flatMapLatest { session -> session?.let(select) ?: emptyFlow() }

@@ -28,7 +28,6 @@ import io.github.xlopec.tea.time.travel.component.Encoders
 import io.github.xlopec.tea.time.travel.component.Serializers
 import kotlinx.serialization.json.JsonElement
 
-// turns the values a component computes into the json the debugger shows
 internal interface ValueCodec<in M, in S, in C, out J> {
 
     fun message(

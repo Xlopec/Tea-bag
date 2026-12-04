@@ -60,7 +60,6 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
     sessions: MutableStateFlow<DebugSession<J>?>,
     syncs: SendChannel<Unit>,
 ): Job = launch {
-    // failed attempts since the component was last connected
     var attempt = 0
     var connectedBefore = false
 
@@ -88,7 +87,6 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
                     if (catchingUp && message !is NotifyComponentSynced) continue
                     catchingUp = false
                     deliver(message)
-                    // connected and caught up
                     attempt = 0
                 }
             }

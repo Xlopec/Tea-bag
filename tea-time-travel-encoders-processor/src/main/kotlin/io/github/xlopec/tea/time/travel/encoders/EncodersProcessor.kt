@@ -238,7 +238,6 @@ private fun libraryValueClasses(
     return result
 }
 
-// a property declared with a type alias holds a value of the aliased type
 private fun KSType.expanded(): KSType = (declaration as? KSTypeAlias)?.type?.resolve()?.expanded() ?: this
 
 private fun KSClassDeclaration.heldTypes(): List<KSType> =
@@ -312,7 +311,6 @@ private fun KSPropertyDeclaration.isInaccessiblyDeprecated(): Boolean = annotati
         }
 }
 
-// opt-in markers the generated code reading the class has to opt into
 private fun KSClassDeclaration.optInMarkers(): List<String> {
     val properties = getAllProperties().filter(KSPropertyDeclaration::isEncodable).toList()
     val types = properties.flatMap { property -> property.type.resolve().withArguments() }
