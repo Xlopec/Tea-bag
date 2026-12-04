@@ -46,6 +46,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 // Keeps a debug session open while the receiver scope is active and sends the outbox through it. Failing to connect
@@ -67,9 +69,12 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
 
         try {
             env.settings.sessionFactory(env.settings) {
+                // a connection that stays open while nothing gets through, e.g. the debugger's machine went to sleep,
+                // would hold the outbox and the component with it
                 suspend fun deliver(
                     message: ServerMessage<J>,
-                ) = invoke(NotifyServer(Uuid.random(), env.settings.id, message))
+                ) = withTimeoutOrNull(SendTimeout) { invoke(NotifyServer(Uuid.random(), env.settings.id, message)) }
+                    ?: throw IllegalStateException("The time travel debugger took no packet for $SendTimeout")
 
                 // the debugger might not know what happened before, e.g. it restarted, so it gets the whole history
                 // first, packets queued before it are part of it
@@ -112,6 +117,8 @@ internal fun <M, S, C, J> CoroutineScope.launchDebugConnection(
         }
     }
 }
+
+private val SendTimeout = 10.seconds
 
 internal fun <M, S, C, J> ValueCodec<M, S, C, J>.toSyncedMessage(
     history: List<History.Entry<Snapshot<M, S, C>>>,

@@ -411,6 +411,38 @@ class DebugSessionFailuresTest {
     }
 
     @Test
+    fun `component reconnects when debugger stops taking packets`() = runTest {
+        val second = RecordingDebugSession()
+        var attempts = 0
+        val component = Component(
+            FakeDebugEnv(TestEnv()) { _, block ->
+                // the connection stays open, but nothing gets through anymore
+                if (++attempts == 1) HangingSession(CompletableDeferred()).block() else second.block()
+            },
+        )
+
+        component('a').test {
+            repeat(2) { awaitItem() }
+            delay(1.minutes)
+
+            assertEquals(
+                listOf(
+                    NotifyComponentSynced(
+                        protocolVersion = ProtocolVersion,
+                        snapshots = listOf(
+                            SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet()),
+                            SyncedSnapshot(id = AnySnapshotId, message = 'a', state = "a", commands = emptySet()),
+                        ),
+                        previewing = null,
+                    ),
+                ),
+                second.packets.map { it.payload.withAnyId() },
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `component catches up when the connection breaks while the outbox is full`() = runTest {
         val connectionBroken = CompletableDeferred<Unit>()
         val second = RecordingDebugSession()
