@@ -48,6 +48,13 @@ class NamePatternsTest {
     }
 
     @Test
+    fun `a double star segment stands for no segments too`() {
+        assertTrue(NamePatterns("app.**.State").matches("app.State"))
+        assertTrue(NamePatterns("**.storage.**").matches("storage.Row"))
+        assertFalse(NamePatterns("app.**.State").matches("appState"))
+    }
+
+    @Test
     fun `any of comma separated patterns matches and dots match only dots`() {
         val patterns = NamePatterns(" app.Res , **Serializer")
 

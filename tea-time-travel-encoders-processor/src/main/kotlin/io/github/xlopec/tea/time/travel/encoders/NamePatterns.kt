@@ -29,15 +29,22 @@ internal class NamePatterns(
 ) {
     private val regexes = patterns.split(',').map(String::trim).filter(String::isNotEmpty).map(::toRegex)
 
+    // every segment is matched with the dot after it, so a whole ** segment can stand for no segments at all
     fun matches(
         name: String,
-    ): Boolean = regexes.any { regex -> regex.matches(name) }
+    ): Boolean = regexes.any { regex -> regex.matches("$name.") }
 }
 
 private fun toRegex(
     pattern: String,
 ): Regex = Regex(
-    pattern.split("**").joinToString(".*") { part ->
-        part.split('*').joinToString("[^.]*") { literal -> Regex.escape(literal).takeUnless { literal.isEmpty() }.orEmpty() }
+    pattern.split('.').joinToString("") { segment ->
+        if (segment == "**") {
+            "(?:.*\\.)?"
+        } else {
+            segment.split("**").joinToString(".*") { part ->
+                part.split('*').joinToString("[^.]*") { literal -> Regex.escape(literal).takeUnless { literal.isEmpty() }.orEmpty() }
+            } + "\\."
+        }
     },
 )
