@@ -196,10 +196,14 @@ them:
 
 ## How to build and run
 
-To build the plugin from sources, use the ```./gradlew tea-time-travel-plugin:buildPlugin``` command.
-The installable plugin will be located in the ```tea-time-travel-plugin/build/distributions``` directory.
+The plugin is a separate Gradle build in `tea-time-travel-plugin`, so opening this repo doesn't download an IDE. It
+builds against `tea-core` and `tea-time-travel-protocol` from this repo. Open `tea-time-travel-plugin` in the IDE to
+work on the plugin.
 
-To run IntelliJ IDEA with the installed plugin, use the ```./gradlew tea-time-travel-plugin:runIde```
+To build the plugin from sources, use the ```cd tea-time-travel-plugin && ./gradlew buildPlugin``` command.
+The installable plugin will be located in the ```tea-time-travel-plugin/plugin/build/distributions``` directory.
+
+To run IntelliJ IDEA with the installed plugin, use the ```cd tea-time-travel-plugin && ./gradlew runIde```
 command.
 
 To build the Android app sample, run ```./gradlew :samples:app:assembleDefaultDebug``` or ```./gradlew :samples:app:assembleRemoteDebug```.
