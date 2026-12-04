@@ -69,6 +69,13 @@ fun KotlinMultiplatformExtension.enableUiTargets() {
     iosSimulatorArm64()
 }
 
+// Compose UI tests on web need a webpack bundle to load the Skiko runtime, see CMP-4906
+@OptIn(ExperimentalWasmDsl::class)
+fun KotlinMultiplatformExtension.enableComposeUiTestsOnWeb() {
+    js { binaries.executable() }
+    wasmJs { binaries.executable() }
+}
+
 @OptIn(ExperimentalKotlinGradlePluginApi::class)
 private fun KotlinMultiplatformExtension.applyProjectHierarchyTemplate() {
     applyDefaultHierarchyTemplate {
