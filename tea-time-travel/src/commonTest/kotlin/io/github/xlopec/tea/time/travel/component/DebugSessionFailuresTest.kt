@@ -53,6 +53,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -152,14 +153,59 @@ class DebugSessionFailuresTest {
                         snapshots = listOf(
                             SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet()),
                             SyncedSnapshot(id = AnySnapshotId, message = 'a', state = "a", commands = emptySet()),
+                            // 'b' waited for the debugger, then it was handled before the sync request
+                            SyncedSnapshot(id = AnySnapshotId, message = 'b', state = "b", commands = emptySet()),
                         ),
                         previewing = null,
                     ),
-                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'b', oldState = "a", newState = "b", commands = emptySet()),
                 ),
                 session.packets.map { it.payload.withAnyId() },
             )
         }
+    }
+
+    @Test
+    fun `messages queued before debugger disconnects wait for it too`() = runTest {
+        val connectionBroken = CompletableDeferred<Unit>()
+        // a slow resolver holds the component's outputs, so app input queues up meanwhile
+        val resolverGate = CompletableDeferred<Unit>()
+        var updates = 0
+        var attempts = 0
+        val env = Env<Char, String, Char>(
+            initializer = Initializer(""),
+            resolver = { snapshots -> contextOf<CoroutineScope>().launch { snapshots.collect { resolverGate.await() } } },
+            updater = { m, _ ->
+                updates++
+                m.toString().noCommand()
+            },
+            scope = backgroundScope,
+        )
+        val component = Component(
+            FakeDebugEnv(env) { _, block ->
+                if (++attempts == 1) {
+                    coroutineScope {
+                        launch {
+                            connectionBroken.await()
+                            error("Connection closed")
+                        }
+                        RecordingDebugSession().block()
+                    }
+                } else {
+                    awaitCancellation()
+                }
+            },
+        )
+
+        backgroundScope.launch { component(List(500) { i -> Char('a'.code + i) }).collect() }
+        delay(1.seconds)
+        connectionBroken.complete(Unit)
+        delay(1.seconds)
+        val updatesWhenDisconnected = updates
+
+        resolverGate.complete(Unit)
+        delay(1.seconds)
+
+        assertEquals(updatesWhenDisconnected, updates)
     }
 
     @Test
@@ -396,11 +442,13 @@ class DebugSessionFailuresTest {
                 listOf(
                     NotifyComponentSynced(
                         protocolVersion = ProtocolVersion,
-                        snapshots = listOf(SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet())),
+                        snapshots = listOf(
+                            SyncedSnapshot(id = AnySnapshotId, message = null, state = "", commands = emptySet()),
+                            // 'a' came while the debugger was away, so it waited for the debugger
+                            SyncedSnapshot(id = AnySnapshotId, message = 'a', state = "a", commands = emptySet()),
+                        ),
                         previewing = null,
                     ),
-                    // 'a' came while the debugger was away, so it waited for the debugger
-                    NotifyComponentSnapshot(id = AnySnapshotId, message = 'a', oldState = "", newState = "a", commands = emptySet()),
                 ),
                 session.packets.map { it.payload.withAnyId() },
             )

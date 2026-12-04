@@ -78,7 +78,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
@@ -230,8 +229,9 @@ private fun <M, S, C, J> DebugEnv<M, S, C, J>.computeSnapshots(
 
         // events are handled one by one whatever their source is, so debugger events can't race app messages
         merge<suspend () -> Unit>(
-            appInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { m -> { timeline.onAppMessage(m) } },
-            effectInput.receiveAsFlow().onEach { sessions.awaitSession() }.map { e -> { timeline.onEffectMessage(e) } },
+            // merge buffers, so the session is checked when an event is handled rather than when it's queued
+            appInput.receiveAsFlow().map { m -> { sessions.awaitSession(); timeline.onAppMessage(m) } },
+            effectInput.receiveAsFlow().map { e -> { sessions.awaitSession(); timeline.onEffectMessage(e) } },
             sessions.follow { session -> session.requests }.map { request ->
                 {
                     when (request) {
