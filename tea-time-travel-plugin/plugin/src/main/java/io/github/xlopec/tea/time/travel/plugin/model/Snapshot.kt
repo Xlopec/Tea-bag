@@ -18,6 +18,8 @@ data class FilteredSnapshot(
     val message: Value? = null,
     val state: Value? = null,
     val commands: CollectionWrapper? = null,
+    // the filter may drop the message, the label still needs it
+    internal val originalMessage: Value? = message,
 ) {
     init {
         require(message != null || state != null || commands != null) { "failed requirement $this" }
@@ -41,7 +43,7 @@ fun OriginalSnapshot.filteredBy(
     val c = predicate.applyToWrapper(commands)
 
     return if (m != null || s != null || c != null) {
-        FilteredSnapshot(meta, m, s, c)
+        FilteredSnapshot(meta, m, s, c, message)
     } else {
         null
     }

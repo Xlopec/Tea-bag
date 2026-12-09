@@ -100,7 +100,7 @@ internal fun BooleanWrapper.toReadableString(): String = "$value:$primitiveTypeN
 internal fun toReadableString(
     snapshot: FilteredSnapshot
 ): String {
-    val message = when (val message = snapshot.message) {
+    val message = when (val message = snapshot.originalMessage) {
         null -> "Initial state"
         is Ref -> message.type.name.substringAfterLast('.')
         else -> toReadableStringShort(message)
