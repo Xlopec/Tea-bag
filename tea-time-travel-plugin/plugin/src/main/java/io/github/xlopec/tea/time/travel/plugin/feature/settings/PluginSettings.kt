@@ -53,14 +53,20 @@ class PluginSettings(
     override fun isModified(): Boolean = with(project.properties) {
         isDetailedToStringEnabled != detailedToStringCheckBox.isSelected ||
                 clearSnapshotsOnComponentAttach != clearComponentSnapshotsOnAttachCheckBox.isSelected ||
-                maxSnapshots != maxNumberOfSnapshots.value
+                maxSnapshots.toInt() != maxNumberOfSnapshots.value
     }
 
     override fun getId(): String = PluginId
 
     override fun getDisplayName(): String = "Time Travel"
 
+    // stored here as well, the tool window that listens to the notification may not have been opened yet
     override fun apply() {
+        with(project.properties) {
+            isDetailedToStringEnabled = detailedToStringCheckBox.isSelected
+            clearSnapshotsOnComponentAttach = clearComponentSnapshotsOnAttachCheckBox.isSelected
+            maxSnapshots = (maxNumberOfSnapshots.value as Int).toPInt()
+        }
         project.messageBus.syncPublisher(PluginSettingsNotifier.TOPIC)
             .onSettingsUpdated(
                 detailedToStringCheckBox.isSelected,
