@@ -39,9 +39,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Test
 import kotlin.test.assertContains
@@ -115,6 +118,19 @@ internal class ProtocolContractTest {
         assertEquals(listOf(contractState(counter = "0", last = Reset), contractState(counter = "2", last = add("2"))), event.snapshots.map(OriginalSnapshot::state))
         assertEquals(listOf(CollectionWrapper(command("init")), CollectionWrapper(command("update"))), event.snapshots.map(OriginalSnapshot::commands))
         assertEquals(SnapshotId(Uuid.parse("00000000-0000-0000-0000-00000000000a")), event.previewing)
+    }
+
+    @Test
+    fun `server tells a null message apart from the initial snapshot's missing one when syncing`() = exchange { _, events ->
+        send(Frame.Text(fixture("synced.json") { payload ->
+            val snapshots = payload.getValue("snapshots").jsonArray
+            payload["snapshots"] = JsonArray(snapshots.dropLast(1) + JsonObject(snapshots.last().jsonObject + ("message" to JsonNull)))
+        }))
+
+        val event = events.first()
+
+        assertIs<ComponentSynced>(event, "unexpected event $event")
+        assertEquals(listOf(null, Null), event.snapshots.map(OriginalSnapshot::message))
     }
 
     @Test

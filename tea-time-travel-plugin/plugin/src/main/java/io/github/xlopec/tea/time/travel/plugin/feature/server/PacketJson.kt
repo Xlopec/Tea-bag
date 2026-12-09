@@ -72,7 +72,8 @@ private fun JsonObject.toServerMessage(): ServerMessage<JsonElement> = when (val
 }
 
 private fun JsonObject.toSyncedSnapshot() =
-    SyncedSnapshot(snapshotId(), optional("message"), getValue("state"), elements("commands"))
+    // only the initial snapshot has no message, JsonNull is the value of a nullable message
+    SyncedSnapshot(snapshotId(), this["message"], getValue("state"), elements("commands"))
 
 private fun ClientMessage<JsonElement>.toJsonObject(): JsonObject {
     val message = this
