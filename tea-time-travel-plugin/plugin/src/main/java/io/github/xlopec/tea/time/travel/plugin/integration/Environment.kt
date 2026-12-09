@@ -21,10 +21,9 @@ import com.intellij.openapi.project.Project
 import io.github.xlopec.tea.time.travel.plugin.feature.notification.NotificationResolver
 import io.github.xlopec.tea.time.travel.plugin.feature.server.ServerCommandResolver
 import io.github.xlopec.tea.time.travel.plugin.feature.storage.StorageResolver
-import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 interface Environment :
@@ -45,4 +44,4 @@ fun Environment(
     ServerCommandResolver by ServerCommandResolver(events),
     NotificationResolver by NotificationResolver(project),
     AppResolver<Environment> by AppResolver(),
-    CoroutineScope by CoroutineScope(SupervisorJob() + Executors.newSingleThreadExecutor().asCoroutineDispatcher()) {}
+    CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)) {}

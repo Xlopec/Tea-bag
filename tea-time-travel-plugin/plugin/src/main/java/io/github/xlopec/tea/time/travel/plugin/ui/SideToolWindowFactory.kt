@@ -73,7 +73,7 @@ private fun Environment.installResourcesDisposer(
 ) = launch {
     project.awaitDisposal()
     component(StopServer).takeWhile { it.currentState.isStarted }.collect()
-    cancel()
+    this@installResourcesDisposer.cancel()
 }
 
 private suspend fun Project.awaitDisposal() =
