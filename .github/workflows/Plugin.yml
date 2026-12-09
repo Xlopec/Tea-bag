@@ -1,38 +1,14 @@
 name: Time Travel Plugin CI Workflow
 
-# the plugin builds against tea-core and the protocol from this repo, so changes to them run it too
 on:
   push:
     branches: [ develop, master ]
-    paths:
-      - 'tea-time-travel-plugin/**'
-      - 'tea-core/**'
-      - 'tea-time-travel-protocol/**'
-      - 'convention-plugins/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/Plugin.yml'
+    tags: [ 'v*' ]
   pull_request:
-    paths:
-      - 'tea-time-travel-plugin/**'
-      - 'tea-core/**'
-      - 'tea-time-travel-protocol/**'
-      - 'convention-plugins/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/Plugin.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: tea-time-travel-plugin
 
 jobs:
 
@@ -50,6 +26,31 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build and test
-        run: ./gradlew build --no-configuration-cache --no-daemon
+        run: ./gradlew -p tea-time-travel-plugin build --no-configuration-cache --no-daemon
       - name: Verify the plugin against the target IDEs
-        run: ./gradlew verifyPlugin --no-configuration-cache --no-daemon
+        run: ./gradlew -p tea-time-travel-plugin verifyPlugin --no-configuration-cache --no-daemon
+
+  Plugin-deploy:
+    needs: Plugin-build
+    runs-on: ubuntu-latest
+    # the same tags as the libraries: <no-value> -> dev channel, v1.2.3-alpha1 -> eap, v1.2.3-rc1 -> rc, v1.2.3 -> stable
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/develop'
+    steps:
+      - uses: actions/checkout@v5
+      - name: set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: 'gradle'
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Publish the plugin
+        run: ./gradlew -p tea-time-travel-plugin publishPlugin copyArtifacts --no-configuration-cache --no-daemon
+        env:
+          PUBLISH_PLUGIN_TOKEN: ${{ secrets.PUBLISH_PLUGIN_TOKEN }}
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-artifacts
+          path: tea-time-travel-plugin/build/artifacts/**
