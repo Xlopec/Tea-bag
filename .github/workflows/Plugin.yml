@@ -1,0 +1,56 @@
+name: Time Travel Plugin CI Workflow
+
+on:
+  push:
+    branches: [ develop, master ]
+    tags: [ 'v*' ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  Plugin-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build and test
+        run: ./gradlew -p tea-time-travel-plugin build --no-configuration-cache --no-daemon
+      - name: Verify the plugin against the target IDEs
+        run: ./gradlew -p tea-time-travel-plugin verifyPlugin --no-configuration-cache --no-daemon
+
+  Plugin-deploy:
+    needs: Plugin-build
+    runs-on: ubuntu-latest
+    # the same tags as the libraries: <no-value> -> dev channel, v1.2.3-alpha1 -> eap, v1.2.3-rc1 -> rc, v1.2.3 -> stable
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/develop'
+    steps:
+      - uses: actions/checkout@v5
+      - name: set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Publish the plugin
+        run: ./gradlew -p tea-time-travel-plugin publishPlugin copyArtifacts --no-configuration-cache --no-daemon
+        env:
+          PUBLISH_PLUGIN_TOKEN: ${{ secrets.PUBLISH_PLUGIN_TOKEN }}
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-artifacts
+          path: tea-time-travel-plugin/build/artifacts/**

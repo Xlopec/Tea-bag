@@ -66,7 +66,8 @@ detekt {
 tasks.withType<Detekt>().configureEach {
     jvmTarget = "11"
     include("**/*.kt", "**/*.kts")
-    exclude("resources/", "**/build/**", "**/test/java/**")
+    // the plugin is a build of its own with its own detekt setup
+    exclude("resources/", "**/build/**", "**/test/java/**", "tea-time-travel-plugin/**")
     setSource(files(projectDir))
     reports {
         checkstyle.required.set(false)
@@ -83,7 +84,7 @@ tasks.register<DetektCreateBaselineTask>("detektProjectBaseline") {
     config.setFrom(detektConfig)
     baseline.set(detektBaseline)
     include("**/*.kt", "**/*.kts")
-    exclude("**/resources/**", "**/build/**")
+    exclude("**/resources/**", "**/build/**", "tea-time-travel-plugin/**")
 }
 
 tasks.register<Detekt>("detektFormat") {

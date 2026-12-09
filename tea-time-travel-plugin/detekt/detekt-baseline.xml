@@ -1,0 +1,804 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionOnlyReturningConstant:RenderExtensions.kt:@Suppress("unused") internal fun Null.toReadableString: String</ID>
+    <ID>Kdoc:TreeView.kt:/** * This custom tree view implementation is a temp solution, it'll be removed * when officially supported composable tree view implementation is released */</ID>
+    <ID>MagicNumber:SettingsFields.kt:3</ID>
+    <ID>MagicNumber:SettingsFields.kt:8080</ID>
+    <ID>MagicNumber:ValidatedTextField.kt:8080</ID>
+    <ID>MagicNumber:Version.kt:3</ID>
+    <ID>MagicNumber:Version.kt:Alpha.Companion$4</ID>
+    <ID>MagicNumber:Version.kt:ReleaseCandidate.Companion$5</ID>
+    <ID>MagicNumber:Version.kt:ReleaseCandidate.Companion$6</ID>
+    <ID>ModifierOrdering:Plugin.kt:context(logger: Logger, project: Project) @OptIn(ExperimentalComposeUiApi::class) internal</ID>
+    <ID>NoConsecutiveBlankLines:Version.kt: </ID>
+    <ID>NoEmptyFile:SnapshotActionItemsPreview.kt:io.github.xlopec.tea.time.travel.plugin.feature.component.ui.SnapshotActionItemsPreview.kt</ID>
+    <ID>TooGenericExceptionCaught:KtorServer.kt:e: Throwable</ID>
+    <ID>TrailingCommaOnCallSite:ActionsMenuTests.kt:ActionsMenuTests$( Debugger(ValidTestSettings, ComponentDebugStates().toMap().toPersistentMap()), StartedTestServerStub )</ID>
+    <ID>TrailingCommaOnCallSite:BottomActionMenu.kt:( modifier = Modifier.testTag(ExportButtonTag), icon = AllIconsKeys.ToolbarDecorator.Export, contentDescription = "Export session", onClick = onExportSession, enabled = state.canExport )</ID>
+    <ID>TrailingCommaOnCallSite:BottomActionMenu.kt:( modifier = Modifier.testTag(ServerActionButtonTag), icon = state.serverActionIcon, contentDescription = "Start/Stop server", onClick = onServerAction, enabled = state.isStarted || state.canStart )</ID>
+    <ID>TrailingCommaOnCallSite:BottomActionMenu.kt:( modifier = modifier, enabled = enabled, onClick = onClick )</ID>
+    <ID>TrailingCommaOnCallSite:BottomActionMenu.kt:( modifier = modifier, horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End) )</ID>
+    <ID>TrailingCommaOnCallSite:Clickable.kt:( down.buttons, DpOffset(up.changes.last().position), DpOffset(down.changes.last().position) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( "screens", CollectionWrapper( listOf( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Id(Uuid.random()), Name("John"), listOf( Photo("https://www.google.com") ), Avatar("https://www.google.com") )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Id(Uuid.random()), Name("John"), listOf() )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Photo("https://www.google.com") )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Property( "screens", CollectionWrapper( listOf( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Ref( Type.of("com.max.weatherviewer.app.State"), setOf( Property( "screens", CollectionWrapper( listOf( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) ) ) ) ) ), tree.asJsonObject.toValue() )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Type.of("com.max.weatherviewer.app.State"), setOf( Property( "screens", CollectionWrapper( listOf( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) )</ID>
+    <ID>TrailingCommaOnCallSite:ClientMessageSerializationTest.kt:ClientMessageSerializationTest$( listOf( Ref( Type.of("com.max.weatherviewer.screens.feed.FeedLoading"), setOf( Property( "id", StringWrapper("6b1ece05-eefb-44fe-9313-892eb000f0ee") ), Property( "criteria", Ref( Type.of("com.max.weatherviewer.screens.feed.LoadCriteria\$Query"), setOf(Property("query", StringWrapper("android"))) ) ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:CollectionExtensionsTest.kt:CollectionExtensionsTest$( 263, 110, 109, 156, 158, 161, 166, 170, 176, 186, 150, 189, 194, 197, 199, 204, 176, 186, 150, 189, 194, 197, 199, 204 )</ID>
+    <ID>TrailingCommaOnCallSite:Component.kt:( modifier = Modifier.fillMaxSize().border(Stroke.Alignment.Inside, 1.dp, JewelTheme.dividerStyle.color), root = component.state, formatter = formatter, valuePopupContent = { valuePopup(it, dependencies) } )</ID>
+    <ID>TrailingCommaOnCallSite:Component.kt:( modifier = Modifier.fillMaxSize().border(Stroke.Alignment.Inside, 1.dp, JewelTheme.dividerStyle.color), roots = component.filteredSnapshots, formatter = formatter, valuePopupContent = { valuePopup(it, dependencies) }, snapshotPopupContent = { snapshotActionItems(component.id, it.meta.id, state.isStarted, handler) } )</ID>
+    <ID>TrailingCommaOnCallSite:Component.kt:( modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), id = component.id, filter = component.filter, events = handler )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( AppendSnapshot( componentId = TestComponentId1, meta = snapshotMeta2, message = StringWrapper("nullify"), oldState = TestUserValue, newState = TestAppStateValue, commands = CollectionWrapper() ) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( ComponentDebugState( componentId = TestComponentId1, snapshots = persistentListOf( OriginalSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), state = TestUserValue ) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( FilteredSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( OriginalSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( ValidTestSettings, persistentMapOf( ComponentDebugState(idA), ComponentDebugState(idB), ComponentDebugState(idC), ) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( componentId = TestComponentId1, meta = snapshotMeta2, message = StringWrapper("nullify"), oldState = TestUserValue, newState = TestAppStateValue, commands = CollectionWrapper() )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( componentId = TestComponentId1, snapshots = persistentListOf( OriginalSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), state = TestUserValue )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( environment = environment, initializer = Initializer(State(debugger, StartedTestServerStub)) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( environment, Initializer(State(debugger, StartedTestServerStub)) )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( platform = TestPlatform(), component = PluginComponent( environment = environment, initializer = Initializer(State(debugger, StartedTestServerStub)) ).toStatesComponent(), messages = messages )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( platform = TestPlatform(), component = PluginComponent( environment, Initializer(State(debugger, StartedTestServerStub)) ).toStatesComponent(), messages = messages )</ID>
+    <ID>TrailingCommaOnCallSite:ComponentScenarios.kt:ComponentScenarios$( settings = ValidTestSettings, components = persistentMapOf( ComponentDebugState( componentId = TestComponentId1, snapshots = persistentListOf( OriginalSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = snapshotMeta1, message = StringWrapper("message"), state = TestUserValue, commands = CollectionWrapper() ) ), state = TestUserValue ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( "contacts", Ref( Type.of("com.max.oliynick.Contact"), setOf( Property( "site", Ref( Type.of("java.util.URL"), setOf( Property("domain", StringWrapper("google")), // LazilyParsedNumber is workaround since Number != LazilyParsedNumber, // LazilyParsedNumber might be compared only with other lazily parsed numbers Property("port", NumberWrapper(LazilyParsedNumber(8080.toString()))), Property("protocol", StringWrapper("https")) ), ) ), ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( "site", Ref( Type.of("java.util.URL"), setOf( Property("domain", StringWrapper("google")), // LazilyParsedNumber is workaround since Number != LazilyParsedNumber, // LazilyParsedNumber might be compared only with other lazily parsed numbers Property("port", NumberWrapper(LazilyParsedNumber(8080.toString()))), Property("protocol", StringWrapper("https")) ), ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( "users", CollectionWrapper( listOf( TestUserValue, TestUserValue, TestUserValue, TestUserValue, TestUserValue, ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( Property( "users", CollectionWrapper( listOf( TestUserValue, TestUserValue, TestUserValue, TestUserValue, TestUserValue, ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( Property("domain", StringWrapper("google")), // LazilyParsedNumber is workaround since Number != LazilyParsedNumber, // LazilyParsedNumber might be compared only with other lazily parsed numbers Property("port", NumberWrapper(LazilyParsedNumber(8080.toString()))), Property("protocol", StringWrapper("https")) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( Type.of("app.State"), setOf( Property( "users", CollectionWrapper( listOf( TestUserValue, TestUserValue, TestUserValue, TestUserValue, TestUserValue, ) ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( Type.of("com.max.oliynick.Contact"), setOf( Property( "site", Ref( Type.of("java.util.URL"), setOf( Property("domain", StringWrapper("google")), // LazilyParsedNumber is workaround since Number != LazilyParsedNumber, // LazilyParsedNumber might be compared only with other lazily parsed numbers Property("port", NumberWrapper(LazilyParsedNumber(8080.toString()))), Property("protocol", StringWrapper("https")) ), ) ), ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( Type.of("com.max.oliynick.Test"), setOf( Property("name", StringWrapper("Max")), Property("surname", StringWrapper("Oliynick")), Property( "contacts", Ref( Type.of("com.max.oliynick.Contact"), setOf( Property( "site", Ref( Type.of("java.util.URL"), setOf( Property("domain", StringWrapper("google")), // LazilyParsedNumber is workaround since Number != LazilyParsedNumber, // LazilyParsedNumber might be compared only with other lazily parsed numbers Property("port", NumberWrapper(LazilyParsedNumber(8080.toString()))), Property("protocol", StringWrapper("https")) ), ) ), ) ) ), Property("position", StringWrapper("Developer")), ) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( componentId, persistentListOf(OriginalSnapshot(meta, Null, Null, CollectionWrapper(listOf()))), persistentListOf(FilteredSnapshot(meta, Null, Null)) )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( debugger = Debugger(settings = settings, components = states.toMap().toPersistentMap()), server = StartedTestServerStub )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( debugger = Debugger(settings = settings, components = states.toMap().toPersistentMap(), selectedComponent = activeComponent), server = StartedTestServerStub )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( host = Input("abc", Either.Left("Provide host")), port = Input("port", Either.Left("Provide port")), isDetailedOutput = false, clearSnapshotsOnAttach = true )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( host = Input(TestHost.value, Either.Right(TestHost)), port = Input(TestPort.value.toString(), Either.Right(TestPort)), isDetailedOutput = false, clearSnapshotsOnAttach = true )</ID>
+    <ID>TrailingCommaOnCallSite:Data.kt:( listOf( TestUserValue, TestUserValue, TestUserValue, TestUserValue, TestUserValue, ) )</ID>
+    <ID>TrailingCommaOnCallSite:DebuggableComponent.kt:( snapshots = persistentListOf(), filteredSnapshots = persistentListOf() )</ID>
+    <ID>TrailingCommaOnCallSite:DebuggableComponent.kt:( snapshots = snapshots.add(snapshot), filteredSnapshots = filtered?.let(filteredSnapshots::add) ?: filteredSnapshots, state = state )</ID>
+    <ID>TrailingCommaOnCallSite:DebuggableComponent.kt:( snapshots = snapshots.removeAll { s -> s.meta.id in ids }, filteredSnapshots = filteredSnapshots.removeAll { s -> s.meta.id in ids } )</ID>
+    <ID>TrailingCommaOnCallSite:Debugger.kt:( host = ValidatedHost(hostInput), port = ValidatedPort(portInput) )</ID>
+    <ID>TrailingCommaOnCallSite:Debugger.kt:( isDetailedOutput = isDetailedOutput, clearSnapshotsOnAttach = clearSnapshotsOnAttach, maxSnapshots = maxSnapshots )</ID>
+    <ID>TrailingCommaOnCallSite:Debugger.kt:( settings = settings.copy( host = ValidatedHost(hostInput), port = ValidatedPort(portInput) ) )</ID>
+    <ID>TrailingCommaOnCallSite:Debugger.kt:( settings = settings.copy( isDetailedOutput = isDetailedOutput, clearSnapshotsOnAttach = clearSnapshotsOnAttach, maxSnapshots = maxSnapshots ), components = if (maxSnapshots >= settings.maxSnapshots) components else components.dropExtraSnapshots(maxSnapshots) )</ID>
+    <ID>TrailingCommaOnCallSite:DebuggerExtensionsTest.kt:DebuggerExtensionsTest$( TestTabContent[1].first, persistentMapOf(*TestTabContent).nextSelectionForClosingTab(TestTabContent[0].first) )</ID>
+    <ID>TrailingCommaOnCallSite:ExportImportSerializationTest.kt:ExportImportSerializationTest$( id = TestComponentId, state = TestAppStateValue, filter = Filter.new("filter", FilterOption.WORDS, ignoreCase = true), snapshots = persistentListOf(snapshotWithoutMessage, snapshotWithNullMessage), filteredSnapshots = persistentListOf(snapshotWithoutMessage.toFiltered()) )</ID>
+    <ID>TrailingCommaOnCallSite:ExportImportSerializationTest.kt:ExportImportSerializationTest$( id = TestSnapshotId1, timestamp = TestTimestamp1 )</ID>
+    <ID>TrailingCommaOnCallSite:ExportImportSerializationTest.kt:ExportImportSerializationTest$( id = TestSnapshotId2, timestamp = TestTimestamp2 )</ID>
+    <ID>TrailingCommaOnCallSite:ExportImportSerializationTest.kt:ExportImportSerializationTest$( meta = SnapshotMeta( id = TestSnapshotId1, timestamp = TestTimestamp1 ), message = null, state = TestAppStateValue, commands = CollectionWrapper(listOf(TestUserValue, TestUserValue, TestUserValue)) )</ID>
+    <ID>TrailingCommaOnCallSite:ExportImportSerializationTest.kt:ExportImportSerializationTest$( meta = SnapshotMeta( id = TestSnapshotId2, timestamp = TestTimestamp2 ), message = Null, state = TestAppStateValue, commands = CollectionWrapper(listOf(TestUserValue, TestUserValue, TestUserValue)) )</ID>
+    <ID>TrailingCommaOnCallSite:FileSerializers.kt:( file, BufferedReader(FileReader(file)) .use { br -> fromJson(br, JsonObject::class.java) } .toComponentDebugState() )</ID>
+    <ID>TrailingCommaOnCallSite:Filter.kt:( property.name, filteredValue )</ID>
+    <ID>TrailingCommaOnCallSite:Filter.kt:Filter.Companion$( SUBSTRING, ignoreCase, Input(filter, Either.Right(SubstringPredicate(filter, ignoreCase))) )</ID>
+    <ID>TrailingCommaOnCallSite:Filter.kt:Filter.Companion$( WORDS, ignoreCase, Input(filter, Either.Right(WordsPredicate(filter, ignoreCase))) )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( modifier = Modifier.padding(4.dp), id = ComponentId("Preview"), filter = Filter.new("abc", REGEX, ignoreCase = true), events = {} )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( text = "Match case", checked = !filter.ignoreCase, onCheckedChange = { matchCase -> events(UpdateFilter(id, filter, matchCase)) } )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( text = "Regex", checked = filter.option === REGEX, onCheckedChange = { checked -> events(UpdateFilter(id, filter, REGEX.takeIf { checked })) } )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( text = "Words", checked = filter.option === WORDS, onCheckedChange = { checked -> events(UpdateFilter(id, filter, WORDS.takeIf { checked })) } )</ID>
+    <ID>TrailingCommaOnCallSite:FilterHeader.kt:( validated = filter.predicate, placeholder = "Filter properties, snapshots, etc.", modifier = Modifier.weight(1f), onValueChange = { s -> events(UpdateFilter(id, filter, s)) } )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( "testField", Ref( Type.of("com.example.another.Test"), emptySet() ) )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( "yetAnotherField", Ref( Type.of("com.example.yet.another"), emptySet() ) )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Property( "testField", Ref( Type.of("com.example.another.Test"), emptySet() ) ), Property( "yetAnotherField", Ref( Type.of("com.example.yet.another"), emptySet() ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Ref( Type.of("com.example.Test"), setOf(promitiveProperty) ), filtered )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Ref( Type.of("com.example.Test"), setOf(testProperties.first()) ), filtered )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.Test"), setOf(promitiveProperty) )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.Test"), setOf(testProperties.first()) )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.Test"), testProperties )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.Test"), testProperties + promitiveProperty )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.another.Test"), emptySet() )</ID>
+    <ID>TrailingCommaOnCallSite:FiltersTest.kt:FiltersTest$( Type.of("com.example.yet.another"), emptySet() )</ID>
+    <ID>TrailingCommaOnCallSite:GsonSerializeExtensiosn.kt:( ComponentId(this["id"].asString), this["state"].toValue(), this["snapshots"].asJsonArray.toSnapshots() )</ID>
+    <ID>TrailingCommaOnCallSite:GsonSerializeExtensiosn.kt:( SnapshotId(Uuid.parse(this["uuid"].asString)), LocalDateTime.from(DateTimeFormatter.ISO_LOCAL_DATE_TIME.parse(this["timestamp"].asString)) )</ID>
+    <ID>TrailingCommaOnCallSite:GsonSerializeExtensiosn.kt:( meta = meta, message = message, state = state, commands = commands )</ID>
+    <ID>TrailingCommaOnCallSite:GsonSerializers.kt:( entry.key, entry.value.toValue() )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( "run_icon" to InlineTextContent( Placeholder(20.sp, 20.sp, PlaceholderVerticalAlign.TextCenter) ) { ActionButton( modifier = Modifier.fillMaxSize(), onClick = { handler(StartServer) } ) { Icon( key = AllIconsKeys.Actions.Execute, modifier = Modifier.fillMaxSize(), contentDescription = "Start server" ) } } )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( Placeholder(20.sp, 20.sp, PlaceholderVerticalAlign.TextCenter) )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( debugger.settings.host.value.mapLeft(String::lowercase), debugger.settings.port.value.mapLeft(String::lowercase) )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( key = AllIconsKeys.Actions.Execute, modifier = Modifier.fillMaxSize(), contentDescription = "Start server" )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( modifier = Modifier.fillMaxSize(), onClick = { handler(StartServer) } )</ID>
+    <ID>TrailingCommaOnCallSite:InfoView.kt:( modifier = Modifier.fillMaxSize().testTag(InfoViewTag), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally )</ID>
+    <ID>TrailingCommaOnCallSite:KtorServer.kt:( CIO, host = address.host.value, port = address.port.value )</ID>
+    <ID>TrailingCommaOnCallSite:NoIndicationClickable.kt:( interactionSource = MutableInteractionSource(), indication = null, onClick = onClick )</ID>
+    <ID>TrailingCommaOnCallSite:NotificationResolver.kt:NotificationResolverImpl$( "New Client Attached", "Component \"${id.value}\" ${"re".takeIf { isComponentReattached } ?: ""}attached", NotificationType.INFORMATION )</ID>
+    <ID>TrailingCommaOnCallSite:NotificationResolver.kt:NotificationResolverImpl$( "Tea Time Travel Plugin Exception", "Message ${message.javaClass.simpleName} can't be applied to state ${state.javaClass.simpleName}", NotificationType.WARNING )</ID>
+    <ID>TrailingCommaOnCallSite:NotificationResolver.kt:NotificationResolverImpl$( "Tea Time Travel Plugin Exception", exceptionDescription(exception, operation, description), NotificationType.ERROR )</ID>
+    <ID>TrailingCommaOnCallSite:NotificationResolver.kt:NotificationResolverImpl$( title, description, NotificationType.ERROR, listOfNotNull(openFileAction) )</ID>
+    <ID>TrailingCommaOnCallSite:NotificationResolver.kt:NotificationResolverImpl$( title, description, NotificationType.INFORMATION, listOfNotNull(openFileAction) )</ID>
+    <ID>TrailingCommaOnCallSite:Platform.kt:PlatformImpl$( FileChooserDescriptorFactory.createSingleFileDescriptor("json") .withRoots(listOfNotNull(project.baseVirtualDir)) .withTitle("Choose Session to Import") )</ID>
+    <ID>TrailingCommaOnCallSite:Platform.kt:PlatformImpl$( FileChooserDescriptorFactory.createSingleFolderDescriptor() .withFileFilter(VirtualFile::isDirectory) .withRoots(listOfNotNull(project.baseVirtualDir)) .withTitle("Choose Directory to Save Session") )</ID>
+    <ID>TrailingCommaOnCallSite:Platform.kt:PlatformImpl$( project, "Select which session to export", "Export Session", null, arrayOf("All", *sessionIds.map(ComponentId::value).toTypedArray()), "All" )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( """ Fatal error occurred inside Tea Time Travel plugin, no plugin state dump available. Please, fill a bug for this issue - $GithubIssuesLink with attached logs, stack traces, etc. """.trimIndent(), th )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( """ Fatal error occurred inside Tea Time Travel plugin. Please, fill a bug for this issue - $GithubIssuesLink with attached logs, stack traces, etc. """.trimIndent(), th, attachment )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( modifier = Modifier .fillMaxSize() .padding(horizontal = 16.dp) )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp) )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( modifier = Modifier.fillMaxWidth(), verticalSpacing = 12.dp, horizontalSpacing = 8.dp, state = state, handler = handler )</ID>
+    <ID>TrailingCommaOnCallSite:Plugin.kt:( modifier = Modifier.weight(2f) )</ID>
+    <ID>TrailingCommaOnCallSite:PluginComponent.kt:( initializer = initializer, resolver = { snapshots -> contextOf&lt;CoroutineScope>().launch { snapshots.collect { snapshot -> with(environment) { resolve(snapshot) } } } }, updater = { m, s -> with(environment) { update(m, s) } }, scope = environment )</ID>
+    <ID>TrailingCommaOnCallSite:PluginSettings.kt:PluginSettings$( detailedToStringCheckBox.isSelected, clearComponentSnapshotsOnAttachCheckBox.isSelected, (maxNumberOfSnapshots.value as Int).toPInt() )</ID>
+    <ID>TrailingCommaOnCallSite:Popups.kt:( selected = false, iconKey = AllIconsKeys.General.Remove, onClick = { handler(RemoveAllSnapshots(componentId)) } )</ID>
+    <ID>TrailingCommaOnCallSite:Popups.kt:( selected = false, iconKey = AllIconsKeys.General.Remove, onClick = { handler(RemoveSnapshots(componentId, snapshotId)) } )</ID>
+    <ID>TrailingCommaOnCallSite:Popups.kt:( selected = false, iconKey = AllIconsKeys.Nodes.Class, onClick = { dependencies.platform.navigateToSources(psiClass) } )</ID>
+    <ID>TrailingCommaOnCallSite:RenderExtensions.kt:( FormatStyle.MEDIUM )</ID>
+    <ID>TrailingCommaOnCallSite:RenderExtensions.kt:( prefix = "[", postfix = "]", transform = ::toReadableStringLong )</ID>
+    <ID>TrailingCommaOnCallSite:Settings.kt:Settings.Companion$( ValidatedHost(hostInput), ValidatedPort(portInput), isDetailedOutput, clearLogsOnComponentAttach, maxSnapshots.toPInt() )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( maxWidth = (constraints.maxWidth - firstColumnWidth - horizontalSpacingPx).coerceAtLeast(0) )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( modifier = Modifier .fillMaxWidth() .padding(all = 16.dp), state = State( settings = Settings( host = Input("localhost", Either.Right(Host.newOrNull("localhost")!!)), port = Input("8080", Either.Right(Port(8080))), isDetailedOutput = false, clearSnapshotsOnAttach = true, ) ), handler = {}, verticalSpacing = 12.dp, horizontalSpacing = 8.dp )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( modifier = Modifier .fillMaxWidth() .testTag(HostFieldTag), validated = state.debugger.settings.host, placeholder = HostFieldPlaceholder, onValueChange = { s -> handler(UpdateServerSettings(host = s, port = state.debugger.settings.port.input)) }, enabled = state.areSettingsModifiable )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( modifier = Modifier .fillMaxWidth() .testTag(PortFieldTag), validated = state.debugger.settings.port, placeholder = PortFieldPlaceholder, onValueChange = { s -> handler(UpdateServerSettings(host = state.debugger.settings.host.input, port = s)) }, enabled = state.areSettingsModifiable )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( settings = Settings( host = Input("localhost", Either.Right(Host.newOrNull("localhost")!!)), port = Input("8080", Either.Right(Port(8080))), isDetailedOutput = false, clearSnapshotsOnAttach = true, ) )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( text = "Host name:" )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( text = "Port number:" )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( x = 0, y = (firstRowHeight - hostText.height) / 2 )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( x = 0, y = verticalSpacingPx + firstRowHeight + (secondRowHeight - portText.height) / 2 )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( x = firstColumnWidth + horizontalSpacingPx, y = (firstRowHeight - hostInput.height) / 2 )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFields.kt:( x = firstColumnWidth + horizontalSpacingPx, y = verticalSpacingPx + firstRowHeight + (secondRowHeight - hostInput.height) / 2 )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFieldsTests.kt:SettingsFieldsTests$( state = State(debugger = Debugger(settings = settings), server = StartedTestServerStub), handler = {} )</ID>
+    <ID>TrailingCommaOnCallSite:SettingsFieldsTests.kt:SettingsFieldsTests$( state = State(settings), handler = {} )</ID>
+    <ID>TrailingCommaOnCallSite:SideToolWindowFactory.kt:( PluginSettingsNotifier.TOPIC, PluginSettingsNotifier { isDetailedToStringEnabled, clearSnapshotsOnComponentAttach, maxSnapshots -> launch { send(UpdateDebugSettings(isDetailedToStringEnabled, clearSnapshotsOnComponentAttach, maxSnapshots)) } } )</ID>
+    <ID>TrailingCommaOnCallSite:Snapshot.kt:( meta, message, state, commands )</ID>
+    <ID>TrailingCommaOnCallSite:StartPluginScenarios.kt:StartPluginScenarios$( platform = TestPlatform(), component = component.toStatesComponent(), messages = messages )</ID>
+    <ID>TrailingCommaOnCallSite:StateExtensionsTest.kt:StateExtensionsTest$( State( debugger = Debugger( settings = ValidTestSettings, components = ComponentDebugStates().toMap().toPersistentMap() ), server = StartedTestServerStub ).canExport )</ID>
+    <ID>TrailingCommaOnCallSite:StateExtensionsTest.kt:StateExtensionsTest$( State( debugger = Debugger( settings = ValidTestSettings, components = ComponentDebugStates().toMap().toPersistentMap() ), server = null ).canExport )</ID>
+    <ID>TrailingCommaOnCallSite:StateExtensionsTest.kt:StateExtensionsTest$( debugger = Debugger( settings = ValidTestSettings, components = ComponentDebugStates().toMap().toPersistentMap() ), server = StartedTestServerStub )</ID>
+    <ID>TrailingCommaOnCallSite:StateExtensionsTest.kt:StateExtensionsTest$( debugger = Debugger( settings = ValidTestSettings, components = ComponentDebugStates().toMap().toPersistentMap() ), server = null )</ID>
+    <ID>TrailingCommaOnCallSite:StateExtensionsTest.kt:StateExtensionsTest$( settings = ValidTestSettings, components = ComponentDebugStates().toMap().toPersistentMap() )</ID>
+    <ID>TrailingCommaOnCallSite:StopPluginScenarios.kt:StopPluginScenarios$( TestComponentId1 to DebuggableComponent( TestComponentId1, TestUserValue, persistentListOf(OriginalSnapshot(TestSnapshotMeta1, null, TestUserValue, CollectionWrapper(TestUserValue))) ) )</ID>
+    <ID>TrailingCommaOnCallSite:StopPluginScenarios.kt:StopPluginScenarios$( TestComponentId1, TestUserValue, persistentListOf(OriginalSnapshot(TestSnapshotMeta1, null, TestUserValue, CollectionWrapper(TestUserValue))) )</ID>
+    <ID>TrailingCommaOnCallSite:StopPluginScenarios.kt:StopPluginScenarios$( ValidTestSettings, persistentMapOf( TestComponentId1 to DebuggableComponent( TestComponentId1, TestUserValue, persistentListOf(OriginalSnapshot(TestSnapshotMeta1, null, TestUserValue, CollectionWrapper(TestUserValue))) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:StopPluginScenarios.kt:StopPluginScenarios$( platform = TestPlatform(), component = component.toStatesComponent(), messages = messages )</ID>
+    <ID>TrailingCommaOnCallSite:TestStorageResolver.kt:SimpleTestStorageResolver$( from = File(System.getenv("user.home")), sessionState = DebuggableComponent(TestComponentId1, TestUserValue) )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( "interests", CollectionWrapper( listOf( StringWrapper("Jetpack Compose"), StringWrapper("Programming"), StringWrapper("FP") ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( LocalInitialExpandState provides true )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( StringWrapper("Jetpack Compose"), StringWrapper("Programming"), StringWrapper("FP") )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( Type.of("io.github.xlopec.Developer"), Property("name", StringWrapper("Max")), Property("surname", StringWrapper("Oliynick")), Property( "interests", CollectionWrapper( listOf( StringWrapper("Jetpack Compose"), StringWrapper("Programming"), StringWrapper("FP") ) ) ), Property("emptyCollection", CollectionWrapper()) )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( listOf( StringWrapper("Jetpack Compose"), StringWrapper("Programming"), StringWrapper("FP") ) )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( root = PreviewTreeRoot, formatter = ::toReadableStringLong, valuePopupContent = {} )</ID>
+    <ID>TrailingCommaOnCallSite:TreePreview.kt:( root = PreviewTreeRoot, formatter = ::toReadableStringShort, valuePopupContent = {} )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( key = if (expandedState.value) AllIconsKeys.General.ChevronDown else AllIconsKeys.General.ChevronRight, contentDescription = null )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier .fillMaxWidth() .selected(state.value === node) .indentLevel(level) // TODO: should handle both left and right clicks .clickable { _, upOffset -> state.value = node if (isSecondaryPressed) { showPopup.value = true } }, text = text, icon = icon )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(), adapter = rememberScrollbarAdapter( scrollState = state ) )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(), adapter = rememberScrollbarAdapter(scrollState = state) )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(collection)), level = level, text = text, icon = AllIconsKeys.Nodes.Property, node = collection, state = state, expandedState = expandState, popupContent = { valuePopupContent(collection) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(collection)), level = level, text = text, icon = AllIconsKeys.Nodes.Property, node = collection, state = state, popupContent = { valuePopupContent(collection) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(ref)), level = level, text = text, icon = AllIconsKeys.Nodes.Class, node = ref, state = state, expandedState = expandState, popupContent = { valuePopupContent(ref) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(ref)), level = level, text = text, icon = AllIconsKeys.Nodes.Class, node = ref, state = state, popupContent = { valuePopupContent(ref) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(snapshot.meta)), level = 0, text = text, icon = AllIconsKeys.FileTypes.Any_type, node = snapshot, state = state, expandedState = expandState, popupContent = { snapshotPopupContent(snapshot) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(snapshot.meta)), level = 0, text = text, icon = AllIconsKeys.FileTypes.Any_type, node = snapshot, state = state, popupContent = { snapshotPopupContent(snapshot) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.fillMaxWidth().testTag(Tag(value)), level = level, text = text, icon = AllIconsKeys.Nodes.Property, node = value, state = state, popupContent = { valuePopupContent(value) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.padding(all = 4.dp), style = JewelTheme.defaultTextStyle.copy(fontWeight = FontWeight.SemiBold), text = "Snapshots" )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.padding(all = 4.dp), style = JewelTheme.defaultTextStyle.copy(fontWeight = FontWeight.SemiBold), text = "State" )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = Modifier.size(16.dp), key = icon, contentDescription = null )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = modifier )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( modifier = modifier .selected(state.value === node) .indentLevel(level) .clickable { _, upOffset -> state.value = node if (isPrimaryPressed) { expandedState.value = !expandedState.value } else if (isSecondaryPressed) { showPopup.value = true } }, text = text, icon = icon, leadingIcon = { Icon( key = if (expandedState.value) AllIconsKeys.General.ChevronDown else AllIconsKeys.General.ChevronRight, contentDescription = null ) } )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( onDismissRequest = { showPopup.value = false; true }, horizontalAlignment = Alignment.Start, content = popupContent )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( scrollState = state )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( start = (indentSize * level) + 4.dp, top = 2.dp, end = 4.dp, bottom = 2.dp )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( style = JewelTheme.defaultTextStyle.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.fillMaxWidth().indentLevel(1), text = "Commands" )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( style = JewelTheme.defaultTextStyle.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.fillMaxWidth().indentLevel(1), text = "Message" )</ID>
+    <ID>TrailingCommaOnCallSite:TreeView.kt:( style = JewelTheme.defaultTextStyle.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.fillMaxWidth().indentLevel(1), text = "State" )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ComponentId("a"), "", ignoreCase = false, option = FilterOption.SUBSTRING )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ComponentId("a"), input, ignoreCase = false, option = FilterOption.SUBSTRING )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( RemoveSnapshots(id, meta.take(hi).map { (id, _) -> id }.toSet()) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( StartedFromPairs( ValidTestSettings, otherStates + ComponentDebugState( id, resultingOriginalSnapshots.toPersistentList(), resultingFilteredSnapshots.toPersistentList() ) ), state )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( StartedFromPairs(expectedSettings, id to expectedDebugState), nextState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( UpdateDebugSettings( isDetailedToStringEnabled = true, clearSnapshotsOnComponentAttach = true, maxSnapshots = maxSnapshots ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( UpdateFilter( ComponentId("a"), "", ignoreCase = false, option = FilterOption.SUBSTRING ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( UpdateFilter( ComponentId("a"), input, ignoreCase = false, option = FilterOption.SUBSTRING ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, ComponentDebugState( componentId, persistentListOf(OriginalSnapshot(meta, Null, value, CollectionWrapper(listOf()))), persistentListOf(FilteredSnapshot(meta, value)) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, ComponentDebugState( componentId, persistentListOf(OriginalSnapshot(meta, value, Null, CollectionWrapper(listOf()))), persistentListOf(FilteredSnapshot(meta, Null)) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, NonEmptyComponentDebugState(componentId, SnapshotMeta(RandomSnapshotId(), TestTimestamp1)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, otherStates + ComponentDebugState( id, (meta.take(hi).map(::EmptyOriginalSnapshot) + resultingOriginalSnapshots).toPersistentList(), (meta.take(hi).map(::EmptyFilteredSnapshot) + resultingFilteredSnapshots).toPersistentList() ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, otherStates + ComponentDebugState( id, resultingOriginalSnapshots.toPersistentList(), resultingFilteredSnapshots.toPersistentList() ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( ValidTestSettings, otherStates + NonEmptyComponentDebugState( removalComponentId, SnapshotMeta(RandomSnapshotId(), TestTimestamp1) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( componentId, persistentListOf(OriginalSnapshot(meta, Null, value, CollectionWrapper(listOf()))), persistentListOf(FilteredSnapshot(meta, value)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( componentId, persistentListOf(OriginalSnapshot(meta, value, Null, CollectionWrapper(listOf()))), persistentListOf(FilteredSnapshot(meta, Null)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( id = id, state = Null, snapshots = originalSnapshots.drop(originalSnapshots.size - maxSnapshots.toInt()).toPersistentList(), filteredSnapshots = persistentListOf() )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( id, (meta.take(hi).map(::EmptyOriginalSnapshot) + resultingOriginalSnapshots).toPersistentList(), (meta.take(hi).map(::EmptyFilteredSnapshot) + resultingFilteredSnapshots).toPersistentList() )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( id, resultingOriginalSnapshots.toPersistentList(), resultingFilteredSnapshots.toPersistentList() )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( isDetailedToStringEnabled = true, clearSnapshotsOnComponentAttach = true, maxSnapshots = maxSnapshots )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( nextState.debugger.components.all { it.value.snapshots.size.toPInt() &lt;= maxSnapshots }, "Constraints failed for ${nextState.debugger.components.brokenComponents(maxSnapshots)}" )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForComponentMessageTest.kt:UpdateForComponentMessageTest$( removalComponentId, SnapshotMeta(RandomSnapshotId(), TestTimestamp1) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( "Export failure", formatExceptionDescription("Failed to export \"${id.value}\"", fileException), file )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( "Export success", "Session \"${id.value}\" were exported", file )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( "Import failure", formatExceptionDescription("Couldn't import session", fileException, ". Check if file is valid"), file )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( AppendSnapshot(componentId, meta, message, oldState, newState, commandsWrapper) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( ComponentAttached( id = componentId, meta = meta, state = state, commands = collectionWrapper ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( ComponentImportSuccess( from = importedFrom, sessionState = DebuggableComponent( id = id, state = componentState ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( DoNotifyFileOperationFailure( "Export failure", formatExceptionDescription("Failed to export \"${id.value}\"", fileException), file ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( DoNotifyFileOperationFailure( "Import failure", formatExceptionDescription("Couldn't import session", fileException, ". Check if file is valid"), file ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( DoNotifyFileOperationSuccess( "Export success", "Session \"${id.value}\" were exported", file ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( DoNotifyFileOperationSuccess( title = "Import success", description = "Session \"${id.value}\" was imported", forFile = importedFrom ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( FilteredSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ), FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ), OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( OriginalSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs( ValidTestSettings, ComponentDebugState( componentId = id, state = componentState, ) ), state )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs( settings = ValidTestSettings, activeComponent = componentId, states = otherStates + ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ) ) ), nextState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs( settings = ValidTestSettings, activeComponent = componentId, states = otherStates.takeLast(otherStates.size - 1) + (componentId to expectedDebugState) ), nextState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs( settings, ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) ) ), state1 )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs( settings, ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ), OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ), FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) ) ), state2 )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( StartedFromPairs(settings, componentId to expectedDebugState), nextState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( State( debugger = Debugger(settings = ValidTestSettings), server = StartedTestServerStub, ), nextState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( ValidTestSettings, ComponentDebugState( componentId = id, state = NumberWrapper(10), ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( ValidTestSettings, ComponentDebugState( componentId = id, state = componentState, ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ), OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ), FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( from = importedFrom, sessionState = DebuggableComponent( id = id, state = componentState ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( id = componentId, meta = meta, state = state, commands = collectionWrapper )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( id = componentId, state = newState, snapshots = persistentListOf(OriginalSnapshot(meta, message, newState, commandsWrapper)), filteredSnapshots = persistentListOf(FilteredSnapshot(meta, message, newState)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( id = componentId, state = newState, snapshots = persistentListOf(OriginalSnapshot(meta, message, newState, commandsWrapper)), filteredSnapshots = persistentListOf(FilteredSnapshot(meta, message, newState, commandsWrapper)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( id = id, state = componentState )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( meta = meta, message = null, state = state, commands = CollectionWrapper() )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( meta = meta, message = null, state = state, commands = collectionWrapper )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( meta = meta, message = null, state = state, commands = null )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( setOf( DoNotifyFileOperationFailure( "Export failure", formatExceptionDescription("Failed to export \"${id.value}\"", fileException), file ) ), commands )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( setOf( DoNotifyFileOperationFailure( "Import failure", formatExceptionDescription("Couldn't import session", fileException, ". Check if file is valid"), file ) ), commands )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( setOf( DoNotifyFileOperationSuccess( "Export success", "Session \"${id.value}\" were exported", file ) ), commands )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( setOf( DoNotifyFileOperationSuccess( title = "Import success", description = "Session \"${id.value}\" was imported", forFile = importedFrom ) ), commands )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( settings = ValidTestSettings, activeComponent = componentId, states = otherStates )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( settings = ValidTestSettings, activeComponent = componentId, states = otherStates + ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = collectionWrapper ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( settings = ValidTestSettings, activeComponent = componentId, states = otherStates.takeLast(otherStates.size - 1) + (componentId to expectedDebugState) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( settings, ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( settings, ComponentDebugState( componentId = componentId, state = state, snapshots = persistentListOf( OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ), OriginalSnapshot( meta = meta, message = null, state = state, commands = CollectionWrapper() ) ), filteredSnapshots = persistentListOf( FilteredSnapshot( meta = meta, message = null, state = state, commands = null ), FilteredSnapshot( meta = meta, message = null, state = state, commands = null ) ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForNotificationTest.kt:UpdateForNotificationTest$( title = "Import success", description = "Session \"${id.value}\" was imported", forFile = importedFrom )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( "100", Either.Right(Port(100)) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( "www.google.com", Either.Right(Host.newOrNull("www.google.com")!!) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( Input("", Either.Left("")), Input("some", Either.Left("message")), Input("", Either.Left("")), Input( TestHost.value, Either.Right(TestHost) ), Input("some", Either.Left("message")), Input( "www.google.com", Either.Right(Host.newOrNull("www.google.com")!!) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( Input("", Either.Left("")), Input("some", Either.Left("message")), Input("", Either.Left("")), Input( TestPort.value.toString(), Either.Right(TestPort) ), Input("some", Either.Left("message")), Input( "100", Either.Right(Port(100)) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( TestHost.value, Either.Right(TestHost) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:( TestPort.value.toString(), Either.Right(TestPort) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:UpdateForServerMessageTest$( DoStartServer( ServerAddress( host = requireNotNull(settings.host.value.getOrNull()), port = requireNotNull(settings.port.value.getOrNull()), ) ) )</ID>
+    <ID>TrailingCommaOnCallSite:UpdateForServerMessageTest.kt:UpdateForServerMessageTest$( ServerAddress( host = requireNotNull(settings.host.value.getOrNull()), port = requireNotNull(settings.port.value.getOrNull()), ) )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( "Unexpected exception. Please, inform developers about the problem", cause )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( DoNotifyFileOperationFailure( title = "Import failure", description = formatExceptionDescription("Couldn't import session", message.exception, ". Check if file is valid"), forFile = message.exception.forFile ) )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( DoNotifyFileOperationSuccess( title = "Export success", description = "Session \"${message.id.value}\" were exported", forFile = message.file, ) )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( debugger.appendSnapshot( id = message.componentId, snapshot = message.toSnapshot(), newState = message.newState, ) )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( debugger.attachComponent( id = message.id, state = message.state, snapshot = message.toSnapshot(), ) )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( title = "Export failure", description = formatExceptionDescription("Failed to export \"${message.id.value}\"", message.exception), forFile = message.exception.forFile )</ID>
+    <ID>TrailingCommaOnCallSite:Updater.kt:( title = "Import failure", description = formatExceptionDescription("Couldn't import session", message.exception, ". Check if file is valid"), forFile = message.exception.forFile )</ID>
+    <ID>TrailingCommaOnCallSite:ValidatedTextField.kt:( Input("192.168.1.1", Either.Right(Host.newOrNull("192.168.1.1")!!)), Input("8080", Either.Right(Port(8080))), isDetailedOutput = false, clearSnapshotsOnAttach = true )</ID>
+    <ID>TrailingCommaOnCallSite:ValidatedTextField.kt:( modifier = modifier, state = state, outline = if (validated.value.isInvalid) Outline.Error else Outline.None, placeholder = { Text(text = placeholder) }, enabled = enabled )</ID>
+    <ID>TrailingCommaOnCallSite:ValidatedTextField.kt:( validated = Input("text field input", Either.Right("input")), placeholder = "Placeholder", modifier = Modifier, onValueChange = {} )</ID>
+    <ID>TrailingCommaOnCallSite:ValueExtensions.kt:( Byte::class.java, Short::class.java, java.lang.Short::class.java, Integer::class.java, Long::class.java, java.lang.Long::class.java, Float::class.java, java.lang.Float::class.java, Double::class.java, java.lang.Double::class.java, Int::class.java )</ID>
+    <ID>TrailingCommaOnCallSite:Version.kt:( "Invalid tag: $rawTag, release tag should be absent or match any of the following regular " + "expressions: ${ listOf( AlphaRegexp, ReleaseCandidateRegexp, StableRegexp ).joinToString(transform = Regex::pattern) }" )</ID>
+    <ID>TrailingCommaOnCallSite:Version.kt:( AlphaRegexp, ReleaseCandidateRegexp, StableRegexp )</ID>
+    <ID>TrailingCommaOnCallSite:Version.kt:ReleaseCandidate.Companion$( rawTag, group.toMajorMinorPatch(), group[5].toIntOrNull(), group[6].toInt() )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Action.kt:( text: String, onAction: (AnActionEvent) -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:AppUpdater.kt:AppUpdater$( message: Message, state: State )</ID>
+    <ID>TrailingCommaOnDeclarationSite:AppUpdaterImpl.kt:( message: Message )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ChooserUtils.kt:( descriptor: FileChooserDescriptor )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Clickable.kt:( onClick: PointerButtons.(downOffset: DpOffset, upOffset: DpOffset) -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Clickable.kt:( onTap: ((PointerEvent, PointerEvent) -> Unit)? = null )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:( how: (E) -> R )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:( how: (E) -> R? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:( replaceWith: List&lt;T2>, diffCallback: DiffCallback&lt;T1, T2>, update: UpdateCallback&lt;T1, T2>? = null, crossinline supply: (T2) -> T1 )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:( replaceWith: List&lt;T>, diffCallback: DiffCallback&lt;T, T>, update: UpdateCallback&lt;T, T>? = null )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:DiffCallback$( oldItem: T1, newItem: T2 )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:UpdateCallback$( item: T1, index: Int )</ID>
+    <ID>TrailingCommaOnDeclarationSite:CollectionExtensions.kt:UpdateCallback$( oldItem: T1, oldIndex: Int, newItem: T2, newIndex: Int )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Command.kt:DoApplyState$( val id: ComponentId, val state: Value, val server: Server )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Command.kt:DoNotifyOperationException$( val exception: PluginException, val operation: Command?, val description: String? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Command.kt:DoStartServer$( val address: ServerAddress )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Command.kt:DoStopServer$( val server: Server )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Command.kt:DoWarnUnacceptableMessage$( val message: Message, val state: State )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Commands.kt:DoExportSessions$( val dir: File, val sessions: Collection&lt;DebuggableComponent> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Commands.kt:DoImportSession$( val file: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Commands.kt:DoStoreSettings$( val settings: Settings )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ComponentScenarios.kt:ComponentScenarios$( id: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ComposeRuleExtensions.kt:( content: @Composable () -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ComposeRuleExtensions.kt:( environment: TestEnvironment, content: @Composable () -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ComposeRuleExtensions.kt:( timeout: Duration = 15.seconds, body: suspend ComposeContentTestRule.() -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Data.kt:( componentId: ComponentId, meta: SnapshotMeta )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Data.kt:( componentId: ComponentId, snapshots: PersistentList&lt;OriginalSnapshot> = persistentListOf(), filteredSnapshots: PersistentList&lt;FilteredSnapshot> = persistentListOf(), state: Value = Null )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Data.kt:( m: SnapshotMeta )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Data.kt:( range: CharRange = 'b'..'z', block: (strId: String) -> Pair&lt;ComponentId, DebuggableComponent> = { strId -> NonEmptyComponentDebugState(ComponentId(strId), SnapshotMeta(RandomSnapshotId(), TestTimestamp1)) } )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Data.kt:( settings: Settings, vararg states: Pair&lt;ComponentId, DebuggableComponent> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:( filter: Filter )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:( filterInput: String, ignoreCase: Boolean, option: FilterOption )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:( ids: Set&lt;SnapshotId> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:( maxSnapshots: UInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:( snapshot: OriginalSnapshot, state: Value )</ID>
+    <ID>TrailingCommaOnDeclarationSite:DebuggableComponent.kt:DebuggableComponent$( val id: ComponentId, val state: Value, val filter: Filter = Filter.empty(), val snapshots: PersistentList&lt;OriginalSnapshot> = persistentListOf(), val filteredSnapshots: PersistentList&lt;FilteredSnapshot> = persistentListOf() )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( closingTabKey: K )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( i: Int )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( id: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( id: ComponentId, component: DebuggableComponent )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( id: ComponentId, filterInput: String, ignoreCase: Boolean, option: FilterOption )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( id: ComponentId, snapshots: Set&lt;SnapshotId> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:( maxSnapshots: PInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Debugger.kt:Debugger$( val settings: Settings, val components: ComponentMapping = persistentMapOf(), val selectedComponent: ComponentId? = components.values.firstOrNull()?.id )</ID>
+    <ID>TrailingCommaOnDeclarationSite:FileSerializers.kt:( file: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:FileSerializers.kt:( file: File, debugState: DebuggableComponent )</ID>
+    <ID>TrailingCommaOnDeclarationSite:FileSerializers.kt:( id: ComponentId, timestamp: LocalDateTime = LocalDateTime.now() )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( filter: String, ignoreCase: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( property: Property )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( rawRegex: String, ignoreCase: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( ref: Ref )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( value: Value )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:( wrapper: CollectionWrapper )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:Filter$( val option: FilterOption, val ignoreCase: Boolean, val predicate: Input&lt;String, Predicate> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:Filter.Companion$( filter: String, option: FilterOption, ignoreCase: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Filter.kt:FilterOption</ID>
+    <ID>TrailingCommaOnDeclarationSite:FilterHeader.kt:( modifier: Modifier, id: ComponentId, filter: Filter, events: MessageHandler )</ID>
+    <ID>TrailingCommaOnDeclarationSite:FilterHeader.kt:( text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier )</ID>
+    <ID>TrailingCommaOnDeclarationSite:GsonSerializers.kt:( mapper: (T) -> JsonElement )</ID>
+    <ID>TrailingCommaOnDeclarationSite:InfoView.kt:( description: NonEmptyList&lt;String> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:InfoView.kt:( handler: MessageHandler )</ID>
+    <ID>TrailingCommaOnDeclarationSite:KtorServer.kt:( address: ServerAddress, events: MutableSharedFlow&lt;Message>, calls: MutableSharedFlow&lt;RemoteCall>, gson: Gson )</ID>
+    <ID>TrailingCommaOnDeclarationSite:KtorServer.kt:( componentId: ComponentId, meta: SnapshotMeta )</ID>
+    <ID>TrailingCommaOnDeclarationSite:KtorServer.kt:( frame: Frame.Text, events: MutableSharedFlow&lt;Message>, gson: Gson )</ID>
+    <ID>TrailingCommaOnDeclarationSite:KtorServer.kt:( id: ComponentId, meta: SnapshotMeta )</ID>
+    <ID>TrailingCommaOnDeclarationSite:KtorServer.kt:( remoteCall: RemoteCall, gson: Gson )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:ApplyState$( val componentId: ComponentId, val snapshotId: SnapshotId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:ComponentImportSuccess$( val from: File, val sessionState: DebuggableComponent )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:ExportSessions$( val ids: Collection&lt;ComponentId>, val dir: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:ImportSession$( val file: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:RemoveAllSnapshots$( val componentId: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:RemoveComponent$( val id: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:RemoveSnapshots$( componentId: ComponentId, id: SnapshotId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:RemoveSnapshots$( val componentId: ComponentId, val ids: Set&lt;SnapshotId> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:SelectComponent$( val id: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:ServerStarted$( val server: Server )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:StateDeployed$( val id: ComponentId, val state: Value )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:UpdateFilter$( val id: ComponentId, val input: String, val ignoreCase: Boolean, val option: FilterOption )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Message.kt:UpdateServerSettings$( val host: String, val port: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:( cause: PluginException, operation: Command?, description: String? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:( file: VirtualFile, project: Project )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:( project: Project )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:NotificationResolver$( command: NotifyCommand )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:NotificationResolverImpl$( command: NotifyCommand )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NotificationResolver.kt:NotificationResolverImpl$( private val project: Project )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Notifications.kt:( title: String, message: String, type: NotificationType, actions: Iterable&lt;AnAction> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Notifications.kt:( title: String, message: String, type: NotificationType, vararg actions: AnAction )</ID>
+    <ID>TrailingCommaOnDeclarationSite:NumberExtensions.kt:( block: () -> T )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PInt.kt:( other: PInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PInt.kt:PInt$( other: PInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PInt.kt:PInt$( val value: UInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PInt.kt:PInt.Companion$( value: Int )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PInt.kt:PInt.Companion$( value: UInt )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Platform.kt:Platform$( psiClass: PsiClass )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Platform.kt:Platform$( type: Type )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:DebugServerException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:InternalException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:NetworkException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:PacketDecodeException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:PluginException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:PluginException$( message: String, cause: Throwable?, enableSuppression: Boolean, writableStackTrace: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginException.kt:UserException$( message: String, cause: Throwable )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginSettings.kt:PluginSettings$( private val project: Project )</ID>
+    <ID>TrailingCommaOnDeclarationSite:PluginTheme.kt:( content: @Composable () -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ProjectStub.kt:ProjectStub$( p0: String, p1: Throwable?, p2: PluginId, p3: MutableMap&lt;String, String>? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:RenderExtensions.kt:( snapshot: FilteredSnapshot )</ID>
+    <ID>TrailingCommaOnDeclarationSite:RenderExtensions.kt:( value: Value )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ReportTasksExtensions.kt:( other: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:ReportTasksExtensions.kt:IterableFile$( file: File )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Settings.kt:( input: String? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Settings.kt:Host$( val value: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Settings.kt:Host.Companion$( value: String? )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Settings.kt:Port$( val value: Int )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Settings.kt:ServerAddress$( val host: Host, val port: Port )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SnapshotId.kt:SnapshotId$( val value: Uuid )</ID>
+    <ID>TrailingCommaOnDeclarationSite:SnapshotMeta.kt:SnapshotMeta$( val id: SnapshotId, val timestamp: LocalDateTime )</ID>
+    <ID>TrailingCommaOnDeclarationSite:State.kt:( componentId: ComponentId, snapshotId: SnapshotId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:State.kt:( debugger: Debugger )</ID>
+    <ID>TrailingCommaOnDeclarationSite:StorageResolver.kt:( properties: PropertiesComponent )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TestEntities.kt:Id$( val uuid: Uuid )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TestEntities.kt:Name$( val value: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TestEntities.kt:Photo$( val url: URI )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TestEntities.kt:User$( val id: Id, val name: Name, val photos: List&lt;Photo>, val avatar: URI? = null )</ID>
+    <ID>TrailingCommaOnDeclarationSite:TestTheme.kt:( content: @Composable () -> Unit )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( id: ComponentId )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ComponentExportFailure )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ComponentExportResult )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ComponentExportSuccess )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ComponentImportFailure )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ComponentImportResult )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ExportSessions )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ImportSession )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: OperationException )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Updater.kt:( message: ServerMessage )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:BooleanWrapper$( val value: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:BooleanWrapper.Companion$( value: Boolean )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:CharWrapper$( val value: Char )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:CollectionWrapper$( val items: List&lt;Value> = listOf() )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:NumberWrapper$( val value: Number )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:Property$( val name: String, val v: Value )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:Ref$( val type: Type, val properties: Set&lt;Property> )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:StringWrapper$( val value: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:Type$( val name: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:Type.Companion$( any: Any )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:Type.Companion$( name: String )</ID>
+    <ID>TrailingCommaOnDeclarationSite:Value.kt:is CharWrapper, is NumberWrapper, is StringWrapper, is BooleanWrapper -> true</ID>
+    <ID>TrailingCommaOnDeclarationSite:Version.kt:( rawTag: String?, commit: String? )</ID>
+    <ID>UndocumentedPublicClass:AppResolver.kt:AppResolver&lt;Env></ID>
+    <ID>UndocumentedPublicClass:AppUpdater.kt:AppUpdater</ID>
+    <ID>UndocumentedPublicClass:CollectionExtensions.kt:DiffCallback&lt;in T1, in T2></ID>
+    <ID>UndocumentedPublicClass:CollectionExtensions.kt:UpdateCallback&lt;in T1, in T2></ID>
+    <ID>UndocumentedPublicClass:Command.kt:Command</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoApplyState : ServerCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoNotifyComponentAttached : NotifyCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoNotifyFileOperationFailure : NotifyCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoNotifyFileOperationSuccess : NotifyCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoNotifyOperationException : NotifyCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoStartServer : ServerCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoStopServer : ServerCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:DoWarnUnacceptableMessage : NotifyCommand</ID>
+    <ID>UndocumentedPublicClass:Command.kt:NotifyCommand : Command</ID>
+    <ID>UndocumentedPublicClass:Command.kt:ServerCommand : Command</ID>
+    <ID>UndocumentedPublicClass:Command.kt:StoreCommand : Command</ID>
+    <ID>UndocumentedPublicClass:Commands.kt:DoExportSessions : StoreCommand</ID>
+    <ID>UndocumentedPublicClass:Commands.kt:DoImportSession : StoreCommand</ID>
+    <ID>UndocumentedPublicClass:Commands.kt:DoStoreSettings : StoreCommand</ID>
+    <ID>UndocumentedPublicClass:Debugger.kt:Debugger</ID>
+    <ID>UndocumentedPublicClass:Environment.kt:Environment : AppUpdaterAppResolverServerCommandResolverStorageResolverNotificationResolverCoroutineScope</ID>
+    <ID>UndocumentedPublicClass:Filter.kt:Filter</ID>
+    <ID>UndocumentedPublicClass:Filter.kt:FilterOption</ID>
+    <ID>UndocumentedPublicClass:Input.kt:Input&lt;out E, out V></ID>
+    <ID>UndocumentedPublicClass:KtorServer.kt:KtorServer : Server</ID>
+    <ID>UndocumentedPublicClass:Message.kt:AppendSnapshot : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ApplyState : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentAttached : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentExportFailure : ComponentExportResult</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentExportResult : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentExportSuccess : ComponentExportResult</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentImportFailure : ComponentImportResult</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentImportResult : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentImportSuccess : ComponentImportResult</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ComponentMessage : Message</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ExportSessions : StoreMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ImportSession : StoreMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:Message</ID>
+    <ID>UndocumentedPublicClass:Message.kt:NotificationMessage : Message</ID>
+    <ID>UndocumentedPublicClass:Message.kt:OperationException : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:RemoveAllSnapshots : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:RemoveComponent : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:RemoveSnapshots : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:SelectComponent : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ServerMessage : Message</ID>
+    <ID>UndocumentedPublicClass:Message.kt:ServerStarted : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:StateDeployed : NotificationMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:StoreMessage : Message</ID>
+    <ID>UndocumentedPublicClass:Message.kt:UpdateDebugSettings : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:UpdateFilter : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:Message.kt:UpdateServerSettings : ComponentMessage</ID>
+    <ID>UndocumentedPublicClass:NotificationResolver.kt:NotificationResolver</ID>
+    <ID>UndocumentedPublicClass:Platform.kt:Platform</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:DebugServerException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:FileException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:InternalException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:NetworkException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:PacketDecodeException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:PluginException : Throwable</ID>
+    <ID>UndocumentedPublicClass:PluginException.kt:UserException : PluginException</ID>
+    <ID>UndocumentedPublicClass:PluginSettings.kt:PluginSettings : SearchableConfigurable</ID>
+    <ID>UndocumentedPublicClass:PluginSettingsNotifier.kt:PluginSettingsNotifier</ID>
+    <ID>UndocumentedPublicClass:Popups.kt:PopupDependencies</ID>
+    <ID>UndocumentedPublicClass:RemoteCall.kt:RemoteCall</ID>
+    <ID>UndocumentedPublicClass:Server.kt:Server</ID>
+    <ID>UndocumentedPublicClass:ServerCommandResolver.kt:ServerCommandResolver</ID>
+    <ID>UndocumentedPublicClass:Settings.kt:Host</ID>
+    <ID>UndocumentedPublicClass:Settings.kt:Port</ID>
+    <ID>UndocumentedPublicClass:Settings.kt:ServerAddress</ID>
+    <ID>UndocumentedPublicClass:Settings.kt:Settings</ID>
+    <ID>UndocumentedPublicClass:SideToolWindowFactory.kt:SideToolWindowFactory : ToolWindowFactoryDumbAware</ID>
+    <ID>UndocumentedPublicClass:Snapshot.kt:FilteredSnapshot</ID>
+    <ID>UndocumentedPublicClass:Snapshot.kt:OriginalSnapshot</ID>
+    <ID>UndocumentedPublicClass:SnapshotId.kt:SnapshotId</ID>
+    <ID>UndocumentedPublicClass:SnapshotMeta.kt:SnapshotMeta</ID>
+    <ID>UndocumentedPublicClass:StorageResolver.kt:StorageResolver</ID>
+    <ID>UndocumentedPublicClass:Value.kt:BooleanWrapper : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:CharWrapper : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:CollectionWrapper : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:NumberWrapper : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:Property</ID>
+    <ID>UndocumentedPublicClass:Value.kt:Ref : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:StringWrapper : Value</ID>
+    <ID>UndocumentedPublicClass:Value.kt:Type</ID>
+    <ID>UndocumentedPublicClass:Value.kt:Value</ID>
+    <ID>UndocumentedPublicClass:Version.kt:Alpha : Version</ID>
+    <ID>UndocumentedPublicClass:Version.kt:MajorMinorPatch</ID>
+    <ID>UndocumentedPublicClass:Version.kt:ReleaseCandidate : Version</ID>
+    <ID>UndocumentedPublicClass:Version.kt:Snapshot : Version</ID>
+    <ID>UndocumentedPublicClass:Version.kt:Stable : Version</ID>
+    <ID>UndocumentedPublicFunction:Action.kt:fun Action: AnAction</ID>
+    <ID>UndocumentedPublicFunction:AppResolver.kt:AppResolver$context(_: Sink&lt;Message>, _: CoroutineScope) fun Env.resolve</ID>
+    <ID>UndocumentedPublicFunction:AppResolverImpl.kt:fun &lt;Env> AppResolver: AppResolver&lt;Env></ID>
+    <ID>UndocumentedPublicFunction:AppUpdater.kt:AppUpdater$fun update: Update&lt;State, Command></ID>
+    <ID>UndocumentedPublicFunction:AppUpdaterImpl.kt:fun AppUpdater: AppUpdater</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:DiffCallback$fun areContentsTheSame: Boolean</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:DiffCallback$fun areItemsTheSame: Boolean</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:UpdateCallback$fun onContentUpdated</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:UpdateCallback$fun onItemInserted</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:UpdateCallback$fun onItemRemoved</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:fun &lt;L : MutableList&lt;T>, T> L.replaceAll: L</ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:inline fun &lt;E, R> PersistentList&lt;E>.map: PersistentList&lt;R></ID>
+    <ID>UndocumentedPublicFunction:CollectionExtensions.kt:inline fun &lt;E, R> PersistentList&lt;E>.mapNotNull: PersistentList&lt;R></ID>
+    <ID>UndocumentedPublicFunction:DebuggableComponent.kt:fun DebuggableComponent.appendSnapshot: DebuggableComponent</ID>
+    <ID>UndocumentedPublicFunction:DebuggableComponent.kt:fun DebuggableComponent.dropExtraSnapshots: DebuggableComponent</ID>
+    <ID>UndocumentedPublicFunction:DebuggableComponent.kt:fun DebuggableComponent.removeSnapshots: DebuggableComponent</ID>
+    <ID>UndocumentedPublicFunction:DebuggableComponent.kt:fun DebuggableComponent.updateFilter: DebuggableComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.appendSnapshot</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.attachComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.attachComponent: Debugger</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.componentOrThrow</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.putComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.removeComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.removeSnapshots</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.selectComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.settings: Debugger</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.updateComponent</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:fun Debugger.updateFilter</ID>
+    <ID>UndocumentedPublicFunction:Debugger.kt:operator fun Debugger.get</ID>
+    <ID>UndocumentedPublicFunction:EitherExtensions.kt:fun &lt;L, R, C> Either&lt;L, R>.foldSuper: C</ID>
+    <ID>UndocumentedPublicFunction:Environment.kt:fun Environment: Environment</ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:Filter.Companion$fun empty</ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:Filter.Companion$fun new: Filter</ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:fun Predicate.applyToWrapper: CollectionWrapper?</ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:fun RegexPredicate: Input&lt;String, Predicate></ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:fun SubstringPredicate: Predicate</ID>
+    <ID>UndocumentedPublicFunction:Filter.kt:fun WordsPredicate: Predicate</ID>
+    <ID>UndocumentedPublicFunction:FlowExtensions.kt:fun &lt;T> Flow&lt;T>.mergeWith: Flow&lt;T></ID>
+    <ID>UndocumentedPublicFunction:InfoView.kt:@Composable fun InfoView</ID>
+    <ID>UndocumentedPublicFunction:KtorServer.kt:KtorServer$fun start</ID>
+    <ID>UndocumentedPublicFunction:NoIndicationClickable.kt:fun Modifier.noIndicationClickable</ID>
+    <ID>UndocumentedPublicFunction:NotificationResolver.kt:NotificationResolver$fun resolve</ID>
+    <ID>UndocumentedPublicFunction:NotificationResolver.kt:fun NotificationResolver: NotificationResolver</ID>
+    <ID>UndocumentedPublicFunction:Notifications.kt:fun Project.showNotification</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.dec</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.div</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.inc</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.minus</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.plus</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.rem</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:@Suppress("NOTHING_TO_INLINE") inline operator fun PInt.times</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:PInt.Companion$fun of</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:fun Int.toPInt: PInt</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:fun PInt.toInt: Int</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:fun PInt.toUInt: UInt</ID>
+    <ID>UndocumentedPublicFunction:PInt.kt:fun UInt.toPInt: PInt</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:Platform$fun navigateToSettings</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:Platform$fun navigateToSources</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:Platform$fun psiClassFor: PsiClass?</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:Platform$suspend fun chooseExportSessionDirectory: ExportSessions?</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:Platform$suspend fun chooseSessionFile: File</ID>
+    <ID>UndocumentedPublicFunction:Platform.kt:fun Platform: Platform</ID>
+    <ID>UndocumentedPublicFunction:PluginComponent.kt:fun AppInitializer: Initializer&lt;State, Command></ID>
+    <ID>UndocumentedPublicFunction:PluginComponent.kt:fun PluginComponent: Component&lt;Message, State, Command></ID>
+    <ID>UndocumentedPublicFunction:PluginSettingsNotifier.kt:PluginSettingsNotifier$fun onSettingsUpdated</ID>
+    <ID>UndocumentedPublicFunction:PluginTheme.kt:@Composable fun PluginPreviewTheme</ID>
+    <ID>UndocumentedPublicFunction:PluginTheme.kt:@OptIn(ExperimentalJewelApi::class) @Composable fun PluginTheme</ID>
+    <ID>UndocumentedPublicFunction:Popups.kt:fun MenuScope.snapshotActionItems</ID>
+    <ID>UndocumentedPublicFunction:Popups.kt:fun MenuScope.valuePopup</ID>
+    <ID>UndocumentedPublicFunction:ProjectProperties.kt:fun Project.ciVariable: String?</ID>
+    <ID>UndocumentedPublicFunction:ProjectProperties.kt:fun getenvSafe: String?</ID>
+    <ID>UndocumentedPublicFunction:RenderExtensions.kt:fun toReadableString</ID>
+    <ID>UndocumentedPublicFunction:RenderExtensions.kt:fun toReadableStringLong: String</ID>
+    <ID>UndocumentedPublicFunction:RenderExtensions.kt:fun toReadableStringShort: String</ID>
+    <ID>UndocumentedPublicFunction:ReportTasksExtensions.kt:fun Test.configureOutputLocation</ID>
+    <ID>UndocumentedPublicFunction:Server.kt:Server$suspend fun stop</ID>
+    <ID>UndocumentedPublicFunction:Server.kt:Server$suspend operator fun invoke</ID>
+    <ID>UndocumentedPublicFunction:ServerCommandResolver.kt:ServerCommandResolver$context(_: Sink&lt;Message>, _: CoroutineScope) fun resolveServerCommand</ID>
+    <ID>UndocumentedPublicFunction:ServerCommandResolver.kt:fun ServerCommandResolver: ServerCommandResolver</ID>
+    <ID>UndocumentedPublicFunction:Settings.kt:Host.Companion$fun newOrNull</ID>
+    <ID>UndocumentedPublicFunction:Settings.kt:Settings.Companion$fun fromInput</ID>
+    <ID>UndocumentedPublicFunction:Settings.kt:fun ValidatedHost</ID>
+    <ID>UndocumentedPublicFunction:Settings.kt:fun ValidatedPort</ID>
+    <ID>UndocumentedPublicFunction:Snapshot.kt:fun OriginalSnapshot.filteredBy: FilteredSnapshot?</ID>
+    <ID>UndocumentedPublicFunction:Snapshot.kt:fun OriginalSnapshot.toFiltered</ID>
+    <ID>UndocumentedPublicFunction:Snapshot.kt:fun PersistentList&lt;OriginalSnapshot>.filteredBy: PersistentList&lt;FilteredSnapshot></ID>
+    <ID>UndocumentedPublicFunction:State.kt:fun State.debugger</ID>
+    <ID>UndocumentedPublicFunction:State.kt:fun State.snapshot: OriginalSnapshot</ID>
+    <ID>UndocumentedPublicFunction:State.kt:fun State.state</ID>
+    <ID>UndocumentedPublicFunction:StorageResolver.kt:StorageResolver$context(_: Sink&lt;Message>, _: CoroutineScope) fun resolveStoreCommand</ID>
+    <ID>UndocumentedPublicFunction:StorageResolver.kt:fun StorageResolver: StorageResolver</ID>
+    <ID>UndocumentedPublicFunction:TreeView.kt:@Composable fun Tree</ID>
+    <ID>UndocumentedPublicFunction:Updater.kt:fun State.onUpdateForComponentMessage: Update&lt;State, Command></ID>
+    <ID>UndocumentedPublicFunction:ValidatedTextField.kt:@Composable fun ValidatedTextField</ID>
+    <ID>UndocumentedPublicFunction:ValidatedTextField.kt:@Preview @Composable fun BottomActionMenuPreview</ID>
+    <ID>UndocumentedPublicFunction:Value.kt:BooleanWrapper.Companion$fun of</ID>
+    <ID>UndocumentedPublicFunction:Value.kt:Type.Companion$fun of</ID>
+    <ID>UndocumentedPublicFunction:Version.kt:Alpha.Companion$fun fromTag</ID>
+    <ID>UndocumentedPublicFunction:Version.kt:ReleaseCandidate.Companion$fun fromTag</ID>
+    <ID>UndocumentedPublicFunction:Version.kt:Stable.Companion$fun fromTag</ID>
+    <ID>UndocumentedPublicFunction:Version.kt:fun Version.toVersionName: String</ID>
+    <ID>UndocumentedPublicFunction:Version.kt:fun Version: Version</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoApplyState$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoApplyState$val server: Server</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoApplyState$val state: Value</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyComponentAttached$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyComponentAttached$val isComponentReattached: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationFailure$val description: String</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationFailure$val forFile: File? = null</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationFailure$val title: String</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationSuccess$val description: String</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationSuccess$val forFile: File? = null</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyFileOperationSuccess$val title: String</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyOperationException$val description: String?</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyOperationException$val exception: PluginException</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoNotifyOperationException$val operation: Command?</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoStartServer$val address: ServerAddress</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoStopServer$val server: Server</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoWarnUnacceptableMessage$val message: Message</ID>
+    <ID>UndocumentedPublicProperty:Command.kt:DoWarnUnacceptableMessage$val state: State</ID>
+    <ID>UndocumentedPublicProperty:Commands.kt:DoExportSessions$val dir: File</ID>
+    <ID>UndocumentedPublicProperty:Commands.kt:DoExportSessions$val sessions: Collection&lt;DebuggableComponent></ID>
+    <ID>UndocumentedPublicProperty:Commands.kt:DoImportSession$val file: File</ID>
+    <ID>UndocumentedPublicProperty:Commands.kt:DoStoreSettings$val settings: Settings</ID>
+    <ID>UndocumentedPublicProperty:DebuggableComponent.kt:DebuggableComponent$val filter: Filter = Filter.empty()</ID>
+    <ID>UndocumentedPublicProperty:DebuggableComponent.kt:DebuggableComponent$val filteredSnapshots: PersistentList&lt;FilteredSnapshot> = persistentListOf()</ID>
+    <ID>UndocumentedPublicProperty:DebuggableComponent.kt:DebuggableComponent$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:DebuggableComponent.kt:DebuggableComponent$val snapshots: PersistentList&lt;OriginalSnapshot> = persistentListOf()</ID>
+    <ID>UndocumentedPublicProperty:DebuggableComponent.kt:DebuggableComponent$val state: Value</ID>
+    <ID>UndocumentedPublicProperty:Debugger.kt:Debugger$val components: ComponentMapping = persistentMapOf()</ID>
+    <ID>UndocumentedPublicProperty:Debugger.kt:Debugger$val selectedComponent: ComponentId? = components.values.firstOrNull()?.id</ID>
+    <ID>UndocumentedPublicProperty:Debugger.kt:Debugger$val settings: Settings</ID>
+    <ID>UndocumentedPublicProperty:Debugger.kt:inline val Debugger.componentIds: ImmutableSet&lt;ComponentId> get() = components.keys</ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:Filter$val ignoreCase: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:Filter$val option: FilterOption</ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:Filter$val predicate: Input&lt;String, Predicate></ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:FilterOption$REGEX</ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:FilterOption$SUBSTRING</ID>
+    <ID>UndocumentedPublicProperty:Filter.kt:FilterOption$WORDS</ID>
+    <ID>UndocumentedPublicProperty:Input.kt:Input$val input: String</ID>
+    <ID>UndocumentedPublicProperty:Input.kt:Input$val value: Either&lt;E, V></ID>
+    <ID>UndocumentedPublicProperty:Input.kt:val Either&lt;*, *>.isInvalid: Boolean get() = !isValid</ID>
+    <ID>UndocumentedPublicProperty:Input.kt:val Either&lt;*, *>.isValid: Boolean get() = this is Either.Right</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val commands: CollectionWrapper</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val componentId: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val message: Value</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val meta: SnapshotMeta</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val newState: Value</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:AppendSnapshot$val oldState: Value</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ApplyState$val componentId: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ApplyState$val snapshotId: SnapshotId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentAttached$val commands: CollectionWrapper</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentAttached$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentAttached$val meta: SnapshotMeta</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentAttached$val state: Value</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentExportFailure$val exception: FileException</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentExportFailure$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentExportSuccess$val file: File</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentExportSuccess$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentImportFailure$val exception: FileException</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentImportSuccess$val from: File</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ComponentImportSuccess$val sessionState: DebuggableComponent</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ExportSessions$val dir: File</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ExportSessions$val ids: Collection&lt;ComponentId></ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ImportSession$val file: File</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:OperationException$val description: String? = null</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:OperationException$val exception: PluginException</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:OperationException$val operation: Command? = null</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:RemoveAllSnapshots$val componentId: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:RemoveComponent$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:RemoveSnapshots$val componentId: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:RemoveSnapshots$val ids: Set&lt;SnapshotId></ID>
+    <ID>UndocumentedPublicProperty:Message.kt:SelectComponent$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:ServerStarted$val server: Server</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:StateDeployed$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:StateDeployed$val state: Value</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateDebugSettings$val clearSnapshotsOnComponentAttach: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateDebugSettings$val isDetailedToStringEnabled: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateDebugSettings$val maxSnapshots: PInt</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateFilter$val id: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateFilter$val ignoreCase: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateFilter$val input: String</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateFilter$val option: FilterOption</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateServerSettings$val host: String</ID>
+    <ID>UndocumentedPublicProperty:Message.kt:UpdateServerSettings$val port: String</ID>
+    <ID>UndocumentedPublicProperty:PInt.kt:PInt$val value: UInt</ID>
+    <ID>UndocumentedPublicProperty:PInt.kt:PInt.Companion$val MAX_VALUE = PInt(UInt.MAX_VALUE)</ID>
+    <ID>UndocumentedPublicProperty:PInt.kt:PInt.Companion$val MIN_VALUE = PInt(1U)</ID>
+    <ID>UndocumentedPublicProperty:PluginException.kt:FileException$val forFile: File? = null</ID>
+    <ID>UndocumentedPublicProperty:PluginSettingsNotifier.kt:PluginSettingsNotifier.Companion$val TOPIC = Topic.create("Plugin Settings Notifier", PluginSettingsNotifier::class.java)</ID>
+    <ID>UndocumentedPublicProperty:Popups.kt:PopupDependencies$val clipboardManager: ClipboardManager</ID>
+    <ID>UndocumentedPublicProperty:Popups.kt:PopupDependencies$val formatter: TreeFormatter</ID>
+    <ID>UndocumentedPublicProperty:Popups.kt:PopupDependencies$val platform: Platform</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:// todo reduce visibility var PropertiesComponent.isDetailedToStringEnabled: Boolean set(value) = setValue(DetailedToStringKey, value) get() = getBoolean(DetailedToStringKey, false)</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:const val PluginId = "io.github.xlopec.tea.core.plugin"</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:val Project.javaPsiFacade: JavaPsiFacade get() = JavaPsiFacade.getInstance(this)</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:val Project.properties: PropertiesComponent get() = PropertiesComponent.getInstance(this)</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:var PropertiesComponent.clearSnapshotsOnComponentAttach: Boolean set(value) = setValue(ClearLogsKey, value) get() = getBoolean(ClearLogsKey, false)</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:var PropertiesComponent.maxSnapshots: PInt set(value) = setValue(MaxSnapshotsKey, value.toInt(), DefaultMaxSnapshots.toInt()) get() = PInt.of(getInt(MaxSnapshotsKey, DefaultMaxSnapshots.toInt()))</ID>
+    <ID>UndocumentedPublicProperty:ProjectExtensions.kt:var PropertiesComponent.settings: Settings set(value) { host = value.host.input port = value.port.input isDetailedToStringEnabled = value.isDetailedOutput clearSnapshotsOnComponentAttach = value.clearSnapshotsOnAttach maxSnapshots = value.maxSnapshots } get() = Settings.fromInput(host, port, isDetailedToStringEnabled, clearSnapshotsOnComponentAttach, maxSnapshots.toUInt())</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:const val CommitHashLength = 6</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.artifactsDir: Provider&lt;out Directory> get() = rootProject.layout.buildDirectory.map { it.dir("artifacts").dir(name) }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.detektBaseline: File get() = Paths.get(rootDir.path, "detekt", "detekt-baseline.xml").toFile()</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.detektConfig: File get() = Paths.get(rootDir.path, "detekt", "detekt-config.yml").toFile()</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.distributionsDir: Provider&lt;out Directory> get() = layout.buildDirectory.map { it.dir("distributions") }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.htmlTestReportsDir: Provider&lt;out Directory> get() = testReportsDir.map { it.dir("html") }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.libsDir: Provider&lt;out Directory> get() = layout.buildDirectory.map { it.dir("libs") }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.metricsDir: Provider&lt;out Directory> get() = layout.buildDirectory.map { it.dir("compose_metrics") }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.testReportsDir: Provider&lt;out Directory> get() = rootProject.layout.buildDirectory.map { it.dir("junit-reports").dir(project.name) }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val Project.xmlTestReportsDir: Provider&lt;out Directory> get() = testReportsDir.map { it.dir("xml") }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val commitSha: String? get() = getenvSafe("GITHUB_SHA")</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val isCiEnv: Boolean get() = getenvSafe("CI")?.toBoolean() == true</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val libraryVersion: Version get() = Version(tag, commitSha)</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val pluginReleaseChannels: Collection&lt;String> get() = when (libraryVersion) { is Snapshot -> listOf("dev") is Alpha -> listOf("eap") is ReleaseCandidate -> listOf("rc") is Stable -> listOf() }</ID>
+    <ID>UndocumentedPublicProperty:ProjectProperties.kt:val tag: String? get() = getenvSafe("GITHUB_REF") ?.takeIf { tag -> tag.startsWith(RefTag) } ?.removePrefix(RefTag)</ID>
+    <ID>UndocumentedPublicProperty:RemoteCall.kt:RemoteCall$val callId: Uuid</ID>
+    <ID>UndocumentedPublicProperty:RemoteCall.kt:RemoteCall$val component: ComponentId</ID>
+    <ID>UndocumentedPublicProperty:RemoteCall.kt:RemoteCall$val message: ClientMessage&lt;JsonElement></ID>
+    <ID>UndocumentedPublicProperty:RenderExtensions.kt:val DATE_TIME_FORMATTER: DateTimeFormatter by lazy { DateTimeFormatter.ofLocalizedDateTime( FormatStyle.MEDIUM ) }</ID>
+    <ID>UndocumentedPublicProperty:Server.kt:Server$val address: ServerAddress</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Host$val value: String</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Port$val value: Int</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:ServerAddress$val host: Host</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:ServerAddress$val port: Port</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings$val clearSnapshotsOnAttach: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings$val host: Input&lt;String, Host></ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings$val isDetailedOutput: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings$val maxSnapshots: PInt = DefaultMaxSnapshots</ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings$val port: Input&lt;String, Port></ID>
+    <ID>UndocumentedPublicProperty:Settings.kt:Settings.Companion$val DefaultMaxSnapshots = PInt.of(200U)</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:FilteredSnapshot$val commands: CollectionWrapper? = null</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:FilteredSnapshot$val message: Value? = null</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:FilteredSnapshot$val meta: SnapshotMeta</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:FilteredSnapshot$val state: Value? = null</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:OriginalSnapshot$val commands: CollectionWrapper</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:OriginalSnapshot$val message: Value?</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:OriginalSnapshot$val meta: SnapshotMeta</ID>
+    <ID>UndocumentedPublicProperty:Snapshot.kt:OriginalSnapshot$val state: Value</ID>
+    <ID>UndocumentedPublicProperty:SnapshotId.kt:SnapshotId$val value: Uuid</ID>
+    <ID>UndocumentedPublicProperty:SnapshotMeta.kt:SnapshotMeta$val id: SnapshotId</ID>
+    <ID>UndocumentedPublicProperty:SnapshotMeta.kt:SnapshotMeta$val timestamp: LocalDateTime</ID>
+    <ID>UndocumentedPublicProperty:State.kt:State$val debugger: Debugger</ID>
+    <ID>UndocumentedPublicProperty:State.kt:State$val server: Server? = null</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.areSettingsModifiable: Boolean get() = !isStarted</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.canExport: Boolean get() = debugger.components.isNotEmpty()</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.canStart: Boolean get() = debugger.settings.host.value.isValid &amp;&amp; debugger.settings.port.value.isValid &amp;&amp; isStopped &amp;&amp; !isStarting</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.hasAttachedComponents: Boolean get() = debugger.components.isNotEmpty()</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.isStarted: Boolean get() = server != null</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.isStopped: Boolean get() = !isStarted</ID>
+    <ID>UndocumentedPublicProperty:TeaBagIcons.kt:TeaBagIcons$@JvmField val ToolWindowIcon = IconLoader.getIcon("/icons/pluginIcon.svg", javaClass)</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:BooleanWrapper$val value: Boolean</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:CharWrapper$val value: Char</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:CollectionWrapper$val items: List&lt;Value> = listOf()</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:NumberWrapper$val value: Number</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:Property$val name: String</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:Property$val v: Value</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:Ref$val properties: Set&lt;Property></ID>
+    <ID>UndocumentedPublicProperty:Value.kt:Ref$val type: Type</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:StringWrapper$val value: String</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:Type$val name: String</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:inline val Value.isPrimitive: Boolean get() = when (this) { is CharWrapper, is NumberWrapper, is StringWrapper, is BooleanWrapper -> true Null, is CollectionWrapper, is Ref -> false }</ID>
+    <ID>UndocumentedPublicProperty:Value.kt:inline val Value.stringValue: String? get() = when (this) { is BooleanWrapper -> value.toString() is CharWrapper -> value.toString() is StringWrapper -> value is NumberWrapper -> value.toString() Null -> null.toString() is CollectionWrapper -> null is Ref -> null }</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:inline val BooleanWrapper.primitiveTypeName: String get() = value.javaClass.name</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:inline val CharWrapper.primitiveTypeName: String get() = value.javaClass.name</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:inline val NumberWrapper.primitiveTypeName: String get() = if (value.javaClass in PrimitiveNumbers) value.javaClass.name else "number"</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:inline val StringWrapper.primitiveTypeName: String get() = value.javaClass.name</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:inline val Value.primitiveTypeName: String? get() = when (this) { is NumberWrapper -> primitiveTypeName is CharWrapper -> primitiveTypeName is StringWrapper -> primitiveTypeName is BooleanWrapper -> primitiveTypeName Null, is CollectionWrapper, is Ref -> null }</ID>
+    <ID>UndocumentedPublicProperty:ValueExtensions.kt:val PrimitiveNumbers = setOf( Byte::class.java, Short::class.java, java.lang.Short::class.java, Integer::class.java, Long::class.java, java.lang.Long::class.java, Float::class.java, java.lang.Float::class.java, Double::class.java, java.lang.Double::class.java, Int::class.java )</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Alpha$val alpha: Int</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Alpha$val mainVersion: MajorMinorPatch</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Alpha$val value: String</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:MajorMinorPatch$val major: Int</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:MajorMinorPatch$val minor: Int</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:MajorMinorPatch$val patch: Int</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:ReleaseCandidate$val alpha: Int?</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:ReleaseCandidate$val candidate: Int</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:ReleaseCandidate$val isAlphaRc = alpha != null</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:ReleaseCandidate$val mainVersion: MajorMinorPatch</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:ReleaseCandidate$val value: String</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Snapshot$val commit: String?</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Stable$val mainVersion: MajorMinorPatch</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:Stable$val value: String</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:val MajorMinorPatch.versionName get() = "$major.$minor.$patch"</ID>
+    <ID>UndocumentedPublicProperty:Version.kt:val Version.isSnapshot: Boolean get() = this is Snapshot</ID>
+  </CurrentIssues>
+</SmellBaseline>

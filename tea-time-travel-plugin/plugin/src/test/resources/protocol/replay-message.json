@@ -1,0 +1,9 @@
+{
+  "id": "00000000-0000-0000-0000-000000000006",
+  "component": "test",
+  "message": {
+    "id": "00000000-0000-0000-0000-00000000000b",
+    "@type": "io.github.xlopec.tea.time.travel.protocol.ReplayMessage"
+  },
+  "@type": "io.github.xlopec.tea.time.travel.protocol.NotifyClient"
+}
