@@ -48,7 +48,11 @@ value class Port(
     val value: Int
 ) {
     init {
-        require(value > 0)
+        require(value in Range)
+    }
+
+    companion object {
+        internal val Range = 1..65535
     }
 }
 
@@ -87,4 +91,4 @@ fun ValidatedHost(
 
 fun ValidatedPort(
     input: String?
-) = Input(input ?: "", input?.toIntOrNull()?.let(::Port)?.right() ?: "Invalid port".left())
+) = Input(input ?: "", input?.toIntOrNull()?.takeIf { port -> port in Port.Range }?.let(::Port)?.right() ?: "Invalid port".left())
