@@ -118,7 +118,7 @@ private fun State.onExportFailure(
 
 private fun State.onStarted(
     server: Server,
-) = copy(server = server).noCommand()
+) = copy(server = server, isStarting = false).noCommand()
 
 private fun State.onStopped() = copy(server = null).noCommand()
 
@@ -168,7 +168,7 @@ private fun isManipulateServerException(
 
 private fun State.onManipulateServerException(
     message: OperationException
-) = copy(server = null) command DoNotifyOperationException(message)
+) = copy(server = null, isStarting = false) command DoNotifyOperationException(message)
 
 private fun State.onNonFatalOperationException(
     message: OperationException

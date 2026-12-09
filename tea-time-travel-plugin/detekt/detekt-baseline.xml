@@ -761,7 +761,7 @@
     <ID>UndocumentedPublicProperty:State.kt:State$val server: Server? = null</ID>
     <ID>UndocumentedPublicProperty:State.kt:val State.areSettingsModifiable: Boolean get() = !isStarted</ID>
     <ID>UndocumentedPublicProperty:State.kt:val State.canExport: Boolean get() = debugger.components.isNotEmpty()</ID>
-    <ID>UndocumentedPublicProperty:State.kt:val State.canStart: Boolean get() = debugger.settings.host.value.isValid &amp;&amp; debugger.settings.port.value.isValid &amp;&amp; isStopped</ID>
+    <ID>UndocumentedPublicProperty:State.kt:val State.canStart: Boolean get() = debugger.settings.host.value.isValid &amp;&amp; debugger.settings.port.value.isValid &amp;&amp; isStopped &amp;&amp; !isStarting</ID>
     <ID>UndocumentedPublicProperty:State.kt:val State.hasAttachedComponents: Boolean get() = debugger.components.isNotEmpty()</ID>
     <ID>UndocumentedPublicProperty:State.kt:val State.isStarted: Boolean get() = server != null</ID>
     <ID>UndocumentedPublicProperty:State.kt:val State.isStopped: Boolean get() = !isStarted</ID>

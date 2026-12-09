@@ -15,7 +15,7 @@ internal fun State.onUpdateForServerMessage(
     message: ServerMessage
 ): Update<State, Command> =
     when {
-        message === StartServer && server !is Server -> onStartServer()
+        message === StartServer && server !is Server && !isStarting -> onStartServer()
         message === StopServer && server is Server -> onStopServer(server)
         else -> onUnhandledMessage(message)
     }
@@ -28,5 +28,5 @@ private fun State.onStartServer(): Update<State, Command> {
         DoStartServer(ServerAddress(host, port))
     }.fold({ null }, { it }) ?: return noCommand()
 
-    return command(command)
+    return copy(isStarting = true) command command
 }

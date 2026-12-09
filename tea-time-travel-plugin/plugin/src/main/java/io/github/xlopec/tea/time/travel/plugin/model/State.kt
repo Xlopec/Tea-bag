@@ -28,6 +28,8 @@ import io.github.xlopec.tea.time.travel.protocol.ComponentId
 data class State(
     val debugger: Debugger,
     val server: Server? = null,
+    // the server starts asynchronously, without it a second click would bind the same address again
+    internal val isStarting: Boolean = false,
 ) {
     constructor(settings: Settings) : this(Debugger(settings))
 }
@@ -39,7 +41,7 @@ val State.isStopped: Boolean
     get() = !isStarted
 
 val State.canStart: Boolean
-    get() = debugger.settings.host.value.isValid && debugger.settings.port.value.isValid && isStopped
+    get() = debugger.settings.host.value.isValid && debugger.settings.port.value.isValid && isStopped && !isStarting
 
 val State.canExport: Boolean
     get() = debugger.components.isNotEmpty()

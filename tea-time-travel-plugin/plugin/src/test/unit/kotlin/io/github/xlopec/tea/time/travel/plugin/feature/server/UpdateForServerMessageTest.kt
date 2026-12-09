@@ -86,7 +86,7 @@ internal class UpdateForServerMessageTest {
 
             assertTrue("test failed for settings $settings") {
                 if (settings.host.value.isValid && settings.port.value.isValid) {
-                    state === stopped &&
+                    state == stopped.copy(isStarting = true) &&
                         commands == setOf(
                         DoStartServer(
                             ServerAddress(
@@ -100,6 +100,16 @@ internal class UpdateForServerMessageTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `server isn't started again while it's starting`() {
+        val starting = State(ValidTestSettings).onUpdateForServerMessage(StartServer).first
+
+        val (state, commands) = starting.onUpdateForServerMessage(StartServer)
+
+        assertSame(starting, state)
+        assertEquals(setOf(DoWarnUnacceptableMessage(StartServer, starting)), commands)
     }
 
     @Test
