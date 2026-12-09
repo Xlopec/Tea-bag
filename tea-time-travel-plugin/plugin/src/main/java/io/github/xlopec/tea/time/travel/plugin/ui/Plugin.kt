@@ -31,6 +31,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -255,7 +256,10 @@ private fun ComponentsView(
         style = JewelTheme.defaultTabStyle,
     )
 
-    Component(state, debugger.componentOrThrow(debugger.selectedComponent), handler)
+    // each component gets its own remembered UI state, e.g. the filter text
+    key(debugger.selectedComponent) {
+        Component(state, debugger.componentOrThrow(debugger.selectedComponent), handler)
+    }
 }
 
 context(logger: Logger)
