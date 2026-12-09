@@ -19,6 +19,8 @@ import io.github.xlopec.tea.time.travel.protocol.ComponentId
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import java.io.File
+import java.time.LocalDateTime
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
@@ -67,6 +69,16 @@ class ExportImportSerializationTest {
         val expectedDebugState = state.updateFilter(Filter.empty())
 
         assertEquals(actualDebugState, expectedDebugState)
+    }
+
+    @Test
+    fun `export file name stays a single file name valid on every OS`() {
+        val dir = File("exports")
+
+        val file = dir.generateFileNameForExport(ComponentId("../app:main"), LocalDateTime.of(2026, 12, 9, 13, 5, 7))
+
+        assertEquals(dir, file.parentFile)
+        assertEquals(".._app_main session on 2026-12-09 13-05-07.json", file.name)
     }
 }
 

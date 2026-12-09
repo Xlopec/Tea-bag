@@ -43,7 +43,11 @@ internal suspend fun import(
         }.foldSuper()
     }
 
+// ids come from the debugged app, so characters some file systems reject or treat as separators are replaced
 internal fun File.generateFileNameForExport(
     id: ComponentId,
     timestamp: LocalDateTime = LocalDateTime.now()
-) = File(this, "${id.value} session on ${DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(timestamp)}.json")
+) = File(this, "${id.value.replace(UnsafeFileNameChars, "_")} session on ${ExportTimestampFormat.format(timestamp)}.json")
+
+private val UnsafeFileNameChars = Regex("""[<>:"/\\|?*]""")
+private val ExportTimestampFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss")
